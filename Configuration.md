@@ -27,6 +27,7 @@ This reference is long. These are the main blocks:
 - [Headings](#headings) — shared defaults and H1–H6 overrides.
 - [Unordered lists](#unordered-lists) and [Ordered lists](#ordered-lists) — bullets, numbering, nesting.
 - [Units and colors](#units-and-colors) + [Color palette](#color-palette) — `Dimension`, `ColorValue`, named colors.
+- [Custom fonts](#custom-fonts) — declare user-uploaded font families alongside Google Fonts.
 - [HTML viewer](#html-viewer) — target column width and line-breaking for the HTML backend.
 - [Debug](#debug) — visual overlays for the editor.
 - [Advanced configuration](#advanced-configuration) — declared types, future support.
@@ -314,7 +315,7 @@ The `bodyText` property controls the typography of all paragraph text.
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Font family for body text. Any Google Font or system font.</td>
+      <td>Font family for body text. Any Google Font, system font, or custom family declared in <a href="#custom-fonts"><code>customFonts</code></a>.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -1011,6 +1012,71 @@ interface ColorValue {
 The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` preserves the intent that the color should be specified in CMYK when exported to PDF.
 
 Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#517538`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
+
+## Custom fonts
+
+Postext resolves every `fontFamily` string against **both** the Google Fonts catalogue and the document's `customFonts` list. Custom fonts take precedence on name collision — if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded file instead of the Google Fonts "Roboto".
+
+Use custom fonts when:
+
+- The document needs a brand or licensed typeface that is not on Google Fonts.
+- The environment can't reach the Google Fonts CDN (offline, intranet, privacy-sensitive).
+- You must keep the font binary private and not upload it to a third party.
+
+### Configuration schema
+
+```ts
+type CustomFontFormat = 'woff2' | 'woff' | 'ttf' | 'otf';
+type CustomFontStyle = 'normal' | 'italic';
+
+interface CustomFontVariant {
+  weight: number;           // CSS font-weight, 100..900
+  style: CustomFontStyle;
+  fileId: string;           // opaque id of the binary in out-of-band storage
+  format: CustomFontFormat;
+  fileName?: string;        // original upload filename (optional, shown in UI)
+}
+
+interface CustomFontFamily {
+  name: string;             // used anywhere a Google Font family name fits
+  variants: CustomFontVariant[];
+}
+
+interface PostextConfig {
+  // ...
+  customFonts?: CustomFontFamily[];
+}
+```
+
+Each variant's binary is **not** embedded in the config itself. The config only holds `fileId` pointers; the bytes live out-of-band. In the sandbox, that means IndexedDB (key-value store, browser-only, private to the document). An integrator embedding Postext in another host is free to resolve `fileId` however they like — a server endpoint, a service worker cache, anything — as long as the bytes reach the main thread before `buildDocument` runs.
+
+### Managing custom fonts in the sandbox
+
+Open the **Fonts** panel from the left activity bar (between Resources and Configuration). For each family:
+
+1. **Add font family** — creates an empty family; rename it inline.
+2. **Upload variant(s)** — pick a weight (100–900) and style (normal / italic), then choose one or many `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes its own variant bound to the currently-selected (weight, style); the uploaded filename is stored on the variant and shown in its row. Re-tune a variant's weight/style from its dropdowns at any time.
+3. **Duplicate variants are allowed.** If two files land on the same (weight, style) slot, both are kept and a **Duplicate font variant** warning appears until you disambiguate the extras.
+4. **Delete variant** or **Delete family** — removes the entry from the config *and* the stored bytes from IndexedDB.
+
+Once a family is declared, every `FontPicker` groups it under **Custom**, above the Google Fonts list.
+
+### Rendering behaviour
+
+- When `customFonts` changes, every declared family is automatically registered as `FontFace` entries on `document.fonts` — so the HTML viewer, the Canvas viewport (which measures via `document.fonts`), and any direct CSS reference pick up the custom face without requiring the user to first open the Font Picker.
+- The layout worker receives the same `ArrayBuffer`s through the existing font payload transfer path, so measurement (`buildFontString`, pretext) produces identical metrics to Google Fonts.
+- Changing or removing a variant drops the worker's cached face for that family and re-registers on the next build, keeping previews in sync with the current variant set.
+- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping subset trades a somewhat larger PDF for consistent render times.
+
+### Missing-font warnings
+
+The warnings panel recognises three failure modes specific to custom fonts (all gated by the same `debug.warnings.missingFont` toggle that guards the generic "not loaded" warning):
+
+- **Unknown font family** — a `fontFamily` references a name that is neither a known Google Font nor a currently-declared custom family. This also fires immediately when you delete a custom family that some `fontFamily` field still references.
+- **Missing font variant** — the family exists but at least one of the standard weight/style slots (400 / 700, normal / italic) has no uploaded file. The warning lists the specific combinations that are missing.
+- **Duplicate font variant** — two or more uploaded files share the same (weight, style) slot within one family. Only one is actually used at render time.
+
+Clicking any of these warnings opens the Fonts panel so you can upload the missing variant, re-add the family, or disambiguate the duplicates.
 
 ## Color Palette
 
