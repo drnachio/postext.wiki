@@ -24,6 +24,7 @@ Built on top of [`@chenglou/pretext`](https://github.com/chenglou/pretext) for D
 - [[Document Format|Document-Format]] — The markdown subset Postext parses.
 - [[Configuration]] — Complete reference for `PostextConfig`.
 - [[Hyphenation and Justification|Hyphenation-and-Justification]] — Knuth-Plass line breaking, hyphenation, loose-line debugging.
+- [[Pagination and numbering|Pagination-and-numbering]] — `pageNumbering`, `:::pagebreak` / `:::numbering` directives, heading `breakBefore`, and PDF page labels.
 
 ## Internals
 
