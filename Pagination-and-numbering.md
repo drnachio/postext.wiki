@@ -55,9 +55,9 @@ title: "A Book With Front Matter"
 # Chapter 1
 ```
 
-With `headings.levels[0].breakBefore = { enabled: true, parity: 'odd' }`, every `# Chapter` opens on a right-hand page. Preface pages are labelled `i`, `ii`, `iii`, …; chapters restart at `1`.
+H1 ships defaulted to `{ enabled: true, parity: 'always-odd' }`, so every `# Chapter` already opens on a right-hand page with a mandatory blank separator from the previous chapter. Preface pages are labelled `i`, `ii`, `iii`, …; chapters restart at `1`.
 
-Swap `parity: 'odd'` for `parity: 'always-odd'` if you want a deliberate blank page between every chapter regardless of where the previous one ended — useful for luxury book design.
+If you don't want the mandatory blank separator, override to `parity: 'odd'` — the chapter still opens on a right-hand page, but only inserts a blank when the natural flow would land on the wrong side. Set `enabled: false` to disable chapter breaks entirely for flatter documents.
 
 ## Sandbox UI
 
