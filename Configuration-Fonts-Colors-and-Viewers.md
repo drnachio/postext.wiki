@@ -1,0 +1,555 @@
+# Configuration: units, fonts, colours, viewers and debugging
+
+Part of the [Configuration](Configuration) reference.
+
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+
+## Units and colors
+
+### Dimensions
+
+All physical measurements in Postext use the `Dimension` type — a value paired with a unit:
+
+```ts
+interface Dimension {
+  value: number;
+  unit: DimensionUnit; // 'cm' | 'mm' | 'in' | 'pt' | 'px' | 'em' | 'rem'
+}
+```
+
+**Absolute units** — `cm`, `mm`, `in`, `pt`, `px` — are converted to pixels using the configured DPI. At 300 DPI, `1 cm` equals approximately 118 px.
+
+**Relative units** — `em`, `rem` — scale with the current font size. An `em` is relative to the element's own font size; `rem` is relative to the body text font size.
+
+### Colors
+
+Colors are stored with both a hex representation and a target color model:
+
+```ts
+interface ColorValue {
+  hex: string;        // '#ff0000', 'transparent', etc.
+  model: ColorModel;  // 'hex' | 'rgb' | 'cmyk' | 'hsl'
+}
+```
+
+The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` preserves the intent that the color should be specified in CMYK when exported to PDF.
+
+Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
+
+### Transparency
+
+A colour can be translucent. `hex` accepts an alpha channel, as `#rgba` or `#rrggbbaa`. It also accepts an `rgb()` / `rgba()` colour, in the comma or the space syntax, with the alpha as a number or a percentage. `transparent` is fully clear:
+
+```ts
+const config: PostextConfig = {
+  header: {
+    elements: [{
+      kind: 'box',
+      id: 'veil',
+      placement: {
+        anchor: { to: 'bleed', edge: 'top-left' },
+        size: { width: 'fill', height: { value: 40, unit: 'mm' } },
+      },
+      style: { backgroundColor: { hex: '#ffffffb3', model: 'hex' } }, // white at 70 %
+    }],
+  },
+  bodyText: { color: { hex: 'rgba(0, 0, 0, 0.85)', model: 'rgb' } },
+};
+```
+
+The three backends paint it the same way. The canvas and the HTML viewer take the value as a CSS colour. The PDF backend sets the colour's opacity as a constant alpha, an `ExtGState` with `ca` for fills and `CA` for strokes. This covers text, rules, boxes, table fills and borders, chips, swatches and formulas. A translucent colour composes over whatever was painted before it. A box in the header or footer is painted last, so it veils the text under it; a box in an opener band is painted first, so it tints the page under the text. When the PDF is forced into another colour space (`pdfGeneration.forceColorSpace` with `colorSpace: 'cmyk'` or `'grayscale'`), the colour is converted and its alpha kept. In the Sandbox, the opacity slider of the colour picker writes these values as `#rrggbbaa`, and the picker reads the other forms too.
+
+## Custom fonts
+
+Postext resolves every `fontFamily` string against **both** the Google Fonts catalogue and the document's `customFonts` list. Custom fonts take precedence on name collision — if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded file instead of the Google Fonts "Roboto".
+
+Use custom fonts when:
+
+- The document needs a brand or licensed typeface that is not on Google Fonts.
+- The environment can't reach the Google Fonts CDN (offline, intranet, privacy-sensitive).
+- You must keep the font binary private and not upload it to a third party.
+
+### Configuration schema
+
+```ts
+type CustomFontFormat = 'woff2' | 'woff' | 'ttf' | 'otf';
+type CustomFontStyle = 'normal' | 'italic';
+
+interface CustomFontVariant {
+  weight: number;           // CSS font-weight, 100..900
+  style: CustomFontStyle;
+  fileId: string;           // opaque id of the binary in out-of-band storage
+  format: CustomFontFormat;
+  fileName?: string;        // original upload filename (optional, shown in UI)
+}
+
+interface CustomFontFamily {
+  name: string;             // used anywhere a Google Font family name fits
+  variants: CustomFontVariant[];
+}
+
+interface PostextConfig {
+  // ...
+  customFonts?: CustomFontFamily[];
+}
+```
+
+Each variant's binary is **not** embedded in the config itself. The config only holds `fileId` pointers; the bytes live out-of-band. In the sandbox, that means IndexedDB (key-value store, browser-only, private to the document). An integrator embedding Postext in another host is free to resolve `fileId` however they like — a server endpoint, a service worker cache, anything — as long as the bytes reach the main thread before `buildDocument` runs.
+
+### Managing custom fonts in the sandbox
+
+Open the **Fonts** panel from the left activity bar (between Resources and Design). Its **Typefaces in this book** list shows every family the design uses, with its role and whether it comes from Google Fonts or from your file. Under **Your font files**, for each family:
+
+1. **Add font family** — creates an empty family; rename it inline.
+2. **Upload variant(s)** — pick a weight (100–900) and style (normal / italic), then choose one *or many* `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes its own variant bound to the currently-selected (weight, style); the uploaded filename is remembered and shown in the row so you can tell variants apart. Re-tune a variant's weight or style from its dropdowns at any time.
+3. **Duplicate variants are allowed.** If two files land on the same (weight, style) slot, both are kept and a **Duplicate font variant** warning appears so you know to disambiguate the settings of the extras.
+4. **Delete variant** or **Delete family** — removes the entry from the config *and* the stored bytes from IndexedDB.
+
+Once a family is declared, every font picker groups it under **Custom**, above the Google Fonts list. Selecting it wires the family into every font-family field you apply it to.
+
+### Rendering behaviour
+
+Under the hood:
+
+- When `customFonts` changes, every declared family is automatically registered as `FontFace` entries on `document.fonts` — so the HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference all pick up the custom face without requiring the user to first open the Font Picker.
+- The layout worker receives the same ArrayBuffers through the existing font payload transfer path, so measurement (`buildFontString`, pretext) produces identical metrics to Google Fonts.
+- Changing or removing a variant drops the worker's cached face for that family and re-registers on the next build, so previews stay in sync with the current variant set.
+- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping subset trades a somewhat larger PDF for consistent render times.
+
+### Missing-font warnings
+
+The Sandbox's **Checks** panel lists three failure modes specific to custom fonts under its *Fonts* group (all enabled by the same `debug.warnings.missingFont` toggle that already guards the generic "not loaded" warning):
+
+- **Unknown font family** — a `fontFamily` references a name that is neither a known Google Font nor a currently-declared custom family. This also fires immediately when you delete a custom family that some `fontFamily` field still references, instead of waiting for the DOM to notice.
+- **Missing font variant** — the family exists but at least one of the standard weight/style slots (400 / 700, normal / italic) has no uploaded file. The warning lists the specific combinations that are missing.
+- **Duplicate font variant** — two or more uploaded files share the same (weight, style) slot within one family. Only one file is actually used at render time; the warning nudges you to retune the remaining entries.
+
+Clicking any of these warnings opens the Fonts panel so you can upload the missing variant, re-add the family, or disambiguate the duplicates.
+
+## Color Palette
+
+The `colorPalette` property on `PostextConfig` lets you define a reusable set of named colors and reference them from any `ColorValue` in the configuration. It is the Postext equivalent of CSS custom properties or an InDesign swatches panel: change the palette entry once, and every color that points to it updates across the document.
+
+```ts
+interface ColorPaletteEntry {
+  id: string;       // stable identifier — referenced by ColorValue.paletteId
+  name: string;     // human label shown in sandbox UIs
+  value: ColorValue;
+}
+```
+
+### The default palette
+
+Postext ships with a single-entry default palette called **Main Color** (`id: 'main-color'`, hex `#295AA3`). Several defaults — heading color, bold/italic body color, `:ref` color, bullet and number-marker colors — reference this entry via `paletteId: 'main-color'`, so changing that one swatch retints every part of the document that uses it.
+
+You can inspect, clone, or compare against the default palette via three exports:
+
+```ts
+import {
+  DEFAULT_COLOR_PALETTE,
+  cloneDefaultColorPalette,
+  isDefaultColorPalette,
+} from 'postext';
+
+// Read-only snapshot of the shipped palette.
+DEFAULT_COLOR_PALETTE;
+// => [{ id: 'main-color', name: 'Main Color', value: { hex: '#295AA3', model: 'hex' } }]
+
+// Independent copy — mutate this, not DEFAULT_COLOR_PALETTE.
+const palette = cloneDefaultColorPalette();
+
+// Detect whether a user has customised the palette at all.
+isDefaultColorPalette(palette); // true
+```
+
+A palette lives at the top level of the config:
+
+```ts
+const config: PostextConfig = {
+  colorPalette: [
+    { id: 'ink',    name: 'Ink',    value: { hex: '#0a0a0a', model: 'cmyk' } },
+    { id: 'accent', name: 'Accent', value: { hex: '#b8860b', model: 'hex' } },
+  ],
+  bodyText: { color: { hex: '#000000', model: 'cmyk', paletteId: 'ink' } },
+  headings: { color: { hex: '#000000', model: 'hex', paletteId: 'accent' } },
+};
+```
+
+### Referencing a palette entry
+
+Any `ColorValue` in the configuration can carry an optional `paletteId` field pointing at an entry in `colorPalette`: page background, body text colors (the `:ref` colour included), heading colors, column rules, list colors, table, caption, chip and callout colors (box, stripe, icon, marker, label, title, body), cut-mark and baseline-grid colors, debug indicators, and every colour of a design — the running heads, the heading openers and in-column designs, the heading styles' designs and running heads, the part pages and the contents' part rows (text, rule, box fill and border, outline, drop cap). When present, the palette entry's `hex` / `model` win over the fallback `hex` / `model` stored alongside. The inline fallback is only used if the palette is missing, empty, or doesn't contain that id — useful when shipping a config that will be read by a tool that doesn't understand palettes.
+
+**Changed in postext 1.5.** Up to postext 1.4 the palette reached only a fixed list of settings: the colours of the designs (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, the callout label colours and the bold / italic colours of callout bodies kept the `hex` stored beside their `paletteId`. A document whose stored value differs from the palette entry — every one edited in the Sandbox after the entry changed, and every `:ref` when the Main Color is not `#295AA3` — now prints the palette colour, as the link says. To keep a colour as it was, remove its `paletteId`.
+
+### How palettes are applied
+
+`buildDocument` runs the palette in two places so referenced colors work both for overrides you spelled out and for defaults that are filled in later:
+
+1. `applyPaletteToConfig(config)` — resolves every `ColorValue` in the raw user config that carries a `paletteId`. Useful when you want to inspect what the engine will actually see.
+2. `applyPaletteToResolvedConfig(resolved, palette)` — runs *after* defaults are resolved and rewrites the palette-linked defaults (heading color, bold/italic body color, `:ref` color, list colors, the colours of the default designs) to match the active palette.
+
+Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](Configuration-Styles#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
+
+You rarely need to call these yourself, but both are exported so you can inspect or reuse them:
+
+```ts
+import {
+  applyPaletteToConfig,
+  applyPaletteToResolvedConfig,
+  resolveColorValue,
+} from 'postext';
+
+const flat = applyPaletteToConfig(config);
+// Every ColorValue with a paletteId in the raw config now carries the
+// palette entry's hex/model (a design colour keeps its paletteId).
+
+// `applyPaletteToResolvedConfig` is typically handled by buildDocument; use it
+// directly if you build a ResolvedConfig yourself and want the palette applied.
+```
+
+`resolveColorValue(value, palette, fallback)` is the single-value variant, handy when you are composing configs imperatively and need to resolve one color at a time.
+
+### Editing the palette
+
+A colour whose `paletteId` names no entry prints its stored `hex` / `model`, which may be older than the colour the entry gave it. So before removing an entry, rewrite every `ColorValue` linked to it as a plain colour holding the entry's current value. The Sandbox's *Palette* section (**Design → Colours**) does this when you delete an entry, wherever the colour sits (designs and callout labels included), and its confirmation lists every setting that uses the entry: by name, or by its path in the configuration (`header.elements[2].color`).
+
+## HTML Viewer
+
+The `htmlViewer` property controls how the HTML backend lays out pages on screen. It only applies when you render with `renderToHtml` / `renderToHtmlIndexed`; the canvas and PDF paths ignore it entirely — they consume the configured `page.width`, `page.height`, and `page.dpi` directly.
+
+```ts
+interface HtmlViewerConfig {
+  maxCharsPerLine?: number;     // Target column width, in characters of the body font.
+  columnGap?: number;            // Horizontal gap between columns in multi-column mode (px).
+  optimalLineBreaking?: boolean; // Use Knuth–Plass inside the HTML viewer instead of greedy.
+  overrides?: HtmlViewerOverrides; // Screen-only partial config merged over the document config.
+}
+
+type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `maxCharsPerLine` | `number` | `70` | Target measure for each rendered column, expressed in characters of the body font. The viewport samples a representative prose string at that length to derive the actual pixel width — so the result adapts to any proportional font and font-size combination. |
+| `columnGap` | `number` | `50` | Horizontal gap, in CSS pixels, between columns when the viewer is in multi-column mode. Ignored in single-column mode. |
+| `optimalLineBreaking` | `boolean` | `false` | Enable Knuth–Plass line breaking in the HTML viewer. Off by default because the viewer reruns layout on every resize and font-size change — the greedy first-fit algorithm is fast enough to feel instantaneous. Turn it on when you want the same optimal breaks the canvas backend uses. |
+| `overrides` | `HtmlViewerOverrides` | — | A partial document config that applies on screen only. The HTML viewer merges it over the document config before laying out (`applyHtmlViewerOverrides`); canvas and PDF ignore it. Objects merge recursively; a `levels` array (headings, lists, contents) merges entry by entry on `level`; every other array — a design slot's `elements`, `calloutStyles`, `colorPalette`… — replaces the base array wholesale. Typical use: a chapter opener without the print bands, or a part page whose title wraps against the number instead of a fixed trim-box width. The sandbox edits it as JSON. |
+
+```ts
+const config: PostextConfig = {
+  headings: { levels: [{ level: 1, span: 'page', breakBefore: { enabled: true } }] },
+  htmlViewer: {
+    // On screen, chapters flow on without the page-span opener.
+    overrides: { headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] } },
+  },
+};
+```
+
+Resolver and stripper follow the same pattern as the other sections:
+
+```ts
+import {
+  DEFAULT_HTML_VIEWER_CONFIG,
+  resolveHtmlViewerConfig,
+  stripHtmlViewerDefaults,
+} from 'postext';
+
+const resolved = resolveHtmlViewerConfig(config.htmlViewer);
+// => { maxCharsPerLine: 70, columnGap: 50, optimalLineBreaking: false }
+
+const minimal = stripHtmlViewerDefaults(config.htmlViewer);
+// => undefined when everything matches the defaults
+```
+
+See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer) below for an end-to-end example.
+
+## PDF generation (config)
+
+The `pdfGeneration` property controls how the PDF backend emits the final document. These settings are consumed by the `postext-pdf` package at export time; the canvas and HTML viewers ignore them.
+
+`buildDocument` carries them in the VDT, as `doc.config.pdfGeneration`, and `renderToPdf` takes each setting from the first place that gives it:
+
+1. its own options (`outlines`, `accessible`, `colorSpace`);
+2. the `pdfGeneration` of the first document it renders (in a book, the first chapter's settings apply to the whole file);
+3. the defaults: bookmarks and tagging on, RGB colour.
+
+So `renderToPdf(doc, { fontProvider })` follows the config, and an option passed to `renderToPdf` wins for that setting only. `forceColorSpace` and `colorSpace` together stand for the `colorSpace` option: the config's `colorSpace` applies while `forceColorSpace` is on, and the PDF is RGB while it is off. Earlier releases of `postext-pdf` read the options only; a config that sets `pdfGeneration` now changes the PDF of a caller that passes no options.
+
+```ts
+type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
+
+interface PdfGenerationConfig {
+  outlines?: boolean;          // Emit PDF bookmarks from the heading tree.
+  forceColorSpace?: boolean;   // Convert every colour to `colorSpace`.
+  colorSpace?: PdfColorSpace;  // Target space used when `forceColorSpace` is true.
+  accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `outlines` | `boolean` | `true` | Emit PDF outlines (bookmarks) from the heading hierarchy so readers can jump directly to any heading from the sidebar of a PDF viewer. Turn off for documents where the heading tree is meaningless (e.g. single-page posters). |
+| `forceColorSpace` | `boolean` | `false` | When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources. |
+| `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. |
+| `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number a `Lbl`, its title and page a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element. Turn off only for print masters where the extra structure is unwanted. |
+
+```ts
+pdfGeneration: {
+  outlines: true,
+  accessible: true,
+  forceColorSpace: true,
+  colorSpace: 'cmyk',
+}
+```
+
+Resolver and stripper match the other sections:
+
+```ts
+import {
+  DEFAULT_PDF_GENERATION_CONFIG,
+  resolvePdfGenerationConfig,
+  stripPdfGenerationDefaults,
+} from 'postext';
+
+const resolved = resolvePdfGenerationConfig(config.pdfGeneration);
+// => { outlines: true, forceColorSpace: false, colorSpace: 'cmyk', accessible: true }
+
+const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
+// => undefined when everything matches the defaults
+```
+
+See [Generating PDFs](Programmatic-Usage#generating-pdfs) below for the end-to-end export recipe.
+
+## Folio viewer (config)
+
+The `folio` property sets how the Folio viewer (`postext-folio`) presents the printed book in 3D: the angle of the view, the paper, the binding, the surface the book lies on and the light. Layout ignores it, and so do the canvas, HTML and PDF output. `buildDocument` carries the resolved settings in the VDT as `doc.config.folio` when the config sets any, so a document without them keeps its layout hash.
+
+```ts
+interface FolioConfig {
+  tilt?: number;                  // Degrees from straight above, 0–70.
+  yaw?: number;                   // Degrees round the book, −180–180.
+  paper?: {
+    type?: 'uncoated' | 'bookWove' | 'coatedMatte' | 'coatedSilk' | 'coatedGloss'
+         | 'bible' | 'newsprint' | 'cardStock' | 'board';
+    grammage?: number;            // g/m²
+    bulk?: number;                // cm³/g; caliper µm = grammage × bulk
+    finish?: 'auto' | 'uncoated' | 'matte' | 'silk' | 'gloss';
+    texture?: 'auto' | 'smooth' | 'vellum' | 'wove' | 'laid' | 'linen' | 'felt';
+    textureStrength?: number;     // 0–2
+    shade?: ColorValue;
+    showThrough?: boolean;
+  };
+  binding?: {
+    type?: 'hardcover' | 'paperback' | 'sewn' | 'layflat' | 'saddleStitch';
+    cover?: 'case' | 'pages';
+    coverMaterial?: 'auto' | 'cloth' | 'paper' | 'leather';
+    coverColor?: ColorValue;
+    spineImage?: string;          // resource id
+  };
+  surface?: {
+    type?: 'oak' | 'walnut' | 'linen' | 'felt' | 'leather' | 'marble' | 'plain' | 'none';
+    color?: ColorValue;
+  };
+  lighting?: {
+    environment?: 'studio' | 'daylight' | 'lamp' | 'overcast' | 'night';
+    intensity?: number;           // 0.25–2
+    shadows?: boolean;
+  };
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tilt` | `number` | `22` | Angle of the view away from straight above, in degrees, clamped to 0–70. At 0 the open book is seen flat from overhead; a larger angle brings the foot of the pages closer and shows the depth of the book block. |
+| `yaw` | `number` | `0` | How far the view is turned round the book, in degrees, brought into −180–180. At 0 the book is seen from the foot of its pages; a positive angle brings the eye round to its right, a negative one to its left. With `tilt` it is the view the viewer opens on and the one `resetView()` eases back to. |
+| `paper.type` | `FolioPaperType` | `'uncoated'` | The paper stock. It supplies the defaults of the five fields below (see the table of stocks). `cardStock` is cover card; `board` is rigid board, as in a board book, and its leaves turn without bending. |
+| `paper.grammage` | `number` | the stock's | Weight in grams per square meter, 20–2500. Heavier paper is thicker, stiffer and more opaque: a leaf bends in a wider curve and shows less of the reverse. |
+| `paper.bulk` | `number` | the stock's | Thickness per unit of weight, in cm³/g, 0.5–3. The caliper of a sheet in micrometers is grammage × bulk, and the thickness of the book block follows from it and the page count. |
+| `paper.finish` | `FolioPaperFinish` | `'auto'` | Uncoated (fibre, no sheen), or coated and calendered to matte, silk (a soft sheen) or gloss. `'auto'` takes the stock's. |
+| `paper.texture` | `FolioPaperTexture` | `'auto'` | The relief of the surface: `smooth` (calendered), `vellum` (a fine tooth), `wove` (the even texture of most book papers, formed on a woven wire), `laid` (close laid lines crossed by wider chain lines, left by a dandy roll), `linen` (an embossed cross-weave), `felt` (irregular felt marks). `'auto'` takes the stock's. |
+| `paper.textureStrength` | `number` | `1` | How strongly the texture shows in the light, 0–2. |
+| `paper.shade` | `ColorValue` | the stock's | The colour of the paper before printing (white, natural, cream). The pages are printed on it. |
+| `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. |
+| `binding.type` | `FolioBindingType` | `'hardcover'` | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. |
+| `binding.cover` | `FolioCoverSource` | `'case'` | The covers. `'case'` draws a case round the pages. `'pages'` takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn. |
+| `binding.coverMaterial` | `FolioCoverMaterial` | `'auto'` | `'auto'` is cloth on a hardcover and card (`'paper'`) on the other bindings. |
+| `binding.coverColor` | `ColorValue` | dark blue (`#2c3e57`) | The colour of the cover material. |
+| `binding.spineImage` | `string` | none | The id of a bitmap or SVG resource printed on the spine: the spine as seen with the book standing, head up and the front cover to the right. It is fitted to cover the spine, centred. Ignored on a saddle stitch. |
+| `surface.type` | `FolioSurfaceType` | `'oak'` | What the book lies on. `'none'` leaves the host's background. |
+| `surface.color` | `ColorValue` | none | Tints the surface; on `'plain'` it is the surface's colour. |
+| `lighting.environment` | `FolioEnvironment` | `'studio'` | The surroundings reflected by coated and gloss paper, paired with the key light that casts the shadows. |
+| `lighting.intensity` | `number` | `1` | Exposure, 0.25–2. |
+| `lighting.shadows` | `boolean` | `true` | Shadows cast by the key light. |
+
+The stocks and the values they supply (`FOLIO_PAPER_STOCKS`), typical of mill data sheets:
+
+| Stock | Grammage | Bulk | Caliper | Finish | Texture | Shade |
+| --- | --- | --- | --- | --- | --- | --- |
+| `uncoated` (woodfree offset) | 90 g/m² | 1.25 | 113 µm | uncoated | wove | `#fcfbf8` |
+| `bookWove` (cream, high bulk) | 80 g/m² | 1.6 | 128 µm | uncoated | wove | `#f6efdc` |
+| `coatedMatte` | 115 g/m² | 1.0 | 115 µm | matte | smooth | `#fdfdfc` |
+| `coatedSilk` | 115 g/m² | 0.9 | 104 µm | silk | smooth | `#ffffff` |
+| `coatedGloss` | 115 g/m² | 0.8 | 92 µm | gloss | smooth | `#ffffff` |
+| `bible` | 40 g/m² | 1.1 | 44 µm | uncoated | vellum | `#f9f6ee` |
+| `newsprint` | 48 g/m² | 1.5 | 72 µm | uncoated | wove | `#ebe7dc` |
+| `cardStock` | 250 g/m² | 1.2 | 300 µm | uncoated | vellum | `#fbfaf6` |
+| `board` | 1250 g/m² | 1.6 | 2000 µm | silk | smooth | `#ffffff` |
+
+A novel on cream book paper, bound as a paperback, on a walnut desk under a reading lamp:
+
+```ts
+folio: {
+  paper: { type: 'bookWove' },
+  binding: { type: 'paperback', coverColor: { hex: '#8a2b1f', model: 'hex' } },
+  surface: { type: 'walnut' },
+  lighting: { environment: 'lamp' },
+}
+```
+
+The colours follow palette links like any other colour of the config (`paletteId`). Resolver and stripper match the other sections; the stripper drops paper values equal to the chosen stock's:
+
+```ts
+import { FOLIO_PAPER_STOCKS, DEFAULT_FOLIO_CONFIG, resolveFolioConfig, stripFolioDefaults } from 'postext';
+
+resolveFolioConfig({ paper: { type: 'bible' } }).paper;
+// => { type: 'bible', grammage: 40, bulk: 1.1, finish: 'uncoated', texture: 'vellum', textureStrength: 1, shade: { hex: '#f9f6ee', … }, showThrough: true }
+
+stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
+// => { paper: { type: 'bible' } }
+```
+
+In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](Document-Format#paper) for a run of pages on another stock.
+
+## Debug
+
+The `debug` property groups two kinds of authoring aids: visual overlays that keep the source text and the rendered layout in sync, and a set of warnings that surface typographic or structural problems in the Sandbox's Checks panel. Neither affects exported output.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `cursorSync` | `SyncIndicatorConfig` | Caret mirrored into the rendered layout — see [Visual overlays](#visual-overlays). |
+| `selectionSync` | `SyncIndicatorConfig` | Source selection highlighted on the page — see [Visual overlays](#visual-overlays). |
+| `looseLineHighlight` | `LooseLineHighlightConfig` | Overlay on loose justified lines — see [Visual overlays](#visual-overlays). |
+| `pageNegative` | `{ enabled: boolean }` | High-contrast negative of the page — see [Visual overlays](#visual-overlays). |
+| `warnings` | `WarningsToggleConfig` | One boolean per kind of authoring warning shown in the editor — see [Warnings](#warnings). |
+
+### Visual overlays
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cursorSync.enabled` | `boolean` | `true` | Shows a caret in the rendered layout mirroring the source cursor position. |
+| `cursorSync.color` | `ColorValue` | `#2563eb` | Colour of that caret. |
+| `selectionSync.enabled` | `boolean` | `true` | Highlights the rendered range matching the source selection. |
+| `selectionSync.color` | `ColorValue` | `#fde04780` | Colour of the highlight — a translucent yellow by default. |
+| `looseLineHighlight.enabled` | `boolean` | `false` | Paints an overlay on justified lines whose word spacing exceeds `threshold` times the normal space width. |
+| `looseLineHighlight.color` | `ColorValue` | `#ff000040` | Colour of that overlay. |
+| `looseLineHighlight.threshold` | `number` | `3` | Multiplier of the normal space width above which a justified line counts as loose. The `looseLines` warning uses the same threshold. A justified line whose spaces would stretch past 3× is set ragged, so at the default the overlay and the warning find almost nothing in running text; lower it (1.5 or 2) to see lines that are loose but still justified. |
+| `pageNegative.enabled` | `boolean` | `false` | Renders a high-contrast negative overlay over the page — useful for visually auditing the overall shape of a spread (text density, column balance, whitespace) at a glance, without being distracted by glyph detail. |
+
+Each `SyncIndicatorConfig` is `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` is `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` is a minimal `{ enabled: boolean }` toggle.
+
+```ts
+debug: {
+  cursorSync: { enabled: true, color: { hex: '#ff0066', model: 'hex' } },
+  selectionSync: { enabled: false, color: { hex: '#fde04780', model: 'hex' } },
+  looseLineHighlight: { enabled: true, color: { hex: '#ff000040', model: 'hex' }, threshold: 3 },
+  pageNegative: { enabled: true },
+}
+```
+
+These overlays are drawn by the Sandbox over its Canvas preview. They are not part of the page: `renderPage`, the HTML output and the PDF never paint them.
+
+### Loose lines in your own canvas
+
+The engine exports the loose-line highlight as two helpers, for a page you paint yourself:
+
+```ts
+import { buildDocument, renderPageToCanvas, drawLooseLines, findLooseLines } from 'postext';
+
+const doc = buildDocument(content, config);
+const canvas = document.querySelector('canvas')!;
+renderPageToCanvas(doc.pages[0], doc, canvas, { scale: 0.5 });
+drawLooseLines(canvas.getContext('2d')!, doc.pages[0], doc, { threshold: 2.5 });
+
+// The same lines as data: a report, an SVG overlay, a count per page.
+for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
+  console.log(`page ${block.pageIndex + 1}: ${ratio.toFixed(2)}× — ${line.text}`);
+}
+```
+
+- **`findLooseLines(doc, { threshold?, pageIndex? })`** returns every justified line whose `justifiedSpaceRatio` exceeds `threshold`, in reading order: `{ block, line, ratio, x, y, width, height }`. The rectangle, in page pixels, is the band the highlight covers: the block's full width across the line. These are the lines the Sandbox highlights and reports as `looseLine` in its Checks panel.
+- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** fills those bands for one page and returns the lines it painted. It draws in page pixels under the context's current transform, so call it right after `renderPage` or `renderPageToCanvas` on the same canvas: both leave the context scaled to the page. `color` is any canvas fill style.
+- **Defaults.** Both helpers use the default threshold (3) and colour (`#ff000040`), not the document's `debug.looseLineHighlight`: that setting belongs to the Sandbox. To follow a configuration, pass `resolveDebugConfig(config.debug).looseLineHighlight.threshold` and `.color.hex`.
+
+### Warnings
+
+`debug.warnings` controls which authoring issues appear in the Sandbox's **Checks** panel (edited in **Design → Advanced → Warnings**). Each key is an independent boolean toggle; set one to `false` to silence that specific warning without disabling the others.
+
+These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](Programmatic-Usage#warnings-in-the-document).
+
+```ts
+interface WarningsToggleConfig {
+  missingFont?: boolean;
+  looseLines?: boolean;
+  headingHierarchy?: boolean;
+  consecutiveHeadings?: boolean;
+  listAfterHeading?: boolean;
+  designIssues?: boolean;
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `missingFont` | `boolean` | `true` | Report when a font referenced by the configuration failed to load in the browser. Catches typos in `fontFamily` and missing `@fontsource/...` packages early, before they show up as silent fallback-font substitutions in the rendered output. |
+| `looseLines` | `boolean` | `true` | Report justified lines whose word spacing exceeds `debug.looseLineHighlight.threshold`. Pairs with the overlay: the warning enumerates them in the panel, the overlay shows them in place. |
+| `headingHierarchy` | `boolean` | `true` | Report heading levels that skip a rank — e.g. an H1 followed directly by an H3. Structural heading gaps usually indicate either a typo in the heading depth or a misunderstanding of the document's outline. |
+| `consecutiveHeadings` | `boolean` | `false` | Report when a heading is immediately followed by another heading with no paragraph or list between them. Off by default because stacked headings are legitimate in many templates (title + subtitle, chapter + epigraph); turn on for manuscripts where every heading is supposed to introduce prose. |
+| `listAfterHeading` | `boolean` | `false` | Report when a list starts immediately after a heading without an introductory paragraph. Off by default because reference material routinely does this; turn on for narrative writing where every list should be framed by prose. |
+| `designIssues` | `boolean` | `true` | Report integrity problems in design slots — page headers, footers, the part opener and the blank verso after it, the part rows of the contents, heading advanced-design slots, and each heading style's design and section running heads. Covers cyclic anchor chains and dangling anchor references (an element anchored to a `#id` that no longer exists), a page-span heading whose `breakBefore` is disabled, and an enabled advanced design whose elements never render `{titleText}`. |
+
+```ts
+debug: {
+  warnings: {
+    missingFont: true,
+    looseLines: true,
+    headingHierarchy: true,
+    consecutiveHeadings: true,
+    listAfterHeading: false,
+    designIssues: true,
+  },
+}
+```
+
+Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](#configuration-warnings) below).
+
+### Configuration warnings
+
+Six mistakes in the configuration itself are never silent, and no toggle hides them. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
+
+- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings). It numbers in decimal.
+- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](Configuration-Text#one-family-per-fontfamily)).
+- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](Configuration-Page-and-Layout#layout-types)).
+- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](Configuration-East-Asian-Typography#character-grid)).
+- **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
+- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`).
+
+The Sandbox lists them in the **Checks** panel with the path of the setting. In code, `buildDocument` puts them on the document as `configWarnings` (absent when the configuration is clean), and `collectConfigWarnings(config)` returns them without laying anything out:
+
+```js
+import { buildDocument, collectConfigWarnings } from 'postext';
+
+// Plain JavaScript: in TypeScript, 'roman' does not type-check to begin with.
+const config = { bodyText: { fontFamily: 'EB Garamond, serif' }, orderedLists: { numberFormat: 'roman' } };
+const doc = buildDocument({ markdown }, config);
+doc.configWarnings;
+// [{ kind: 'fontFamilyStack', path: 'bodyText.fontFamily', value: 'EB Garamond, serif', used: 'EB Garamond' },
+//  { kind: 'unknownNumberFormat', path: 'orderedLists.numberFormat', value: 'roman', used: 'arabic' }]
+collectConfigWarnings(config); // the same list
+```
+
+Every nested partial configuration is checked too: heading styles, the lists inside parts, `htmlViewer.overrides`, design elements.
+
+`formatWarning` (see [Warnings in the document](Programmatic-Usage#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
+
+---
+
+← [Configuration: paragraph, chip, callout and heading styles, parts](Configuration-Styles) · [Programmatic usage: workers, HTML, PDF, Folio, EPUB and bundles](Programmatic-Usage) →

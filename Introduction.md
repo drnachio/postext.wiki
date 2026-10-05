@@ -1,5 +1,13 @@
 # Introduction to Postext
 
+> What Postext is, why it exists, and the problem it solves
+
+*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+
+## In short
+
+Postext is free software that lays out the pages of books, magazines and reports on the web. Printed books have followed careful layout rules for centuries, such as keeping columns even and pictures close to the text that mentions them. Web pages never had these rules, and Postext adds them. You write the text, and Postext places every line, picture and note on the page for you. This page tells why the project exists and how it began.
+
 **A programmable typesetter for the web.**
 
 Open any beautifully typeset book. Notice how the text sits on the page: columns perfectly balanced,
@@ -10,10 +18,11 @@ Now open a webpage. Even the best ones feel different. Text slams into images. C
 sit half-empty. Footnotes vanish to the bottom of the page instead of staying near the words that
 reference them. The web gave us responsive layout — but it never gave us *editorial* layout.
 
-Postext closes that gap. It is a layout engine that takes your content — enriched markdown with
-images, footnotes, pull quotes, and figures — and applies the same rules a professional typesetter
-would: orphan and widow prevention, column balancing, text flowing around obstacles, deliberate
-spacing. The output is publication-grade layout geometry for both HTML and PDF.
+Postext closes that gap. It is a layout engine that takes your content — markdown prose plus
+declared resources (bitmap images, SVG diagrams, and tables) incorporated by reference — and
+applies the same rules a professional typesetter would: orphan and widow prevention, column
+balancing, text flowing around obstacles, deliberate spacing. The output is publication-grade
+layout geometry for both HTML and PDF.
 
 Built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement
 at speeds that make all of this possible.
@@ -33,10 +42,7 @@ newspapers, and magazines:
 - Consistent and deliberate spacing around headings, block quotes, and figures.
 - Hyphenation that avoids rivers and excessive rag.
 
-Two of these rules are so fundamental that they deserve special attention — because the web violates
-them on virtually every page.
-
-Two concrete numbers are enough to measure the distance:
+Beyond these rules, two concrete, measurable dimensions show how far the web drifts from print:
 
 - **Line measure.** Bringhurst puts the comfortable range at **45–75 characters** per line in a
   single column (and **40–50** in multi-column); the
@@ -59,9 +65,14 @@ screen. What it has never had is responsive *editorial* layout: the kind where c
 intelligently through columns, around images, past footnotes, obeying the rules that make text
 *pleasant to read*.
 
+> **Figure: The gap between CSS multi-column and editorial layout**
+> CSS offers column-count and little else; editorial layout needs orphan and widow control, flow around obstacles, column balancing, footnote placement, and convergence-based refinement.
+>
+> *What CSS gives you versus what editorial layout actually requires.*
+
 ## A Decade Looking for the Missing Piece
 
-The [Content First](https://blog.binpar.com/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
+The [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
 project started in 2014 as an early attempt to bring editorial layout quality to the web.
 Column-based layouts, text flow experiments, successive prototypes — and always the same wall:
 **you cannot make good layout decisions without knowing exactly how much space text will
@@ -73,7 +84,7 @@ complex multi-column document and the page freezes. The browser was never design
 of speculative measurement — trying ten different column widths to find the best one, testing where
 to break a paragraph, checking if an image fits here or needs to move to the next column.
 
-I needed a way to measure text that was fast enough to experiment freely, without locking up
+What was missing was a way to measure text fast enough to experiment freely, without locking up
 the main thread. For a decade, that tool did not exist.
 
 ## The Missing Piece
@@ -125,20 +136,32 @@ const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 
 Pretext gives you the measurements. Postext gives you the layout.
 
+> **Figure: Pretext measures, Postext decides**
+> Pretext provides DOM-free canvas-based text measurement. Postext consumes those exact dimensions to decide column, position, flow around resources, and orphan, widow, and balancing rules.
+>
+> *Two halves of the same operation: Pretext before, Postext after.*
+
 *Pretext was created by [Cheng Lou](https://github.com/chenglou). Postext builds on top of it.*
 
 ## How It Works
 
 The process has three stages:
 
-1. **You provide the content.** Enriched markdown with referenced resources — images, tables,
-   figures, footnotes, pull quotes. The content is purely semantic: it describes *what* to present,
-   not *how*. Layout decisions are never hardcoded into the source.
+1. **You provide the content.** Markdown prose plus declared resources — bitmap images, SVG
+   diagrams, and tables. An inline `:ref{id="..."}` both numbers a resource and floats it to a top
+   or bottom band near its first reference, the way a print typesetter places figures. The content
+   stays purely semantic: it describes *what* to present, not *how*; layout decisions are never
+   hardcoded into the source. The Resources section of the
+   [Document format](Document-Format) doc covers the full syntax.
 
 2. **The engine makes the decisions.** Postext parses the content, calls Pretext for pixel-perfect
-   text measurement without touching the DOM, and then runs seven layout passes: balancing columns,
-   placing resources, preventing widows and orphans, aligning baselines, refining spacing. Every
-   decision is driven by configuration — you control the rules, the engine applies them.
+   text measurement without touching the DOM, and then runs a multi-pass layout pipeline: balancing
+   columns, numbering and floating resources, preventing widows and orphans, aligning baselines,
+   refining spacing. Every decision is driven by configuration — page and layout geometry, body
+   text and headings, plus `tableStyle` for table cell typography, `captionStyle` for figure
+   captions, and `diagramStyle` with `singleInk`, which recolors SVG diagrams to luminance-mapped
+   tints of a single ink for single-spot-color printing. You control the rules, the engine applies
+   them.
 
 3. **You get a complete layout.** Precise coordinates and dimensions for every element on every
    page. Renderers translate this geometry to the target format — **canvas** for a pixel-accurate
@@ -147,10 +170,18 @@ The process has three stages:
    embedded fonts (`renderToPdf`, from the `postext-pdf` package). The same content, the same
    rules, three interchangeable outputs.
 
-For a detailed look at the engine internals — the Virtual Document Tree, the seven-pass pipeline,
+> **Figure: Three-stage layout process**
+> Enriched markdown plus config enters the engine, which runs a multi-pass layout pipeline with Pretext measurement inside, and outputs rendered HTML or PDF.
+>
+> *Content in, geometry out — then rendered to the target format.*
+
+For a detailed look at the engine internals — the Virtual Document Tree, the multi-pass pipeline,
 and the convergence loop — see the [Architecture](Architecture) document. For a complete
-reference of all configuration options and their defaults, see the
-[Configuration](Configuration) page.
+reference of every configuration option — from page geometry to table, caption, and diagram
+styling — see the [Configuration](Configuration) page. And to try everything live — a
+chapter text editor, a Resources panel with a table editor and image/SVG upload, a Design panel
+that browses every setting in editorial terms, and live canvas, HTML, and PDF previews — open
+the [Sandbox](Sandbox).
 
 ## Acknowledgments
 

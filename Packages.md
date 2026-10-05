@@ -1,140 +1,87 @@
 # Packages
 
-Postext ships three public npm packages plus one private workspace package. They live under `packages/` in the [monorepo](Project-Structure).
+Postext is published as five npm packages that share one layout. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
+
+| Package | Version | What it does |
+|---|---|---|
+| [`postext`](https://www.npmjs.com/package/postext) | 1.15 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.15 | Print-ready and accessible PDF. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.1 | EPUB 3, fixed layout or reflowable. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.4 | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.15 | Citations and bibliographies in CSL styles. |
+| `postext-sandbox` | — | The Sandbox editor as a React component (used by postext.dev, not published to npm). |
+| `@postext/typescript-config` | — | Shared TypeScript settings (internal). |
+
+All packages are ESM only and written in strict TypeScript. Each can also be imported from esm.sh (`https://esm.sh/postext`, `https://esm.sh/postext-pdf`, …).
 
 ---
 
 ## `postext`
 
-**The core layout engine.** Published to npm as [`postext`](https://www.npmjs.com/package/postext). Current version: `0.3.x`.
+The core. Enriched markdown and a configuration in, a laid-out `VDTDocument` out.
 
-Semantic content in, layout geometry out. Zero DOM dependencies during layout — the entire pipeline runs on canvas font metrics via `@chenglou/pretext`.
-
-### Installation
-
-```bash
-npm install postext
-```
-
-### Entry points
-
-| Import | Purpose |
+| Entry | Contents |
 |---|---|
-| `postext` | Main entry. Pipeline, canvas/HTML backends, measurement helpers, parsing, defaults, types. |
-| `postext/worker` | Client helper for off-main-thread builds (`createLayoutWorker`, `BuildCancelledError`). |
-| `postext/worker/entry` | The worker source you bundle into a `Worker` script. |
+| `postext` | `buildDocument`, the canvas renderer (`renderPage`, `renderPageToCanvas`, `renderToCanvas`), the HTML renderer (`renderToHtml`, `renderToHtmlIndexed`), the parser, defaults and resolvers for every configuration section, the math engine, hyphenation, warnings, outlines, bundles (re-exported) and the citation engine registry. |
+| `postext/worker` | `createLayoutWorker()`: layout on a Web Worker with last-wins cancellation and font transfer. |
+| `postext/worker/entry` | The worker script itself, for bundlers that need its URL. |
+| `postext/bundle` | `.postext` files: `openBundle`, `createBundle`, `buildBundle`, font and image adapters, the zip codec and configuration migrations (`migrateConfig`, `CONFIG_VERSION`). |
+| `postext/react` | `createLayout(content, config)`: a component that shows the pages. |
 
-### Peer dependencies
+Dependencies: [`@chenglou/pretext`](https://github.com/chenglou/pretext) (measurement), Hypher with TeX patterns (hyphenation), MathJax (maths, bundled and loaded on demand), `gray-matter` (frontmatter). Peer: `react` ≥ 18, used only by `postext/react`.
 
-- `react` ≥ 18 — only needed if you import `createLayout` (the React component helper).
-
-### What it does not do
-
-- No DOM rendering primitives beyond what the HTML and canvas backends emit — use `postext-pdf` for PDF output, or write your own backend that consumes `VDTDocument`.
-- No server-side rendering — the engine depends on canvas font metrics, so it is browser-only.
-- No font loading — fonts must already be available when measurement runs. See [Configuration → Running layout in a Web Worker](Configuration#running-layout-in-a-web-worker) for the ArrayBuffer pattern used to ship fonts into the layout worker.
-
-See [[API Reference|API-Reference]] for the full export surface and [[Architecture]] for what happens inside.
-
----
+Source: [`packages/postext`](https://github.com/drnachio/postext/tree/develop/packages/postext).
 
 ## `postext-pdf`
 
-**Browser-native PDF renderer.** Published as `postext-pdf`. Current version: `0.1.x`.
+Writes a `VDTDocument`, or a book's chapters, as PDF: embedded and subset fonts with kerning, HarfBuzz shaping for Arabic, vector SVG figures and PDF print masters, outlines, links, page labels, RGB/CMYK/grayscale, crop marks, and tagged PDF/UA-1 output.
 
-Consumes a `VDTDocument` produced by `postext` and renders a physical PDF with:
-
-- Per-weight font embedding (so bold actually looks bold).
-- Faithful glyph positioning — the same measurements that drove the VDT drive the PDF.
-- Justification, crop marks, baseline grid — everything the canvas/HTML backends render.
-- Vector paths for math (via MathJax SVG), so formulas stay vectorial at any zoom level.
-
-### Installation
-
-```bash
-npm install postext postext-pdf
-```
-
-`postext` is a peer dependency.
-
-### Exports
-
-| Export | Purpose |
+| Entry | Contents |
 |---|---|
-| `renderToPdf(vdt, options)` | Produces `Uint8Array` PDF bytes. |
-| `RenderToPdfOptions` | Options: `fontProvider`, color space, metadata. |
-| `PdfFontProvider` | Callback `(family, weight, style) => Promise<ArrayBuffer>` returning TTF/OTF bytes. |
-| `decompressWoff2(bytes)` | Helper to convert WOFF2 → TTF in the browser (used inside font providers). |
+| `postext-pdf` | `renderToPdf(doc, options)`, `decompressWoff2`, `svgToVectorDrawing`, the `PdfFontProvider` and warning types. |
+| `postext-pdf/worker` | `createPdfWorker()`: the same render on a worker. |
+| `postext-pdf/worker/entry` | The worker script. |
 
-### Why a separate package
+Built on `pdf-lib`, `@pdf-lib/fontkit` and `wawoff2` (patched in `patches/` for bundlers). Peer: `postext` of the same major. Source: [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf). Guide: [Generating PDFs](Programmatic-Usage#generating-pdfs).
 
-PDF rendering pulls in `pdf-lib` (~160 KB) and `@pdf-lib/fontkit`. Most web integrations never emit PDFs — installing the PDF path only when needed keeps the base bundle small.
+## `postext-epub`
 
-### Minimal example
+Writes a book as EPUB 3.3, in the browser or in Node: a fixed layout (`pre-paginated`, every printed page with real text) or a reflowable book in semantic XHTML. Fonts, navigation, print page markers, right-to-left books and accessibility metadata; checked with EPUBCheck.
 
-```ts
-import { buildDocument } from 'postext';
-import { renderToPdf } from 'postext-pdf';
+| Entry | Contents |
+|---|---|
+| `postext-epub` | `renderToEpub(chapters, options)`, `readEpub` (for viewers), `packEpub`, `buildFixedPublication`, `buildReflowablePublication`. |
+| `postext-epub/worker` | `createEpubWorker()`. |
+| `postext-epub/worker/entry` | The worker script. |
 
-const vdt = buildDocument(content, config);
+Peer: `postext`. Source: [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub). Guide: [EPUB books](Programmatic-Usage#epub-books-postext-epub).
 
-const bytes = await renderToPdf(vdt, {
-  fontProvider: async (family, weight, style) => {
-    const res = await fetch(`/fonts/${family}-${weight}${style === 'italic' ? '-italic' : ''}.ttf`);
-    return res.arrayBuffer();
-  },
-});
+## `postext-folio`
 
-const blob = new Blob([bytes], { type: 'application/pdf' });
-```
+Shows a laid-out document, or any set of page images, as a book whose leaves curl and cast shadows in three.js. Left- and right-bound books, paper stocks, lighting, tilt; pages are painted on demand around the open spread.
 
-For a Fontsource-based provider that fetches per-weight static WOFF2 files and decompresses to TTF in the browser, see [Configuration → Generating PDFs](Configuration#generating-pdfs).
+Exports `createFolioFromDocument`, `createFolio` (from page images), `PageFlipper`, `FlatPageFlipper` (a flat light table), `spreadsOf`, `paperSpec`, `FOLIO_CSS`. Peers: `postext`, `three` ≥ 0.160. Source: [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio). Guide: [A 3D book](Programmatic-Usage#a-3d-book-postext-folio).
 
----
+## `postext-citeproc`
+
+Formats the citations a document writes in Pandoc syntax with [citeproc-js](https://github.com/Juris-M/citeproc-js) and builds the bibliography. Bundles 19 CSL styles (APA, Chicago, Harvard, ISO 690, GB/T 7714 2015 and 2025, MLA, IEEE, Vancouver, AMA, Nature, OSCOLA…) and 12 CSL locales; any other CSL style can be passed whole.
+
+| Entry | Contents |
+|---|---|
+| `postext-citeproc/register` | Registers the engine with Postext. Import it once, or hand `setCitationEngineLoader(() => import('postext-citeproc/register'))` to load it only when a document cites. |
+| `postext-citeproc` | `createCiteprocEngine`, `STYLES`, `LOCALES`, `STYLE_CATALOG`, `parseBibtex`. |
+| `postext-citeproc/catalog` | The style list alone, for a picker. |
+
+The package is MIT; citeproc-js is CPAL 1.0 / AGPL 1.0 and the styles and locales are CC BY-SA 3.0 (see its `THIRD_PARTY_LICENSES.md`). Guide: [Citations](Configuration-Notes-and-References#citations).
 
 ## `postext-sandbox`
 
-**Embeddable React component for interactive experimentation.** Published as `postext-sandbox`. Current version: `0.1.x`.
-
-Packages the exact UI that powers [postext.dev/sandbox](https://postext.dev): a VS-Code-like interface with activity bar, resizable markdown editor (CodeMirror 6), form-based configuration panel, and three synchronized preview tabs — **Canvas**, **HTML**, and **PDF** — all fed by a single off-main-thread layout worker.
-
-### Installation
-
-```bash
-npm install postext-sandbox postext
-```
-
-React ≥ 18 is a peer dependency.
-
-### Usage
-
-```tsx
-import { PostextSandbox } from 'postext-sandbox';
-
-export function App() {
-  return (
-    <PostextSandbox
-      initialMarkdown="# Hello"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
-  );
-}
-```
-
-See [[Sandbox]] for props, styling requirements, persisted state, and the list of CSS custom properties your host page must provide.
+The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox#standalone-usage).
 
 ---
 
-## `@postext/typescript-config`
+## Versions and releases
 
-**Internal workspace package.** Shared strict TSConfig presets consumed by every other package. Not published to npm. Change these preset files to evolve the TypeScript strictness bar for the whole monorepo in one place.
-
----
-
-## Version policy
-
-- `postext` follows semver. The API is still pre-1.0 — expect minor breaking changes between `0.x` releases, captured in GitHub releases.
-- `postext-pdf` and `postext-sandbox` are also pre-1.0 and follow `postext`. A breaking change in `postext` may require a matching update in one of the others.
-- Publishing happens from the root with `pnpm publish-postext` after a release has been tagged on `main`.
+- `postext`, `postext-pdf` and `postext-citeproc` share a version number; `postext-epub` and `postext-folio` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
+- Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
+- `.postext` bundles and stored configurations carry a `configVersion`; `migrateConfig` keeps books written by older releases laying out as they did.

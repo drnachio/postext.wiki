@@ -1,64 +1,86 @@
 # Roadmap
 
-The roadmap is organised around four phases, mirroring the structure in the [README](https://github.com/drnachio/postext/blob/develop/README.md). Items marked ✅ are shipping today; items marked ⬜ are planned.
-
-Because the project is community-driven, the order within a phase is negotiable — if a contributor shows up with deep expertise in a particular area, that area gets priority.
+Every milestone of the original four-phase roadmap is done. Postext now sets whole books — textbooks, magazines, literary editions, catalogues — from enriched markdown to print-ready, accessible PDF, EPUB 3 and a 3D book. Work continues in programmes tracked as GitHub issues.
 
 ---
 
-## Phase 1 — Foundation
+## In progress
 
-- ✅ Core layout data structures (columns, blocks, inline resources, break points)
-- ✅ Integration with [`@chenglou/pretext`](https://github.com/chenglou/pretext) for text measurement
-- ✅ Enriched markdown input format definition and parser
-- ✅ Basic single-column layout with paragraph placement
-- ✅ Configuration file schema (first draft)
+### Japanese typesetting (日本語組版)
 
-## Phase 2 — Editorial layout
+Tracking issue: [#440](https://github.com/drnachio/postext/issues/440).
 
-- ✅ Multi-column layout engine
-- ⬜ Column balancing algorithm
-- ⬜ Resource placement within columns (images, figures, tables)
-- ⬜ Text flow around obstacles (using pretext's `layoutNextLine`)
-- ✅ Orphan and widow prevention
-- ⬜ Keep-together rules (headings + first paragraph, figures + captions)
+- ✅ The `ja` document locale, the `japan` CJK region and Japanese built-in strings ([#416](https://github.com/drnachio/postext/issues/416))
+- ✅ Japanese numeral and counter styles ([#420](https://github.com/drnachio/postext/issues/420))
+- ✅ Japanese on the website: search, fonts, glossary ([#432](https://github.com/drnachio/postext/issues/432))
+- ⬜ Line breaking (kinsoku shori, JLReq levels), yakumono spacing, vertical orientation of small kana and marks
+- ⬜ Emphasis marks, side lines, furigana (jukugo ruby), warichu
+- ⬜ Notes, headings in line units (行取り), indented and bottom-aligned blocks
+- ⬜ A gojūon index with readings, Japanese citations (SIST 02)
+- ⬜ PDF glyph forms, semantic ruby in HTML and reflowable EPUB, kanbun
+- ⬜ Sandbox support, Cookbook recipes, a Japanese edition of the guide and the *Kokoro* showcase
 
-## Phase 3 — Professional typography
+Open items carry the [`japanese`](https://github.com/drnachio/postext/issues?q=is%3Aopen+label%3Ajapanese) label.
 
-- ✅ Hyphenation dictionary integration (Hypher + TeX patterns, eight locales)
-- ⬜ Footnote and endnote systems
-- ⬜ Pull quotes and margin notes
-- ✅ Fine-grained spacing rules (configurable spacing scale)
-- ✅ Rag optimization (Knuth-Plass demerits)
-- ⬜ Configuration file format finalization
+---
 
-## Phase 4 — Output targets
+## Done since the first roadmap
 
-- ✅ Web renderer (HTML/CSS with precise positioning)
-- ✅ PDF renderer (`postext-pdf`)
-- ✅ Interactive playground in `apps/web` (and the `postext-sandbox` package)
-- ✅ Visual configuration editor
-- ✅ Asynchronous layout worker with last-wins cancellation
+### Foundation
+
+- ✅ Layout data structures, Pretext measurement, the markdown parser, the configuration schema
+
+### Editorial layout
+
+- ✅ Multi-column layout, column-and-a-half with a side column for floats
+- ✅ Column balancing, including closing pages, converging chapter by chapter
+- ✅ Floats for figures, tables and boxes (column, page or side column), never overtaking each other
+- ✅ Orphans, widows, runts and keep-together rules
+- ✅ Tables split across pages, rotated tables, cell images
+- ✅ Callouts that nest, float and split
+
+### Typography
+
+- ✅ Knuth-Plass line breaking and TeX hyphenation in eight languages
+- ✅ Typed numbering and cross-references for figures, tables and custom types
+- ✅ LaTeX maths
+- ✅ Custom fonts
+- ✅ Footnotes ([#162](https://github.com/drnachio/postext/issues/162)), CSL citations and bibliographies, a back-of-book index ([#165](https://github.com/drnachio/postext/issues/165)), a table of contents
+- ✅ Heading styles, parts and part palettes, paragraph, callout and chip styles
+- ✅ Chinese typesetting, horizontal and vertical ([#203](https://github.com/drnachio/postext/issues/203))
+- ✅ Arabic typesetting, Modern Standard and Classical
+
+### Output and tools
+
+- ✅ Canvas and HTML renderers, the layout worker
+- ✅ PDF with outlines, links, CMYK and grayscale, tagged PDF/UA-1
+- ✅ EPUB 3, fixed layout and reflowable
+- ✅ Folio, the 3D book viewer
+- ✅ `.postext` bundles and the bundle API
+- ✅ The Sandbox: books, Design panel, previews, phone layout
+- ✅ The Cookbook, the showcase books and the built-in guide
+- ✅ The `postext-port` agent skill
+- ✅ The website in five languages, at WCAG 2.2 AAA
 
 ---
 
 ## Not on the roadmap
 
-These are deliberate scope decisions — see [Architecture → Non-Goals](Architecture#non-goals) for the reasoning:
+These are deliberate scope decisions; see [Architecture → Non-Goals](Architecture#non-goals):
 
-- **Server-side rendering.** The engine depends on canvas font metrics and stays browser-only for the foreseeable future.
-- **WYSIWYG editing.** Postext is a layout engine, not an editor. It can render the output of an editor, but it does not implement cursor, selection, or input handling.
-- **CSS `column-count` wrapper.** Postext replaces CSS multi-column layout; it does not delegate to it.
-- **Responsive breakpoint management.** Consumers decide when to re-lay-out.
-- **Collaborative editing.** Layout is stateless — collaboration belongs in a higher layer.
-- **Font loading or management.** Fonts must already be available when measurement runs.
+- **Layout on the server.** Measurement uses canvas font metrics, so layout runs in a browser or a Web Worker; headless Chrome covers batch jobs. Writing the PDF or EPUB from a finished layout also works in Node.
+- **WYSIWYG editing.** Postext lays out; it does not implement a page editor. (The Sandbox edits the markdown.)
+- **CSS `column-count`.** Postext replaces CSS multi-column layout rather than wrapping it.
+- **Responsive breakpoint management.** The caller decides when to lay out again.
+- **Collaborative editing.** Layout is stateless; collaboration belongs in a higher layer.
 
 ---
 
 ## How to influence the roadmap
 
-- Vote on existing [issues](https://github.com/drnachio/postext/issues) with a reaction — 👍 counts.
-- Open an issue describing the outcome you need. Concrete problems beat abstract wishes.
-- Start a [discussion](https://github.com/drnachio/postext/discussions) if the idea is still fuzzy.
+- React with 👍 on the [issues](https://github.com/drnachio/postext/issues) you need.
+- Open an issue that describes the publication you are trying to set and where Postext falls short. A page that shows the problem helps more than a feature name.
+- Use [Discussions](https://github.com/drnachio/postext/discussions) while an idea is still loose.
+- `pnpm cookbook coverage` lists the features, questions and warnings no recipe covers yet, which is a good place to start contributing.
 
-Implementation PRs for unchecked items are very welcome — see [[Contributing]] and [[Development Setup|Development-Setup]] before starting.
+See [[Contributing]] and [[Development Setup|Development-Setup]] before starting.

@@ -2,70 +2,56 @@
 
 **A programmable typesetter for the web.**
 
-Postext is a browser-native layout engine that bridges centuries-old print typesetting craft and the modern web. It takes enriched markdown and applies professional editorial layout rules — column balancing, orphan/widow prevention, hyphenation, text flow around images, footnote placement — to produce publication-grade output for **canvas**, **HTML** and **PDF**.
+Postext is a browser-native layout engine that brings the rules of print typesetting to the web. It takes enriched markdown with figures, tables, notes and citations, and sets it as a book or a magazine: columns that end level, no orphans or widows, hyphenation, floats, footnotes, running heads, a table of contents and an index. The same layout comes out as **canvas**, **HTML**, **PDF**, **EPUB 3** or a **3D book**.
 
-Built on top of [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement at 300–600× the speed of DOM reflow.
+It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement.
 
 - **Repository:** [drnachio/postext](https://github.com/drnachio/postext)
-- **Website & live docs:** [postext.dev](https://postext.dev)
-- **Published package:** [`postext` on npm](https://www.npmjs.com/package/postext)
+- **Website, docs, Sandbox and Cookbook:** [postext.dev](https://postext.dev), in English, Spanish, Catalan, Chinese and Arabic
+- **npm:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc)
 - **License:** MIT
 
 ---
 
 ## Start here
 
-- [[Introduction]] — What Postext is, why it exists, and the problem it solves.
-- [[Getting Started|Getting-Started]] — Install, first layout, worker integration.
-- [[Sandbox]] — Interactive playground for experimenting with the engine.
+- [[Introduction]] — what Postext is and the problem it solves.
+- [[Features]] — everything it does today, with links to the details.
+- [[Getting Started|Getting-Started]] — install, first layout, PDF, EPUB, 3D book, worker.
+- [[Sandbox]] — the in-browser editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox).
+- [[Cookbook and Showcase|Cookbook-and-Showcase]] — complete examples and the showcase books.
 
-## Authoring
+## Writing and configuring
 
-- [[Document Format|Document-Format]] — The markdown subset Postext parses.
-- [[Configuration]] — Complete reference for `PostextConfig`.
-- [[Hyphenation and Justification|Hyphenation-and-Justification]] — Knuth-Plass line breaking, hyphenation, loose-line debugging.
-- [[Pagination and numbering|Pagination-and-numbering]] — `pageNumbering`, `:::pagebreak` / `:::numbering` directives, heading `breakBefore`, and PDF page labels.
+- [[Document Format|Document-Format]] — the markdown Postext reads: directives, resources, footnotes, citations, index marks.
+- [[Configuration]] — every setting, split into:
+  [page and layout](Configuration-Page-and-Layout) ·
+  [text](Configuration-Text) ·
+  [notes and references](Configuration-Notes-and-References) ·
+  [East Asian typography](Configuration-East-Asian-Typography) ·
+  [resources](Configuration-Resources) ·
+  [styles](Configuration-Styles) ·
+  [fonts, colours and viewers](Configuration-Fonts-Colors-and-Viewers)
+- [[Hyphenation and Justification|Hyphenation-and-Justification]] — Knuth-Plass line breaking and hyphenation.
+- [[Chinese Layout|Chinese-Layout]] and [[Arabic Layout|Arabic-Layout]] — guides to books in those scripts.
+- [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
 
-## Internals
+## Using it from code
 
-- [[Architecture]] — VDT, seven-pass pipeline, convergence loop, backends.
-- [[Project Structure|Project-Structure]] — Monorepo layout (apps & packages).
-- [[Packages]] — `postext`, `postext-pdf`, `postext-sandbox`.
-- [[API Reference|API-Reference]] — Public exports from the `postext` package.
+- [[Programmatic Usage|Programmatic-Usage]] — workers, HTML viewer, PDF, Folio, EPUB and `.postext` bundles.
+- [[API Reference|API-Reference]] — the public entry points of every package.
+- [[Packages]] — what each package does and how they are released.
 
-## Community
+## Internals and contributing
 
-- [[Development Setup|Development-Setup]] — Clone, build, test, lint.
-- [[Contributing]] — How to join, areas where help is welcome, vision.
-- [[Roadmap]] — Phased feature plan and current status.
+- [[Architecture]] — the Virtual Document Tree, the layout passes and the convergence loop.
+- [[Project Structure|Project-Structure]] — the monorepo map.
+- [[Development Setup|Development-Setup]] — build, test, release.
+- [[Contributing]] — how to help.
+- [[Roadmap]] — what is done and what is in progress.
 
 ---
 
-## At a glance
+## About this wiki
 
-```
-  Enriched Markdown              Postext engine                   Output
-  ─────────────────         ─────────────────────────         ─────────────
-                            ┌────────────────────────┐
-  # Heading                 │                        │         Canvas
-  Paragraph text...         │  1. Parse & structure  │    ┌─► HTML
-  More text with a     ───► │  2. Measure (pretext)  │ ───┤
-  ![figure](ref) and        │  3. Apply layout rules │    └─► PDF
-  a [^footnote].            │  4. Compute geometry   │
-                            │                        │
-                            └────────────────────────┘
-                                      ▲
-                              PostextConfig
-                            (columns, rules, spacing)
-```
-
-```ts
-import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
-
-const vdt = buildDocument(content, config);
-const canvases = renderToCanvas(vdt);   // bitmap preview
-const html     = renderToHtml(vdt);     // DOM output
-// renderToPdf(vdt, { fontProvider }) lives in the postext-pdf package
-```
-
-One Virtual Document Tree, three renderers, pixel-perfect agreement across all of them.
+The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese and Arabic layout, Agent Skill, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

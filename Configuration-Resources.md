@@ -1,0 +1,412 @@
+# Configuration: resources, tables, captions and diagrams
+
+Part of the [Configuration](Configuration) reference.
+
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+
+## Resource types
+
+A **resource type** is a user-definable category — *Figure*, *Table*, *Diagram*, *Listing*… — that drives how the resources of that kind are numbered, captioned, and referenced. The list lives on `config.resourceTypes`; the Sandbox edits it in **Design → Figures & tables → Numbering & placement**.
+
+When `config.resourceTypes` is unset, Postext ships two built-in defaults: **Figure** and **Table**, both numbered `{h1}.{n}` (resetting on every level-1 heading) with decimal counters. They are named in the document language: `config.locale`, else `bodyText.hyphenation.locale`, else English (see [Document language](Configuration-Text#document-language)).
+
+The built-in defaults are locale-aware. The exported `defaultResourceTypes(locale = 'en')` localizes the type names, short labels, and caption prefixes to the document's locale — English yields *Figure*/*Fig.* and *Table*/*Tab.*; Spanish yields *Figura*/*Fig.* and *Tabla*/*Tabla*; French, German, Italian, Portuguese, Catalan and Dutch have theirs too (the table in [Document language](Configuration-Text#document-language) lists them). Regional tags such as `es-ES` resolve by language, and any locale without translations falls back to English. The numbering behaviour (`numberingTemplate: '{h1}.{n}'`, `resetOn: 'h1'`, decimal counters) is language-independent. Each call returns fresh objects, so you can mutate the result freely:
+
+```ts
+import { defaultResourceTypes } from 'postext';
+
+const types = defaultResourceTypes('es');
+// => [{ id: 'figure', name: 'Figura', shortLabel: 'Fig.', captionPrefix: 'Figura',
+//       numberingTemplate: '{h1}.{n}', resetOn: 'h1', counterFormat: 'decimal', … },
+//     { id: 'table',  name: 'Tabla',  shortLabel: 'Tabla', captionPrefix: 'Tabla', … }]
+```
+
+```ts
+type ResourceCounterFormat =
+  | 'decimal'
+  | 'roman-lower'
+  | 'roman-upper'
+  | 'alpha-lower'
+  | 'alpha-upper';
+
+type ResourceCounterReset = 'never' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+
+interface ResourcePlacement {
+  position?: 'auto' | 'top' | 'bottom' | 'here'; // which free slot a float may take; 'here' = inline embed at the ::resource directive
+  span?: 'column' | 'page' | 'side';             // one column, the full content width, or the float-only side column
+  rotate?: 'ccw' | 'cw';                         // a quarter turn: a landscape table on a page of its own
+  width?: number;                                // fraction (0 < width < 1) of the column or page width; default: the whole width
+  align?: 'left' | 'center' | 'right';           // where a float narrower than its column sits; default 'left'
+  captionSide?: boolean;                         // caption beside the figure, in the side column of a oneAndHalf layout (column floats only)
+}
+
+interface ResourceType {
+  id: string;                          // stable id, referenced by Resource.typeId
+  name: string;                        // singular display name, e.g. "Figure"
+  namePlural?: string;                 // optional plural, e.g. "Figures"
+  shortLabel: string;                  // compact label for inline refs, e.g. "Fig."
+  numberingTemplate: string;           // "{h1}.{n}" or "{n}"
+  resetOn: ResourceCounterReset;       // when the {n} counter resets
+  counterFormat: ResourceCounterFormat;// how {n} is formatted
+  captionPrefix: string;               // prepended to the caption, e.g. "Figure"
+  defaultPlacement?: ResourcePlacement;// fallback placement for this type's resources
+}
+```
+
+`ResourcePlacement` is the same shape a resource sets on its own `placement`. `position` picks the kind of free slot a float may take — `auto` (the default) takes the first one after the first reference, `top` / `bottom` restrict it to that kind of band, `here` embeds the resource inline. `span` sets the float's extent: one column, the full content width, or the float-only side column of a column-and-a-half layout. `rotate` turns the resource a quarter turn and makes it a page-span float on a page of its own. `width` narrows a float to a fraction of its column (or of the page for a page-span float) — a small table in a wide column, say. `align` says where such a narrower float sits — left by default, centre or right — and where a picture narrower than its slot sits in it: a bitmap smaller than the column, or an image `layout.fitFiguresToPage` shrank. The caption and the note keep the slot's measure. (Up to postext 1.4 such a picture was always set flush left.) `captionSide` sets the caption beside the figure in the float-only side column of a column-and-a-half layout (`layout.sideColumnRole: 'floats'`), level with the figure's top (its bottom for a bottom float); it applies to column floats only, and a page without such a column keeps the caption under the figure. When neither the resource nor its type sets a placement, the built-in default is `auto` / `column`.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Stable identifier referenced by each resource's `typeId`. Set once when the type is created; deleting a type that resources still reference raises a **dangling type** warning. |
+| `name` | `string` | Singular display name. Used by the `style="full"` inline reference (e.g. `Figure 1.7`). |
+| `namePlural` | `string` (optional) | Plural display name, for UI labels and lists of resources. |
+| `shortLabel` | `string` | Compact abbreviation used by the default inline reference style (e.g. `Fig. 1.7`). |
+| `numberingTemplate` | `string` | Template for the computed number. See **Template tokens** below. Common forms are `{h1}.{n}` (chapter-scoped, e.g. `2.3`) and `{n}` (a single running count). |
+| `resetOn` | `ResourceCounterReset` | `'never'` gives one document-wide running count; `'h1'`..`'h6'` reset the `{n}` counter each time a heading of that level (or any ancestor) is encountered. Set this to match the heading level that appears in the template — e.g. `{h1}.{n}` with `resetOn: 'h1'`. |
+| `counterFormat` | `ResourceCounterFormat` | How the `{n}` counter renders: decimal (`1, 2, 3`), lower/upper roman (`i, ii` / `I, II`), or lower/upper alpha (`a, b` / `A, B`). The page and list spellings are accepted as well (`'lower-roman'`, `'arabic'`…; see [Numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings)); an unknown value counts in decimal and is reported. Heading tokens (`{h1}`…) always render as decimals. |
+| `captionPrefix` | `string` | Text prepended to the figure/table caption. The computed number follows the prefix — a caption renders as `{captionPrefix} {number}. {caption text}`, e.g. **Figure 1.7. The original plan.** A type with an empty `numberingTemplate` has no number, and its caption reads `{captionPrefix}. {caption text}`. Spaces at the end of the prefix are dropped, and a prefix that already ends in `.`, `:`, `!`, `?` or `…` (or the full-width form of one) takes no second full stop: **Pl. Lines at 0°**. |
+| `defaultPlacement` | `ResourcePlacement` (optional) | Placement used by resources of this type that do not set their own `placement`: `position`, `span`, `rotate`, `width`, `align` and `captionSide`, each resolved independently. When neither the resource nor the type sets a field, the built-in default applies: `auto` / `column`, upright, the whole width, left-aligned, caption under the figure. See [Numbering and references](#numbering-and-references) below for the resolution chain and [Document format › Resources](Document-Format#resources) for what each value does, including turned resources. |
+| `captionStyle` | `CaptionStyleConfig` (optional) | Partial [caption style](#caption-style) override for resources of this type. Only the keys you set replace the global `captionStyle`; everything else is inherited (an overridden `color` also drives the label and note colours unless those are set explicitly). Typical use: tables captioned *above* on a coloured bar while figures keep their caption below. Palette references resolve like any other colour. |
+
+### Template tokens
+
+`numberingTemplate` is rendered with the same engine as heading numbering (see [Headings](Configuration-Text#headings)). It recognises two kinds of token:
+
+- `{n}` — the per-type counter, formatted per `counterFormat`. This is the value that increments per resource and resets according to `resetOn`.
+- `{h1}` … `{h6}` — the heading numbers in effect at the point of first reference, always rendered as decimals. `{h1}` is the current level-1 heading number, `{h2}` the level-2, and so on.
+
+Any other text is literal. A backslash escapes a literal `{`, `}`, or `\`. When a heading token has no value in scope (e.g. `{h1}` before any level-1 heading), it collapses together with its adjacent separator — so `{h1}.{n}` degrades gracefully to the bare counter.
+
+An empty template (`''`) prints no number, though the type still counts its resources: a caption reads *Do. Lines at 0°* and a `:ref` prints the label alone (*Do*). Up to postext 1.4 such a caption read *Do .Lines at 0°* and the reference ended in a no-break space.
+
+| Template | With `h1 = 2`, counter = 3 | Notes |
+| --- | --- | --- |
+| `{n}` | `3` | A single running count. Pair with `resetOn: 'never'`. |
+| `{h1}.{n}` | `2.3` | Chapter-scoped. Pair with `resetOn: 'h1'`. |
+| `{h1}.{h2}.{n}` | `2.0.3` | Section-scoped. Pair with `resetOn: 'h2'`. |
+
+### Numbering and references
+
+The number a resource type produces is what `:ref` prints and what the caption prefix precedes. `:ref{id}` is the primary form: the first reference in reading order **incorporates** the resource, which floats to the first free slot after that reference — the bottom of the referencing column, the top or bottom of the next empty column, or a band of the next page (per its resolved placement — `position: 'auto' | 'top' | 'bottom' | 'here'` and `span: 'column' | 'page' | 'side'`, plus `rotate`, `width`, `align` and `captionSide`, resolved per resource, then the type's `defaultPlacement`, then the built-in `auto` / `column`; `'top'` / `'bottom'` restrict the search to that kind of slot). The `::resource{id}` block embed is optional and only needed for `placement.position: 'here'` — an inline, non-floating embed at an exact point in the flow. The full document-side grammar — both forms plus `:ref`'s `style` and `text` options — is documented in [Document format › Resources](Document-Format#resources), including how first-reference order drives the count.
+
+This mirrors heading numbering: just as a heading level carries a `numberingTemplate`, a resource type carries one too — but the resource counter (`{n}`) advances per first-reference rather than per heading, and `resetOn` ties it back to the heading hierarchy.
+
+### What is numbered
+
+A resource is numbered when the text references it — with `:ref` or with a `::resource` embed — in the order of those first references, whatever its placement: floated, inline (`here`), in the side column or turned. A resource that only a design draws — an `image` element of a chapter opener, a running head or a part page — or that nothing references gets no number and does not advance its type's counter. So in a photo essay whose full-bleed plates are opener images and whose one smaller plate is a cited float, that float is plate **I**, however many plates the openers showed before it; number the opener plates in their design (an attribute such as `{attr.plate}`) and keep the counter for the plates the text cites.
+
+In a book laid out chapter by chapter (the Sandbox, `buildBundle`, or `buildDocument` with the counters `continuationAfter()` hands on), the first reference in the whole book is the one that counts: a resource keeps the number it got in the chapter that first references it, and only that chapter places it. A later chapter's `:ref` prints that number and places nothing, and a `::resource` embed of a floated resource there is just another reference (an inline `here` embed is still set where it is written). Such a reference links to the figure where the figure is in the same output: a PDF of the whole book links it to the earlier chapter's page. A chapter rendered on its own, in HTML or PDF, sets it as plain text in the link colour, since its figure is not in that document. A host that joins the chapters' HTML on one page passes `renderToHtml` the resources the chapters anchor, as `refTargets`, and such a reference links to the earlier chapter's figure again:
+
+```ts
+import { anchoredResourceIds, buildBundle, renderToHtml } from 'postext';
+
+const docs = buildBundle(bundle);
+const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
+const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
+```
+
+**Changed in postext 1.5:** up to 1.4 every chapter that referenced a figure floated it again, and the HTML of every `:ref` was a link, whether its figure was on the page or not.
+
+`{h1}` is the running count of level-1 headings: every H1 advances it unless its heading style sets `numbered: false` — an empty `numberingTemplate` hides the heading's number, it does not stop the count. An article whose only H1 is its title therefore numbers its figures `1.1`, `1.2`… with the built-in `{h1}.{n}` types. Two ways to print Figure 1, 2…:
+
+- a type numbered `{n}` with `resetOn: 'never'` (with `resetOn: 'h1'` the count would start again at every H1);
+- a [heading style](Configuration-Styles#heading-styles) with `numbered: false` on the title, and on any other H1 that should not count: such a heading does not advance `{h1}` but leaves it as it was — empty before the first counted H1, where `{h1}.{n}` collapses to the bare counter — and never triggers `resetOn: 'h1'`, so the count runs on across it. After `# Introduction` and its Figure 1.1, the first figure under an unnumbered `# Appendix` is 1.2, not 2.1.
+
+```ts
+// Figure 1, 2, 3… in a single-article document
+resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
+```
+
+## Table style
+
+The `tableStyle` property controls the typography and decoration of table resources — every table's, unless it picks a [named table style](#named-table-styles). Body and header cells are styled independently. Font family, size, and colours inherit the resolved body text when unset, so a document with no `tableStyle` renders tables with body-text typography.
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    headerBold: true,
+    headerBackground: { hex: '#f0f0f0', model: 'hex' },
+    borders: true,
+    borderWidth: { value: 0.75, unit: 'pt' },
+  },
+};
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bodyFontFamily` | `string` | body text font | Font family for body cells. |
+| `bodyFontSize` | `Dimension` | body text size | Font size for body cells. |
+| `bodyColor` | `ColorValue` | body text color | Text color for body cells. |
+| `headerFontFamily` | `string` | body text font | Font family for header cells. |
+| `headerFontSize` | `Dimension` | body text size | Font size for header cells. |
+| `headerColor` | `ColorValue` | body text color | Text color for header cells. |
+| `headerBold` | `boolean` | `true` | Render header cells in bold. |
+| `headerItalic` | `boolean` | `false` | Render header cells in italics. |
+| `headerLetterSpacing` | `Dimension` | `0pt` | Tracking after every character of a header cell, spaces included, as CSS `letter-spacing`. Positive values spread the letters (a header in capitals usually wants `0.05em` to `0.1em`), negative values tighten them. An `em` is the header size. The header lines are measured with it, so they wrap, centre and align with the tracking, and canvas, HTML and PDF paint it the same. It applies to every header cell: the header rows and any cell marked `isHeader`. |
+| `headerTextTransform` | `'none' \| 'uppercase'` | `'none'` | Set the header cells in capitals. The text keeps its length, so the Sandbox still maps each letter to the source: a letter whose capital is longer (`ß`) stays as it is. Resource references keep their label. |
+| `headerBackgroundEnabled` | `boolean` | `true` | Paint a fill behind the header row. |
+| `headerBackground` | `ColorValue` | `#f0f0f0` | Header row fill color. |
+| `bodyBackgroundEnabled` | `boolean` | `false` | Paint a fill behind body rows. |
+| `bodyBackground` | `ColorValue` | `#ffffff` | Body row fill color (only painted when enabled). |
+| `bodyAlternateBackgroundEnabled` | `boolean` | `false` | Zebra rows: fill every second body row with `bodyAlternateBackground`. See [zebra rows](#zebra-rows). |
+| `bodyAlternateBackground` | `ColorValue` | `#f2f2f2` | Fill of the alternate body rows (only painted when enabled). |
+| `borders` | `boolean` | `true` | Draw cell borders. |
+| `borderColor` | `ColorValue` | body text color | Border stroke color. |
+| `borderWidth` | `Dimension` | `0.75pt` | Border stroke width (≈1px at 96 DPI; scales with page DPI). |
+| `cellPadding` | `Dimension` | `0.375em` | Inner padding of every cell. |
+| `rules` | `'grid' \| 'horizontal' \| 'outer' \| 'none'` | `'grid'` | Which rules to stroke when `borders` is on: the full cell grid, horizontal rules only (top and bottom edge of every row, no verticals), the outer frame only, or none. |
+| `borderRadius` | `Dimension` | `0` | Corner radius of the table's outer frame. The frame is stroked round (with `grid` or `outer` rules), the cell fills and the header background are clipped to it — also with `rules: 'none'` or borders off — and horizontal rules are trimmed to its outer contour; the inner rules stay straight. A table split across pages rounds the top corners of its first part and the bottom corners of its last. Clamped to half the table's width and height. |
+| `overflow` | `'split' \| 'clip' \| 'hide'` | `'split'` | What becomes of a table taller than the page: continue it on the following pages, keep only the rows that fit, or leave it out. See below. |
+| `continuedSuffix` | `string` | `'(cont.)'` | Appended, in italics, to the caption of every continued part of a split table, after a space; a suffix that opens with a Chinese or fullwidth character (`'（续）'`) is set solid against the caption. |
+| `continuesMarkerEnabled` | `boolean` | `true` | Set a marker under every part that continues on the next page. |
+| `continuesMarker` | `string` | `'Continued'` / `'Continúa'` | Text of that marker, set flush right under the part in the note typeface (see [caption style](#caption-style)). The default follows the document locale (see [Document language](Configuration-Text#document-language) for the eight languages). |
+
+Border widths are kept fractional: a `0.5pt` rule is stroked as a hairline in the PDF and on screen rather than being rounded up to a full pixel (the floor is 0.25px).
+
+### Zebra rows
+
+Long data tables are easier to follow across when every second row is tinted. `bodyAlternateBackgroundEnabled` turns the stripes on and `bodyAlternateBackground` sets their colour:
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    bodyBackgroundEnabled: true,
+    bodyBackground: { hex: '#ffffff', model: 'hex' },
+    bodyAlternateBackgroundEnabled: true,
+    bodyAlternateBackground: { hex: '#eef3fa', model: 'hex' },
+  },
+};
+```
+
+Rows are counted from the first row after the header rows (`TableModel.headerRowCount`, or the leading rows made of header cells): that row keeps `bodyBackground` — or no fill while `bodyBackgroundEnabled` is off — the next one takes the alternate fill, and so on. The count follows the table model, not the page, so a table split across pages keeps each row's stripe on every page, and a cell merged across rows takes the stripe of its first row. Header cells keep the header fill, a cell's own `background` wins over both, and a palette-linked colour follows the palette. A [named table style](#named-table-styles) sets the two fields like any other, so one style can be striped while the document's other tables are not; in the Sandbox they are the *Zebra rows* switch and its colour, under **Body cells**.
+
+In the VDT the cells of the alternate rows carry `alternate: true`, and the table layout carries `bodyAlternateBackground`. `tableCellFill(table, cell)` returns the fill a cell is painted with — its own, the header's, the alternate or the body fill — which is what the canvas, HTML and PDF backends all paint. Neighbouring fills meet without a seam: a browser at a fractional pixel ratio or a PDF viewer anti-aliases each fill on its own and would let the page show through a hairline between two cells, so the HTML and PDF backends paint `tableCellFillRects(table)` — each cell's fill with a strip across every edge it shares with a cell painted after it, which that cell then covers — and the canvas snaps its fills to device pixels.
+
+### Named table styles
+
+A document rarely sets every table alike: a checklist in a navy grid with a rounded frame, an option row boxed by its outer frame only, a data table in plain horizontal rules. `tableStyles` declares named variants, and a table resource picks one with `table.styleId`. Every field a style leaves unset is read from `tableStyle` first and from the body text after that, so a style states only what sets its tables apart. A table without a `styleId`, or with an id no style declares, keeps `tableStyle` — a document without `tableStyles` renders exactly as before.
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    borderColor: { hex: '#163a76', model: 'hex' },
+    borderWidth: { value: 1.3, unit: 'pt' },
+    borderRadius: { value: 10, unit: 'pt' },
+  },
+  tableStyles: [
+    {
+      id: 'option',
+      name: 'Option row',
+      rules: 'outer',
+      borderColor: { hex: '#7a9cc6', model: 'hex' },
+      borderWidth: { value: 1, unit: 'pt' },
+      borderRadius: { value: 8, unit: 'pt' },
+      headerBackgroundEnabled: false,
+    },
+  ],
+};
+
+// In the resources: this table is set in the "option" style.
+const resource: Resource = {
+  id: 'choices', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+  table: { model: { rows: [/* … */] }, styleId: 'option' },
+};
+```
+
+Each entry takes every `tableStyle` field plus `id` (what `table.styleId` references) and an optional `name` for the editor (defaults to the id). Everything a style can set applies per table — typography, fills, borders, rules, corner radius, padding and the overflow behaviour with its continuation strings. `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` returns the resolved list, `pickTableStyle(resolved, styleId)` the style a table is set in, and `stripTableStylesDefaults` drops the unset fields (it keeps a field equal to its built-in default, which still overrides a different `tableStyle` value).
+
+### Tables taller than the page
+
+A floated table that does not fit the fresh page it is offered is not squeezed or overflowed: with `overflow: 'split'` (the default) the engine cuts it between rows at the last edge that fits the page and continues it on the following pages, as many as it takes. Every continued part repeats the table's header rows (`TableModel.headerRowCount`, or the leading rows made of header cells when it is unset) and carries the caption again with `continuedSuffix` after the description — "Table 6-4. Title *(cont.)*". Every part that goes on gets `continuesMarker` under it, flush right, in the note typeface; the table's note is held back for the last part. A cut never runs through a merged cell (a rowspan moves whole to the next part), and a row that heads the rows below it — a single cell across the whole table — is carried to the next part rather than left stranded at the foot of a page.
+
+**Where the first part ends.** A table offered the head of an empty column after its reference takes the rows that fit there and continues in the next slot. It fills the column to its foot when it has the column to itself: a part that would leave fewer than three body lines under it takes those too, rather than leave a stub of text. When the column already holds another float band — a page-wide figure across the head of the page, say — the part stops at least three body lines short of the foot instead, the room for text any float leaves when it shares a column with another, so the column ends with some text under the table rather than with floats alone. To have a long table run to the foot of its column, cite it where the page it starts on carries no other float (after the page of a page-wide figure, for instance), or fit its rows to the column.
+
+`'clip'` keeps the leading rows that fit the page and drops the rest silently (the note still closes the part); `'hide'` leaves the table out altogether. Both apply only when the table is taller than a page: a table that fits is placed whole in any mode. Inline (`placement.position: 'here'`) tables are not split.
+
+The continuation strings default per document language (`locale`, else the hyphenation locale): English `(cont.)` / `Continued`, Spanish `(cont.)` / `Continúa`, and likewise in French, German, Italian, Portuguese, Catalan and Dutch (listed under [Document language](Configuration-Text#document-language)).
+
+Cell content is inline markdown, and a line break inside a cell — a newline, or `\\` as in captions and notes — starts a new paragraph. A paragraph that opens with a bullet or dash (`•`, `-`, `*`, `–`) or a number (`1.`, `1)`) followed by a space is set as a list item: the marker is painted as written, the text hangs off it by the document's `unorderedLists.gap`, wrapped lines align with the text, and two leading spaces nest a level. So a cell written as `• Ofrece elección\n• Acomoda a personas diestras y zurdas` comes out as a two-item list. A line of nothing but ordinary spaces adds nothing; a line holding a no-break space (U+00A0) is a line of the cell, as in CommonMark, so `1\n` followed by a no-break space makes the row two lines tall. A no-break space at the end of a cell's text keeps its width: `760` and a no-break space, right-aligned over `(231)`, end a space short of the edge, which brings the 0 close to the 1. The digits line up exactly only where the space is as wide as the bracket, and in most faces it is narrower. (Up to postext 1.4 both were dropped.)
+
+Column widths belong to the table model, not the style: `TableModel.columnWidths` is an optional array of relative weights, one per column, normalised at layout time — `[2, 1, 1]` gives the first column half the width. A missing array, a wrong length, or a non-positive weight falls back to an equal split. The table editor keeps the array aligned when columns are added or removed.
+
+### Building table models
+
+A `TableModel` is a row-major grid, and every cell is laid out by its place in it: `rows[r][c]` sits in column `c`. A merged cell therefore keeps the cells it covers in the grid, each marked `hiddenBy` its primary cell — unlike an HTML table, which leaves them out. The model helpers exported from `postext` keep that shape; they are pure functions that return a new model: `mergeCells(model, { start, end })` and `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` and `setAlignment`. The four row and column helpers keep merges whole: a row or column added inside a merged block widens it, one added before it moves it, one removed from it shrinks it — a block that loses its first row or column keeps its content in its new top-left cell — and every `hiddenBy` keeps pointing at its primary cell.
+
+`parseTSV(text, options?)` builds a model from tab-separated text — a range pasted from a spreadsheet: rows split on line breaks, cells on tabs, and short rows are padded so the grid is rectangular. `headerRows` turns the leading rows into header rows: their cells get `isHeader` and the model `headerRowCount`, so a table split across pages repeats them.
+
+```ts
+import { parseTSV, mergeCells } from 'postext';
+
+let model = parseTSV('Part\tQty\tNote\nBolt\t4\tM6\nNut\t8\t', { headerRows: 1 });
+// model.headerRowCount === 1; model.rows[0][0] is { content: 'Part', isHeader: true }
+model = mergeCells(model, { start: { row: 2, col: 1 }, end: { row: 2, col: 2 } });
+// rows[2][1] gets colSpan: 2; rows[2][2] stays in the grid with hiddenBy: { row: 2, col: 1 }
+```
+
+`tableGridIssues(model)` checks the grid. It returns an empty list for a sound model, and otherwise every place where the grid breaks, in row order: `spanOverlap`, a visible cell under another cell's `colSpan` / `rowSpan` (`coveredBy` names that cell) — what a covered cell left out HTML-style does, since every cell after it shifts onto the merge — and `missingCells`, a row that ends before the last column with no merge covering the rest, which leaves a hole.
+
+```ts
+import { tableGridIssues } from 'postext';
+
+tableGridIssues({
+  rows: [
+    [{ content: 'A', colSpan: 2 }, { content: 'C' }],
+    [{ content: '1' }, { content: '2' }, { content: '3' }],
+  ],
+});
+// => [{ kind: 'spanOverlap', row: 0, col: 1, coveredBy: { row: 0, col: 0 } },
+//     { kind: 'missingCells', row: 0, col: 2 }]
+```
+
+A table the document uses whose grid has such issues is reported in `doc.contentWarnings` as `raggedTableGrid` (see [Warnings in the document](Programmatic-Usage#warnings-in-the-document)).
+
+## Caption style
+
+The `captionStyle` property controls resource captions (the `Figure 1 — …` line under — or above — images, SVGs, and tables). The numbered label and the description share the same typeface and size — an engine constraint — but the label can carry its own weight, italics, and color. Font family, size, and color inherit the body text when unset. The caption can sit **above** the resource (the usual convention for tables) and be set on a coloured **bar** spanning the block width; an optional smaller **note** (source line, credits — `Resource.note`) is styled through the `note` sub-object. A resource type can override any of these fields for its own resources via `ResourceType.captionStyle` (see [Resource types](#resource-types)).
+
+```ts
+const config: PostextConfig = {
+  captionStyle: {
+    align: 'center',
+    labelBold: true,
+    labelColor: { hex: '#295AA3', model: 'hex' },
+    descriptionItalic: true,
+    position: 'above',
+    backgroundEnabled: true,
+    padding: { value: 0.35, unit: 'em' },
+    note: { italic: true, align: 'left' },
+  },
+};
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fontFamily` | `string` | body text font | Caption font family (label and description). |
+| `fontSize` | `Dimension` | body text size | Caption font size (label and description). |
+| `color` | `ColorValue` | body text color | Description text color. |
+| `align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'left'` | Horizontal alignment of the caption lines. `'justify'` spreads every line but the last to the full width. On a caption bar the lines align inside its padding; a side caption aligns within its own width. |
+| `gap` | `Dimension` | `0.75em` | Vertical gap between the resource and its caption. |
+| `labelBold` | `boolean` | `true` | Render the numbered label (e.g. `Figure 1`) in bold. |
+| `labelItalic` | `boolean` | `false` | Render the numbered label in italics. |
+| `labelColor` | `ColorValue` | caption `color` | Color of the numbered label. |
+| `descriptionItalic` | `boolean` | `false` | Render the description text in italics. |
+| `position` | `'above' \| 'below'` | `'below'` | Where the caption sits. With `'above'` the caption (and its bar) comes first and the resource body moves down by the caption height plus `gap`; the note then goes under the body. |
+| `backgroundEnabled` | `boolean` | `false` | Paint a bar behind the caption. The bar spans the full block width and encloses the caption lines plus `padding` on every side. |
+| `background` | `ColorValue` | main palette color | Bar fill color (only painted when enabled). |
+| `padding` | `Dimension` | `0.35em` | Inner padding between the bar edge and the caption text. Ignored when the bar is off. |
+| `note` | `object` | — | Styling of the resource note — see the sub-table below. |
+| `labelNumberGap` | `string` | no-break space | What stands between the label and the number, in the caption and in an inline `:ref`: *Figure 1.7*, *Fig. 1.7*. Chinese sets them solid: `''` gives 图1-1. |
+| `labelSeparator` | `string` | `'. '` | What follows the number, before the description: *Figure 1.7. A caption*. Chinese captions take an ideographic space, `'　'` (图1-1　标题). A label without a number keeps its own rule: a full stop, unless the prefix ends in one. |
+
+The `note` sub-object styles `Resource.note`, a short run (source, credits, a remark) set under the resource in a smaller size. It accepts the same inline formatting and `:ref` marks as the caption and inherits the caption typeface. It is placed under the caption when the caption is below, and under the resource body when the caption is above; its height counts towards the block, so a resource with a note floats as one unit.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `note.fontSize` | `Dimension` | 0.85 × caption size | Note font size. |
+| `note.color` | `ColorValue` | caption `color` | Note text color. |
+| `note.italic` | `boolean` | `false` | Render the note in italics. |
+| `note.gap` | `Dimension` | `0.35em` | Gap between the note and what precedes it (caption or body). |
+| `note.align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'left'` | Horizontal alignment of the note lines, as `align` for the caption. |
+
+Per-type overrides are merged with `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`, exported for hosts that need the same resolution outside the pipeline.
+
+## Diagram style
+
+The `diagramStyle` property controls how embedded SVG diagrams (`kind: 'svg'` resources) are coloured. Its single feature today is **single-ink mode**: a recolouring pass that maps every colour in a diagram to a tint of one ink, so figures reproduce faithfully when the document is printed with a single spot colour.
+
+```ts
+const config: PostextConfig = {
+  diagramStyle: {
+    singleInk: true,
+    inkColor: { hex: '#295AA3', model: 'hex' },
+  },
+};
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `singleInk` | `boolean` | `false` | Recolour every embedded SVG diagram to tints of a single ink. |
+| `inkColor` | `ColorValue` | Main Color (`#295AA3`) | The ink. Defaults to the document's main palette colour (palette-linked via `paletteId: 'main-color'`), so swapping the palette swatch retints the diagrams along with headings and bold runs. |
+
+### How single ink works
+
+When `singleInk` is enabled, every colour in the SVG markup is rewritten to a tint of `inkColor` whose strength is **1 − relative luminance** (Rec. 709 coefficients applied to the gamma-encoded channels — a perceptual approximation that is plenty for tint mapping). The mapping preserves perceived value: white maps to paper white, black maps to the full ink, and light fills stay light regardless of their original hue. A pale yellow background becomes a pale tint of the ink; a dark stroke approaches the full ink.
+
+The recolouring is performed by the exported `applySingleInkToSvg(svgText, inkHex)`, which operates DOM-free on the SVG markup as text:
+
+- `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa` hex literals, `rgb()` / `rgba()` functions and `hsl()` / `hsla()` functions are rewritten wherever they appear — presentation attributes, inline `style`, gradients, `<defs>`. The functions may use integer, decimal or percentage channels and the comma or the space syntax, so `rgb(11.37%, 20%, 50.59%)` (as Cairo writes it) and `rgb(51 102 153 / 50%)` are recoloured too. A tinted function is written back as `rgb(…)` or `rgba(…)`.
+- The `white` and `black` keywords are replaced only where they appear as paint values (`fill`, `stroke`, `stop-color`, `flood-color`, `color` — as attributes or inline-style properties), never inside text content or labels.
+- `none`, `transparent`, and `currentColor` are left untouched, and so are the other named colours (`red`, `steelblue`…) and the default black of a shape or text that sets no fill. Give such elements an explicit colour to have them recoloured.
+- Alpha channels are preserved (`#rgba` / `#rrggbbaa` nibbles and `rgba(…)` alpha components ride along unchanged; a percentage alpha is written as a number).
+- When `inkHex` cannot be parsed, the input is returned unchanged.
+- The result carries `data-postext-single-ink="#…"` (the ink) on its root `<svg>`, and markup that already carries it is returned as it is, whatever ink it names. The mapping is not idempotent — a second pass lightens every colour, black coming out at about two thirds of the ink — so a picture is recoloured once, whichever of your code and the backends gets to it first. (The mark is new in postext 1.5; markup recoloured by 1.4 has none.)
+
+```ts
+import { applySingleInkToSvg } from 'postext';
+
+const recoloured = applySingleInkToSvg(svgText, '#295AA3');
+applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: never twice
+```
+
+Single ink applies in all three backends: the PDF backend recolours the SVG bytes `resourceBytes` hands it before drawing them as vectors, and the canvas and HTML backends tint the SVG pictures they paint when you ask them to (see [Single ink on canvas and in HTML](#single-ink-on-canvas-and-in-html)), so the exported PDF matches the on-screen preview.
+
+Resolver and stripper match the other sections, alongside the `DiagramStyleConfig` / `ResolvedDiagramStyleConfig` types:
+
+```ts
+import {
+  DEFAULT_DIAGRAM_STYLE_CONFIG,
+  resolveDiagramStyleConfig,
+  stripDiagramStyleDefaults,
+  applySingleInkToSvg,
+} from 'postext';
+import type { DiagramStyleConfig, ResolvedDiagramStyleConfig } from 'postext';
+
+const resolved = resolveDiagramStyleConfig(config.diagramStyle);
+// => { singleInk: false, inkColor: { hex: '#295AA3', model: 'hex', paletteId: 'main-color' } }
+
+const minimal  = stripDiagramStyleDefaults(config.diagramStyle);
+// => undefined when everything matches the defaults
+```
+
+### Single ink on canvas and in HTML
+
+The canvas and HTML backends receive pictures already decoded (`registerResourceImage`) or as URLs (`resourceImageUrl`), not SVG markup. On request they apply the same mapping to what they draw:
+
+- **Canvas** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`). Every SVG picture the tint applies to — a figure, the picture of a table cell, a design image, a box icon or marker — is rasterised at its placed size and its pixels tinted to the ink, whether it was registered as an `<img>` or as an `ImageBitmap`. The tinted bitmap is cached like any vector raster. A bitmap picture is never tinted.
+- **HTML** (`renderToHtml`, `renderToHtmlIndexed`). Each SVG `<img>` gets `filter: url(#pt-ink-…)`, which points at an `feColorMatrix` carried by its page: a zero-size `<svg>` holding the `<filter>`, placed first in the page, and part of the page's `decorationHtml` in the indexed output. Every page carries it while single ink applies, whether or not it holds a picture, so a host that patches blocks one by one never brings in an image whose filter is missing.
+
+**Never tinted twice.** Up to postext 1.4 the canvas and HTML backends painted pictures as given, so hosts recoloured the markup themselves with `applySingleInkToSvg` before handing it over. The bundle adapters and the Sandbox still do, because the markup pass gives exactly the PDF's colours (see the last paragraph below). A picture is therefore tinted once, by three rules that hold in all three backends:
+
+- **Marked markup is left alone.** The PDF backend recolours `resourceBytes` with `applySingleInkToSvg`, so SVG bytes that were recoloured already are drawn as given. On canvas and in HTML, a picture loaded from an SVG data URI whose markup carries the mark is never tinted either.
+- **Off unless asked, in postext 1.x.** The canvas tints an SVG picture registered without a flag of its own only when the render passes `singleInk: true` (`RenderPageOptions`), and one registered with `registerResourceImage(id, img, { singleInk: true })` in any render. The HTML backend tints when `renderToHtml` gets `singleInk: true`, or when its `resourceImageUrl` resolver carries `singleInk: true`. A host written for 1.4, which recolours the markup and registers the decoded picture with no flag, keeps its output. The next major release will tint by default.
+- **`singleInk: false` is never tinted.** Behind a blob or network URL the markup cannot be read back, so a picture you recoloured yourself and decode that way is registered with `singleInk: false`, as `registerBundleImages` and the Sandbox do. `bundleImageUrl(bundle)` returns a resolver that carries `singleInk: false`, and `bundleResourceBytes` hands the PDF the bundle's own bytes, which the PDF backend recolours once.
+
+Both backends know the kind of each picture from the VDT: a figure and a cell image carry their resource's kind, and a design image block carries `imageKind` (`'svg'` or `'bitmap'`), taken from its resource at layout. For a VDT built before `imageKind` existed, the canvas treats a design image registered as a vector source as an SVG, and the HTML backend one whose URL is an SVG data URI or ends in `.svg`.
+
+Either recolour the markup yourself or let the backends tint the raw picture, not both:
+
+```ts
+import { applySingleInkToSvg, registerResourceImage, renderPage, renderToHtml } from 'postext';
+
+// Raw SVG: tinted while diagramStyle.singleInk is on…
+registerResourceImage('diagram.svg', rawImg, { singleInk: true });
+// …or register it plainly and ask on each render.
+registerResourceImage('diagram.svg', rawImg);
+const canvas = renderPage(doc.pages[0], doc, { singleInk: true });
+
+// Recoloured before decoding (as postext 1.4 hosts do): painted as given.
+const inked = applySingleInkToSvg(svgText, ink);
+registerResourceImage('diagram.svg', await decode(inked), { singleInk: false });
+
+// The HTML backend with URLs to the raw markup.
+const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
+```
+
+`renderToHtml` takes its `singleInk` default from the resolver's own flag, so `bundleImageUrl(bundle)` needs no option.
+
+For every colour the markup pass rewrites (hex, `rgb()` and `hsl()` values, `white` and `black`; see [How single ink works](#how-single-ink-works)), the pixel mapping gives the same result, antialiased edges and gradients included. The two differ where the markup pass leaves a colour alone: named colours other than `white` and `black`, `currentColor`, shapes and text with no fill (drawn in the default black), and bitmaps embedded in the SVG are tinted on screen but keep their colour in the PDF. Give every element of a diagram an explicit hex, `rgb()` or `hsl()` colour to get identical output. When the canvas cannot read the pixels back (an `<img>` from another origin, loaded without CORS), the picture is painted untinted.
+
+---
+
+← [Configuration: East Asian typography](Configuration-East-Asian-Typography) · [Configuration: paragraph, chip, callout and heading styles, parts](Configuration-Styles) →

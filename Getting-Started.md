@@ -1,16 +1,15 @@
 # Getting Started
 
-This page walks through installing Postext, producing your first layout, and wiring the engine into an interactive UI via the Web Worker entry point.
+Install Postext, lay out a first page, then write the same document as a PDF, an EPUB or a 3D book. Every snippet here also runs from a CDN (`https://esm.sh/postext`) with nothing to install; the [Cookbook](https://postext.dev/en/cookbook) and the live examples on [postext.dev](https://postext.dev/en/docs/configuration#programmatic-usage) are built that way.
 
-For conceptual background before you write any code, read [[Introduction]]. For the full configuration reference, see [[Configuration]]. For how the engine works under the hood, see [[Architecture]].
+For the ideas behind the engine, read [[Introduction]]. For every setting, see [[Configuration]]. For the full programming guide, see [[Programmatic Usage|Programmatic-Usage]].
 
 ---
 
 ## Prerequisites
 
-- **Node.js** ≥ 20
-- **pnpm** ≥ 10 (only if you are developing Postext itself; end users can use npm, yarn, or pnpm)
-- A modern browser (Chrome, Safari, or Firefox). Postext is **browser-only** — it depends on canvas font metrics from `@chenglou/pretext`.
+- A modern browser (Chrome, Safari or Firefox). Layout measures text with canvas font metrics, so it runs in the browser or in a Web Worker. The PDF and EPUB writers also run in Node.
+- Node.js 20 or later and any package manager, if you install from npm.
 
 ---
 
@@ -18,163 +17,156 @@ For conceptual background before you write any code, read [[Introduction]]. For 
 
 ```bash
 npm install postext
-# or
-pnpm add postext
-# or
-yarn add postext
 ```
 
-For PDF output, also install the separate renderer package:
+The other packages are added when you need them:
 
 ```bash
-npm install postext-pdf
+npm install postext-pdf         # PDF
+npm install postext-epub        # EPUB 3
+npm install postext-folio three # 3D book viewer
+npm install postext-citeproc    # citations in CSL styles
 ```
 
-Postext lists React ≥ 18 as a peer dependency (used by the optional `createLayout` React component). You only need it if you import the React helper.
+`react` (18 or later) is a peer dependency of `postext`, used only by `postext/react`; the main entry never loads it.
 
 ---
 
-## Your first layout
+## Your first page
+
+Postext measures text with the fonts the browser has loaded, so load them before building. The defaults are EB Garamond for the body and Open Sans for headings.
 
 ```ts
-import { buildDocument, renderToHtml } from 'postext';
+import { buildDocument, renderPage } from 'postext';
 
-const content = {
-  markdown: `
-# Hello, Postext
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
 
-This is a paragraph of body text. It will be measured with DOM-free
-canvas metrics, laid out with Knuth-Plass optimal line breaking, and
-rendered into positioned HTML.
-`,
-};
-
-const config = {
-  page: { sizePreset: '17x24' },
-  layout: { layoutType: 'double', gutterWidth: { value: 0.75, unit: 'cm' } },
-  bodyText: {
-    fontFamily: 'EB Garamond',
-    fontSize: { value: 9, unit: 'pt' },
-    textAlign: 'justify',
-    hyphenation: { enabled: true, locale: 'en-us' },
+const doc = buildDocument(
+  { markdown: '# Hello, Postext\n\nA paragraph of body text, broken with Knuth-Plass and hyphenated.' },
+  {
+    page: { sizePreset: '17x24' },
+    layout: { layoutType: 'double', gutterWidth: { value: 0.75, unit: 'cm' } },
+    bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 10, unit: 'pt' } },
   },
-};
+);
 
-const vdt = buildDocument(content, config);
-const html = renderToHtml(vdt);
-
-document.getElementById('output')!.innerHTML = html;
+// One <canvas> per page.
+for (const page of doc.pages) document.body.append(renderPage(page, doc));
 ```
 
-`buildDocument` produces a `VDTDocument` — a tree of pages, columns, blocks, and measured lines with absolute coordinates. `renderToHtml` turns it into positioned `<div>` elements.
+`buildDocument` returns a `VDTDocument`: pages, columns, blocks and measured lines with their coordinates. Every output reads it:
 
-For a rasterized preview, use `renderToCanvas(vdt)`. For print output, pass the same VDT to `renderToPdf` from `postext-pdf`.
+- `renderPage(page, doc)` / `renderPageToCanvas(page, doc, canvas)` / `renderToCanvas(doc)` draw pages on canvas.
+- `renderToHtml(doc)` returns absolutely positioned HTML; `renderToHtmlIndexed(doc)` adds a per-block index for patching a live view. See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer).
+- `renderToPdf`, `renderToEpub` and `createFolioFromDocument` come from their own packages (below).
+
+If the markdown contains maths, start the math engine first with `await initMathEngine()`.
 
 ---
 
-## Rendering to canvas
+## A PDF
+
+The PDF embeds real font files, so `renderToPdf` asks a font provider for the bytes of each face it sets. This one fetches static WOFF2 files from Fontsource:
 
 ```ts
-import { buildDocument, renderToCanvas } from 'postext';
+import { renderToPdf, decompressWoff2 } from 'postext-pdf';
 
-const vdt = buildDocument(content, config);
-const canvases = renderToCanvas(vdt);  // one canvas per page
+const fontProvider = async (family: string, weight: number, style: string) => {
+  const id = family.toLowerCase().replace(/\s+/g, '-');
+  const url = `https://cdn.jsdelivr.net/npm/@fontsource/${id}@latest/files/${id}-latin-${weight}-${style}.woff2`;
+  const res = await fetch(url);
+  return decompressWoff2(new Uint8Array(await res.arrayBuffer()));
+};
 
-// Attach each page canvas to the DOM
-for (const canvas of canvases) {
-  document.body.appendChild(canvas);
-}
+const bytes = await renderToPdf(doc, { fontProvider });
+const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
 ```
 
-You can also render a single page on demand with `renderPage(vdt, pageIndex)` or `renderPageToCanvas(vdt, pageIndex, canvas)` — useful for lazy rendering with `IntersectionObserver`.
+Pictures need a `resourceBytes` provider too. Colour space, outlines and tagged (accessible) output follow the document's `pdfGeneration` settings. For long books, `postext-pdf/worker` writes the file on a worker. See [Generating PDFs](Programmatic-Usage#generating-pdfs).
 
 ---
 
-## Asynchronous layout in a Web Worker (recommended for UIs)
+## An EPUB
 
-Interactive integrations — live previews, editors, anything that rebuilds the document on every keystroke or resize — should run the pipeline off the main thread. The dedicated worker entry point keeps the UI responsive, gives you last-wins cancellation via `AbortSignal`, and ships fonts as transferable `ArrayBuffer`s so measurement stays pixel-identical to a main-thread build.
+`renderToEpub` takes the book's chapters in order:
+
+```ts
+import { renderToEpub } from 'postext-epub';
+
+const epub = await renderToEpub([doc], {
+  layout: 'reflowable', // or 'fixed': every printed page as it is
+  metadata: { title: 'Hello', language: 'en' },
+});
+```
+
+See [EPUB books](Programmatic-Usage#epub-books-postext-epub).
+
+---
+
+## A 3D book
+
+```ts
+import { createFolioFromDocument } from 'postext-folio';
+
+createFolioFromDocument(document.getElementById('book')!, doc);
+```
+
+Drag a page by its edge, click it or use the arrow keys. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio).
+
+---
+
+## A whole book from a `.postext` file
+
+A `.postext` bundle (what the Sandbox exports) holds a book's chapters, configuration, pictures and fonts:
+
+```ts
+import { openBundle, loadBundleFonts, registerBundleImages, buildBundle, renderPage } from 'postext';
+
+const bundle = await openBundle(file);        // a File, Blob or ArrayBuffer
+await loadBundleFonts(bundle);
+await registerBundleImages(bundle);
+const chapters = buildBundle(bundle);         // one VDTDocument per chapter, each continuing the last
+```
+
+`createBundle` writes one from code. See [Bundles](Programmatic-Usage#bundles-postext-files).
+
+---
+
+## Layout in a Web Worker
+
+For live previews and editors, run layout off the main thread. A newer build cancels the one in flight:
 
 ```ts
 import { createLayoutWorker } from 'postext/worker';
 
 const layout = createLayoutWorker();
-
-// Register each font family once. ArrayBuffers are transferred (zero copy).
-await layout.registerFonts(fontPayloads);
+await layout.registerFonts(fontPayloads); // font files as ArrayBuffers, transferred
 
 const controller = new AbortController();
+const doc = await layout.build(content, config, { signal: controller.signal });
+// controller.abort() rejects the pending build with an AbortError.
 
-try {
-  const vdt = await layout.build(content, config, { signal: controller.signal });
-  // render the VDT
-} catch (err) {
-  if (err.name === 'AbortError') {
-    // superseded by a newer build
-  } else {
-    throw err;
-  }
-}
-
-// Abort any in-flight build (the worker checks a cancellation hook between
-// passes and throws BuildCancelledError, which the client surfaces as AbortError)
-controller.abort();
-
-// Tear the worker down when the component unmounts
 layout.dispose();
 ```
 
-The worker also maintains its own persistent measurement cache and a content-keyed math raster cache, so successive rebuilds stay cheap.
-
-The Sandbox uses exactly this pattern — see [[Sandbox]] for the UX and [Configuration → Running layout in a Web Worker](Configuration#running-layout-in-a-web-worker) for the full integration recipe.
+See [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker), including how to load the worker from a CDN.
 
 ---
 
-## Generating a PDF
-
-```ts
-import { buildDocument } from 'postext';
-import { renderToPdf, createPdfFontProvider } from 'postext-pdf';
-
-const vdt = buildDocument(content, config);
-
-const fontProvider = createPdfFontProvider({
-  // Fetch per-weight static WOFF2 files and decompress to TTF.
-  // See postext-pdf docs for the built-in Fontsource helper.
-});
-
-const bytes = await renderToPdf(vdt, { fontProvider });
-
-// In a browser:
-const blob = new Blob([bytes], { type: 'application/pdf' });
-window.open(URL.createObjectURL(blob));
-```
-
-Per-weight static fonts (rather than a single variable font) are required so that bold text actually embeds at the bold weight. See [Configuration → Generating PDFs](Configuration#generating-pdfs) for the full recipe.
-
----
-
-## Embedding the Sandbox
-
-If you want an interactive editor out of the box, install the sandbox package:
-
-```bash
-npm install postext-sandbox postext
-```
+## React
 
 ```tsx
-import { PostextSandbox } from 'postext-sandbox';
+import { createLayout } from 'postext/react';
 
-export function App() {
-  return (
-    <PostextSandbox
-      initialMarkdown="# Hello"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-    />
-  );
-}
+const Article = createLayout({ markdown: '# Hello' }, { page: { sizePreset: '17x24' } });
+
+export const Page = () => <Article className="pages" />;
 ```
 
-See [[Sandbox]] for props, styling requirements, and CSS custom properties.
+See [React](Programmatic-Usage#react).
 
 ---
 
@@ -182,5 +174,6 @@ See [[Sandbox]] for props, styling requirements, and CSS custom properties.
 
 - Write real content → [[Document Format|Document-Format]]
 - Tune the layout → [[Configuration]]
-- Understand why breaks happen where they do → [[Hyphenation and Justification|Hyphenation-and-Justification]]
+- See complete publications and their code → [[Cookbook and Showcase|Cookbook-and-Showcase]]
+- Try it without code → [Sandbox](https://postext.dev/en/sandbox)
 - Learn the internals → [[Architecture]]

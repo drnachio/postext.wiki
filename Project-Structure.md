@@ -1,86 +1,102 @@
 # Project Structure
 
-Postext is a **pnpm + Turborepo monorepo**. The layout engine, the PDF renderer, the interactive sandbox component, and the public docs site all live in this single repository and build together.
+Postext is a **pnpm + Turborepo monorepo**. The engine, its output packages, the Sandbox, the website, the Cookbook and the agent skill live in one repository and build together.
 
 ```
 postext/
 ├── apps/
-│   └── web/                      # Next.js 16 docs & live playground (postext.dev)
+│   └── web/                  # Next.js site: landing, docs, Sandbox, Cookbook, glossary (postext.dev)
 ├── packages/
-│   ├── postext/                  # Core layout engine (published to npm)
-│   ├── postext-pdf/              # Browser-native PDF renderer
-│   ├── postext-sandbox/          # Embeddable React editor/preview UI
-│   └── typescript-config/        # Shared strict TSConfig presets
-├── docs/                         # MDX source for the website (EN/ES)
-├── turbo.json                    # Task pipeline
-├── pnpm-workspace.yaml           # Workspace definition
-└── package.json                  # Root scripts (delegate to turbo)
+│   ├── postext/              # Layout engine (npm: postext)
+│   ├── postext-pdf/          # PDF writer (npm: postext-pdf)
+│   ├── postext-epub/         # EPUB 3 writer (npm: postext-epub)
+│   ├── postext-folio/        # 3D book viewer (npm: postext-folio)
+│   ├── postext-citeproc/     # CSL citations (npm: postext-citeproc)
+│   ├── postext-sandbox/      # Sandbox editor as a React component
+│   └── typescript-config/    # Shared strict TSConfig presets
+├── docs/                     # MDX docs, <topic>-<locale>.mdx in en, es, ca, zh, ar
+│   └── examples/             # Runnable examples embedded in the docs as CodePens
+├── cookbook/                 # Cookbook recipes, one folder each, plus registries and the pen kit
+├── plugins/postext/          # Agent skill postext-port (Claude Code plugin and skills.sh)
+├── .claude-plugin/           # Claude Code plugin marketplace manifest
+├── scripts/presets/          # Showcase book pipelines and the layout regeneration used by releases
+├── patches/                  # pnpm patches (wawoff2)
+├── .github/workflows/        # CI, Release, showcase layouts
+├── turbo.json                # Task pipeline
+└── pnpm-workspace.yaml       # Workspace definition
 ```
 
 ## Apps
 
 | App | Purpose |
 |---|---|
-| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site published at [postext.dev](https://postext.dev). Hosts the documentation, legal pages, and the live sandbox. Uses `next-intl` for English/Spanish localisation and MDX for authoring docs. |
+| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site at [postext.dev](https://postext.dev), in English, Spanish, Catalan, Simplified Chinese and Arabic (`next-intl`). Hosts the docs (rendered from `docs/`), the Sandbox, the Cookbook (rendered from `cookbook/`), the glossary, the accessibility statement, Markdown versions of every page (`/<locale>/<page>.md`, `llms.txt`, `llms-full.txt`) and the showcase bundles (`public/presets`). Scripts: `scripts/cookbook` (the `pnpm cookbook` tool) and `scripts/wiki` (this wiki's generator). |
 
 ## Packages
 
 | Package | Published as | Purpose |
 |---|---|---|
-| [`packages/postext`](https://github.com/drnachio/postext/tree/develop/packages/postext) | [`postext`](https://www.npmjs.com/package/postext) | The core layout engine. Semantic content in, layout geometry out. Zero DOM dependencies during layout. |
-| [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf) | `postext-pdf` | Browser-native PDF renderer consuming the same VDT as the canvas/HTML backends. Uses `pdf-lib`, `@pdf-lib/fontkit`, and `wawoff2` for font subsetting. |
-| [`packages/postext-sandbox`](https://github.com/drnachio/postext/tree/develop/packages/postext-sandbox) | `postext-sandbox` | React component that packages the VS-Code-like editor, config panel, and synchronized canvas/HTML/PDF preview used on [postext.dev/sandbox](https://postext.dev). |
-| `packages/typescript-config` | *(internal)* | Shared strict TypeScript configuration consumed by every workspace package. |
+| [`packages/postext`](https://github.com/drnachio/postext/tree/develop/packages/postext) | `postext` | Semantic content in, layout geometry out; canvas and HTML renderers, worker, bundles, React. |
+| [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf) | `postext-pdf` | PDF from the same layout. |
+| [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub) | `postext-epub` | EPUB 3, fixed layout or reflowable. |
+| [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio) | `postext-folio` | 3D book viewer. |
+| [`packages/postext-citeproc`](https://github.com/drnachio/postext/tree/develop/packages/postext-citeproc) | `postext-citeproc` | Citation engine with bundled CSL styles and locales. |
+| [`packages/postext-sandbox`](https://github.com/drnachio/postext/tree/develop/packages/postext-sandbox) | *(not published)* | The Sandbox UI: library, editor, panels, previews, storage. |
+| `packages/typescript-config` | *(internal)* | Shared TypeScript configuration. |
 
-See [[Packages]] for per-package details and public entry points.
+See [[Packages]] for entry points and [[API Reference|API-Reference]] for exports.
+
+## Inside the engine
+
+The main folders of [`packages/postext/src`](https://github.com/drnachio/postext/tree/develop/packages/postext/src):
+
+| Folder | Role |
+|---|---|
+| `parse/` | Markdown, directives, inline marks, citations and index marks to content blocks. |
+| `measure/` | Text measurement through Pretext, rich text, hyphenation hooks, the measurement cache. |
+| `knuthPlass/` | Line breaking. |
+| `pipeline/` | `build.ts` (the orchestrator) and the passes: placement, floats, tables, callouts, footnotes, balancing, outlines, citations. |
+| `defaults/` | Defaults, resolvers and strippers for each configuration section. |
+| `design/` | Header, footer and opener design slots. |
+| `table/` | Table models and editing helpers. |
+| `math/` | MathJax integration. |
+| `citations/` | The citation engine registry and BibTeX reader. |
+| `canvas-backend/`, `html-backend.ts` | The two built-in renderers. |
+| `bundle/` | `.postext` files. |
+| `worker/` | The layout worker and its client. |
+| `react/` | `postext/react`. |
+| `types.ts`, `vdt.ts` | Configuration and content types; the Virtual Document Tree. |
 
 ## Tech stack
 
-- **Package manager:** pnpm 10
+- **Package manager:** pnpm (the version is pinned in `package.json`)
 - **Task runner:** Turborepo 2.9
-- **Language:** TypeScript 5.x, strict mode, **ESM-only**
-- **Runtime:** Node.js ≥ 20 (for tooling); engine itself is **browser-only**
-- **Framework for the docs site:** Next.js 16, Tailwind CSS 4, MDX, `next-intl`, Shiki
-- **Layout primitives:** [`@chenglou/pretext`](https://github.com/chenglou/pretext), MathJax, Hypher, `gray-matter`
-- **PDF primitives:** `pdf-lib`, `@pdf-lib/fontkit`, `wawoff2`
+- **Language:** TypeScript, strict, ESM only
+- **Tests:** Vitest in every package and in `apps/web`
+- **Site:** Next.js 16, Tailwind CSS 4, MDX, `next-intl`, Shiki, `@base-ui/react` for the Sandbox controls
+- **Engine:** [`@chenglou/pretext`](https://github.com/chenglou/pretext), Hypher and TeX patterns, MathJax, `gray-matter`, `fflate`
+- **PDF:** `pdf-lib`, `@pdf-lib/fontkit`, `wawoff2`, HarfBuzz (for Arabic shaping)
+- **3D:** three.js
 
 ## Build pipeline
 
-`turbo.json` declares the task graph for the workspace:
-
 | Task | Depends on | Notes |
 |---|---|---|
-| `build` | `^build` | Dependents are built first. Output is cached. |
-| `dev` | `^build` | Persistent, no cache. Runs the Next.js dev server + library watch builds. |
-| `test` | — | Runs Vitest across all packages. |
-| `check-types` | `^build` | TypeScript strict check. |
-| `lint` | — | Per-package linters. |
-
-Root scripts delegate to Turborepo:
-
-```bash
-pnpm dev          # library watch + apps/web Next.js dev server
-pnpm build        # full build (postext compiles first)
-pnpm test         # vitest
-pnpm check-types  # strict tsc --noEmit
-pnpm lint         # eslint
-pnpm publish-postext   # publish the postext package to npm
-```
+| `build` | `^build` | Packages build before the site. Cached. |
+| `dev` | `^build` | Library watchers plus the Next.js dev server. Not cached. |
+| `test` | `^build` | Vitest. |
+| `check-types` | `^build` | `tsc --noEmit`. |
+| `lint` | — | ESLint. |
 
 ## Documentation sources
 
-All public documentation lives in two places:
+- **`docs/*.mdx`** drive the docs at [postext.dev/en/docs](https://postext.dev/en/docs), one file per topic and locale (`configuration-en.mdx`, `configuration-es.mdx`, …).
+- **This wiki**: the doc pages are generated from the English MDX (see [Updating the wiki](Development-Setup#updating-the-wiki)); Home, Features, Getting Started, Packages, API Reference, this page, Development Setup, Roadmap and Cookbook and Showcase are written by hand.
+- **Package READMEs** are what npm shows.
 
-1. **This wiki** — standalone reference, hosted by GitHub.
-2. **`docs/*.mdx`** — the source that drives [postext.dev](https://postext.dev). Every page has an English and Spanish variant (`*-en.mdx` / `*-es.mdx`).
+## Adding a package or a top-level folder
 
-The wiki pages under [[Architecture]], [[Configuration]], [[Document Format|Document-Format]], [[Hyphenation and Justification|Hyphenation-and-Justification]], [[Sandbox]], [[Contributing]] and [[Introduction]] are direct ports of the MDX sources, with MDX-only components (illustrations) removed. For an illustrated rendering, read the live docs on the website.
-
-## Contributing to the structure
-
-If you add a new package or top-level folder, update:
-
-1. `pnpm-workspace.yaml` — register the new workspace path.
-2. `turbo.json` — if the package introduces a new task.
-3. This page — keep the monorepo map accurate.
-4. `README.md` — so external readers see the change.
+1. Register it in `pnpm-workspace.yaml` (anything under `apps/` or `packages/` already is).
+2. Add tasks to `turbo.json` if it brings new ones.
+3. If it is published, add its bump, build, test and publish steps to the Release workflow (`.github/workflows/release.yml`).
+4. Update this page, [[Packages]] and the root `README.md`.
