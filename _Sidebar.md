@@ -13,6 +13,7 @@
 - [[Hyphenation and Justification|Hyphenation-and-Justification]]
 - [[Chinese Layout|Chinese-Layout]]
 - [[Arabic Layout|Arabic-Layout]]
+- [[Japanese Layout|Japanese-Layout]]
 - [[Sandbox]]
 - [[Agent Skill|Agent-Skill]]
 

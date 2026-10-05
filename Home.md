@@ -33,7 +33,7 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
   [styles](Configuration-Styles) ·
   [fonts, colours and viewers](Configuration-Fonts-Colors-and-Viewers)
 - [[Hyphenation and Justification|Hyphenation-and-Justification]] — Knuth-Plass line breaking and hyphenation.
-- [[Chinese Layout|Chinese-Layout]] and [[Arabic Layout|Arabic-Layout]] — guides to books in those scripts.
+- [[Chinese Layout|Chinese-Layout]], [[Japanese Layout|Japanese-Layout]] and [[Arabic Layout|Arabic-Layout]] — guides to books in those scripts.
 - [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
 
 ## Using it from code
@@ -48,10 +48,10 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 - [[Project Structure|Project-Structure]] — the monorepo map.
 - [[Development Setup|Development-Setup]] — build, test, release.
 - [[Contributing]] — how to help.
-- [[Roadmap]] — what is done and what is in progress.
+- [[Roadmap]] — what is done and what is open.
 
 ---
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese and Arabic layout, Agent Skill, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese, Japanese and Arabic layout, Agent Skill, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

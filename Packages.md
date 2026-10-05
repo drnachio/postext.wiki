@@ -4,11 +4,11 @@ Postext is published as five npm packages that share one layout. `postext` lays 
 
 | Package | Version | What it does |
 |---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.15 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.15 | Print-ready and accessible PDF. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.1 | EPUB 3, fixed layout or reflowable. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.4 | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.15 | Citations and bibliographies in CSL styles. |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.16 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.16 | Print-ready and accessible PDF. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.2 | EPUB 3, fixed layout or reflowable. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.5 | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.16 | Citations and bibliographies in CSL styles. |
 | `postext-sandbox` | — | The Sandbox editor as a React component (used by postext.dev, not published to npm). |
 | `@postext/typescript-config` | — | Shared TypeScript settings (internal). |
 

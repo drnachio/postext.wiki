@@ -6,7 +6,7 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 115 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 132 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
 
 A recipe page shows:
 
@@ -23,7 +23,7 @@ Recipes are grouped in ten chapters in three parts:
 | II · The book | Running heads & folios · Book structure · Boxes & notes · Figures & images · Tables |
 | III · In practice | Complete publications · Output & integration |
 
-They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in English and Spanish, with Catalan and Chinese translations; some recipes are in Chinese or Arabic only.
+They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in English and Spanish, with Catalan and Chinese translations; some recipes are in Chinese, Japanese or Arabic only.
 
 ### Writing a recipe
 
@@ -55,11 +55,10 @@ The Sandbox library opens with these books. Each is a `.postext` bundle in [`app
 | *Física universitaria · Physics* (OpenStax) | es, en | A column-and-a-half textbook with worked examples, checks, tables and formulas. |
 | *Bioquímica*, chapter 1 (Feduchi et al.) | es, en | A column-and-a-half textbook, the main column at the spine and an outer column of figures, key concepts and activities. |
 | *紅樓夢 · Dream of the Red Chamber* | zh-Hant, zh-Hans, en | 120 chapters with the 1884 plates: Traditional Chinese set vertically and bound on the right, Simplified Chinese, and Joly's English translation. |
+| *こころ · Kokoro* | ja | Natsume Sōseki's 1914 novel set vertically and bound on the right after the Iwanami first edition, with the cover, endpapers and title page Sōseki designed, three of his paintings and furigana over the harder words. |
 | *ألف ليلة وليلة · One Thousand and One Nights* | ar | The Bulaq text, bound on the right, with a double-ruled frame and Sani ol-Molk's watercolours. |
 
-The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, Chinese (set vertically) and Arabic (right to left).
-
-A Japanese showcase, Natsume Sōseki's *こころ* (Kokoro), is in progress ([#438](https://github.com/drnachio/postext/issues/438)).
+The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, Chinese and Japanese (set vertically) and Arabic (right to left).
 
 ### How they are built
 

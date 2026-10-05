@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-05). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -90,6 +90,14 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
     measure a grid of characters, how to read vertical PDFs, InDesign ruby
     and warichu, Word's East Asian layout and right-to-left EPUBs, and how to
     cut CJK fonts to the book (see [Chinese layout](Chinese-Layout));
+  - Japanese books, vertical bunko and tankōbon novels bound on the right or
+    horizontal technical books: the locale that switches on the Japanese
+    rules (`ja`, never a Chinese tag), what to ask (direction, grid,
+    furigana, notes, the edition's orthography), how to measure the type
+    area in characters and lines, furigana and bōten markup, Aozora Bunko
+    texts converted with `aozora.py`, scans of public-domain editions from
+    the National Diet Library, and Japanese fonts cut with their kana and
+    vertical forms (see [Japanese layout](Japanese-Layout));
   - Arabic books, modern or classical and vocalised, set right to left and
     bound on the right: the locale that turns the book, what to ask (region
     and digits, vocalisation, verse, contents at the end), how to measure a
@@ -112,10 +120,11 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
 | `extract_tables.py` | PDF tables → Postext `TableModel` |
 | `pandoc_to_postext.py` | DOCX, PPTX, ODT, EPUB, HTML, LaTeX, Markdown, JATS, DocBook → draft chapters, with Word styles mapped to callouts and paragraph styles |
 | `idml_extract.py` | InDesign IDML → draft chapters by paragraph style, tables and anchored images; ruby, tate-chu-yoko, emphasis marks and warichu become `:ruby`, `:tcy`, `:dots` and `:warichu`, and vertical stories and a right-to-left binding are reported |
+| `aozora.py` | Aozora Bunko text (a CP932 zip or `.txt`) → Postext Markdown: furigana, bōten and side lines, headings with their indents, 字下げ and 地付き blocks as paragraph styles, page breaks, 外字 resolved through JIS X 0213, kanbun marks; it returns the credits block and a report of what it could not express |
 | `index_marks.py` | Rebuilds a printed back-of-book index as `:index` marks: reads the index pages of the PDF, finds each term on its page and marks the same words in the chapters |
-| `fonts.py`, `images.py`, `convert_assets.py` | Instance, subset, scale and split fonts (a Chinese face cut to the book's characters keeps its vertical forms and metrics, an Arabic one its joining forms and tatweel); convert images to sRGB, trim and join them; turn `.ai`/`.pdf` artwork into SVG |
+| `fonts.py`, `images.py`, `convert_assets.py` | Instance, subset, scale and split fonts (a Chinese or Japanese face cut to the book's characters keeps its vertical forms and metrics, an Arabic one its joining forms and tatweel); convert images to sRGB, trim and join them; turn `.ai`/`.pdf` artwork into SVG |
 | `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file |
-| `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis |
+| `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Japanese text, kana under a Chinese locale, Chinese faces or settings, Aozora notation left in the chapters and kanji index entries without a reading; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis |
 | `render.mjs` | Lays the project (a folder or a `.postext` file) out headlessly with the real engine, reading its configuration as the Sandbox does, and prints warnings. With `--jpeg` it paints the pages you ask for (`--pages 12-15`) as JPEG files with the engine's own canvas renderer, in a second or two, so the agent looks at its pages without building a PDF; `--out` writes the PDF |
 | `compare_pages.py` | Places source and Postext pages side by side, from the render's PDF or its folder of JPEGs |
 

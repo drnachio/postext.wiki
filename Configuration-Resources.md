@@ -1,4 +1,4 @@
-# Configuration: resources, tables, captions and diagrams
+# Configuration: resources, tables, captions, diagrams and videos
 
 Part of the [Configuration](Configuration) reference.
 
@@ -8,7 +8,7 @@ Part of the [Configuration](Configuration) reference.
 
 A **resource type** is a user-definable category — *Figure*, *Table*, *Diagram*, *Listing*… — that drives how the resources of that kind are numbered, captioned, and referenced. The list lives on `config.resourceTypes`; the Sandbox edits it in **Design → Figures & tables → Numbering & placement**.
 
-When `config.resourceTypes` is unset, Postext ships two built-in defaults: **Figure** and **Table**, both numbered `{h1}.{n}` (resetting on every level-1 heading) with decimal counters. They are named in the document language: `config.locale`, else `bodyText.hyphenation.locale`, else English (see [Document language](Configuration-Text#document-language)).
+When `config.resourceTypes` is unset, Postext ships three built-in defaults: **Figure**, **Table** and **Video**, each numbered on its own `{h1}.{n}` (resetting on every level-1 heading) with decimal counters. A list that has no `video` type — a book saved before videos existed — still numbers video resources typed `video`: the built-in Video type is added for them (`effectiveResourceTypes(config, resources)`), and `defaultVideoResourceType(locale)` returns it on its own. They are named in the document language: `config.locale`, else `bodyText.hyphenation.locale`, else English (see [Document language](Configuration-Text#document-language)).
 
 The built-in defaults are locale-aware. The exported `defaultResourceTypes(locale = 'en')` localizes the type names, short labels, and caption prefixes to the document's locale — English yields *Figure*/*Fig.* and *Table*/*Tab.*; Spanish yields *Figura*/*Fig.* and *Tabla*/*Tabla*; French, German, Italian, Portuguese, Catalan and Dutch have theirs too (the table in [Document language](Configuration-Text#document-language) lists them). Regional tags such as `es-ES` resolve by language, and any locale without translations falls back to English. The numbering behaviour (`numberingTemplate: '{h1}.{n}'`, `resetOn: 'h1'`, decimal counters) is language-independent. Each call returns fresh objects, so you can mutate the result freely:
 
@@ -18,7 +18,8 @@ import { defaultResourceTypes } from 'postext';
 const types = defaultResourceTypes('es');
 // => [{ id: 'figure', name: 'Figura', shortLabel: 'Fig.', captionPrefix: 'Figura',
 //       numberingTemplate: '{h1}.{n}', resetOn: 'h1', counterFormat: 'decimal', … },
-//     { id: 'table',  name: 'Tabla',  shortLabel: 'Tabla', captionPrefix: 'Tabla', … }]
+//     { id: 'table',  name: 'Tabla',  shortLabel: 'Tabla', captionPrefix: 'Tabla', … },
+//     { id: 'video',  name: 'Vídeo',  shortLabel: 'Vídeo', captionPrefix: 'Vídeo', … }]
 ```
 
 ```ts
@@ -296,8 +297,8 @@ const config: PostextConfig = {
 | `background` | `ColorValue` | main palette color | Bar fill color (only painted when enabled). |
 | `padding` | `Dimension` | `0.35em` | Inner padding between the bar edge and the caption text. Ignored when the bar is off. |
 | `note` | `object` | — | Styling of the resource note — see the sub-table below. |
-| `labelNumberGap` | `string` | no-break space | What stands between the label and the number, in the caption and in an inline `:ref`: *Figure 1.7*, *Fig. 1.7*. Chinese sets them solid: `''` gives 图1-1. |
-| `labelSeparator` | `string` | `'. '` | What follows the number, before the description: *Figure 1.7. A caption*. Chinese captions take an ideographic space, `'　'` (图1-1　标题). A label without a number keeps its own rule: a full stop, unless the prefix ends in one. |
+| `labelNumberGap` | `string` | no-break space; `''` in a Japanese document | What stands between the label and the number, in the caption and in an inline `:ref`: *Figure 1.7*, *Fig. 1.7*. Chinese and Japanese set them solid: `''` gives 图1-1, and is the default in a Japanese document (図1-1). |
+| `labelSeparator` | `string` | `'. '`; `'　'` in a Japanese document | What follows the number, before the description: *Figure 1.7. A caption*. Chinese captions take an ideographic space, `'　'` (图1-1　标题), and so do Japanese ones, by default (図1-1　東京の地図, JLReq §4.3). A label without a number keeps its own rule: a full stop, unless the prefix ends in one. |
 
 The `note` sub-object styles `Resource.note`, a short run (source, credits, a remark) set under the resource in a smaller size. It accepts the same inline formatting and `:ref` marks as the caption and inherits the caption typeface. It is placed under the caption when the caption is below, and under the resource body when the caption is above; its height counts towards the block, so a resource with a note floats as one unit.
 
@@ -406,6 +407,93 @@ const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
 `renderToHtml` takes its `singleInk` default from the resolver's own flag, so `bundleImageUrl(bundle)` needs no option.
 
 For every colour the markup pass rewrites (hex, `rgb()` and `hsl()` values, `white` and `black`; see [How single ink works](#how-single-ink-works)), the pixel mapping gives the same result, antialiased edges and gradients included. The two differ where the markup pass leaves a colour alone: named colours other than `white` and `black`, `currentColor`, shapes and text with no fill (drawn in the default black), and bitmaps embedded in the SVG are tinted on screen but keep their colour in the PDF. Give every element of a diagram an explicit hex, `rgb()` or `hsl()` colour to get identical output. When the canvas cannot read the pixels back (an `<img>` from another origin, loaded without CORS), the picture is painted untinted.
+
+## Video style
+
+The `videoStyle` property sets how [video resources](Document-Format#videos) are printed — the play mark and the QR code over the poster, and whether the poster links to the video — and what their players offer in the HTML viewer and in EPUB.
+
+```ts
+const config: PostextConfig = {
+  videoStyle: {
+    playMark: { shape: 'rounded', position: 'top-left', size: { value: 10, unit: 'mm' } },
+    qr: { position: 'bottom-right', size: { value: 20, unit: 'mm' }, errorCorrection: 'Q' },
+    player: { download: false, privacy: true },
+  },
+};
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `playMark` | `VideoPlayMarkConfig` | see below | The mark printed on the poster to say it plays. |
+| `qr` | `VideoQrConfig` | see below | The QR code printed on the poster: it opens the video's YouTube or Vimeo page, or a file's production address. |
+| `linkPoster` | `boolean` | `true` | Make the poster a link to the video: a link annotation over it in the PDF, and an `<a>` around it in HTML and EPUB wherever the poster is shown. |
+| `html` | `'player'` · `'poster'` | `'player'` | What the HTML output sets for a video: its player, or the printed poster with its overlays. |
+| `player` | `VideoPlayerOptions` | see below | The player options of every video; a video's own `video.player` is laid over them. |
+
+### Play mark
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Print the mark. |
+| `shape` | `'circle'` · `'rounded'` · `'triangle'` | `'circle'` | A disc with a triangle, a rounded rectangle with a triangle (1.45 times as wide as it is tall), or the triangle alone, outlined in the background colour. |
+| `position` | `VideoOverlayPosition` | `'center'` | `'center'`, a corner (`'top-left'`, `'top-right'`, `'bottom-left'`, `'bottom-right'`) or the middle of a side (`'top'`, `'bottom'`, `'left'`, `'right'`). The positions are physical: the top right corner is the top right corner in a right-to-left book too. |
+| `size` | `Dimension` | `12mm` | Height of the mark; never more than 40% of the poster's shorter side. |
+| `inset` | `Dimension` | `4mm` | Distance from the poster's edges at a corner or a side. |
+| `color` | `ColorValue` | white | The triangle. |
+| `background` | `ColorValue` | Main Color | The disc or rectangle behind it; the triangle's outline when it stands alone. Palette-linked by default. |
+| `backgroundOpacity` | `number` | `0.9` | Opacity of the background, 0–1. |
+
+### QR code
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Print the code. A file without a production address gets none. |
+| `position` | `VideoOverlayPosition` | `'bottom-right'` | As for the play mark. Give the two different positions. |
+| `size` | `Dimension` | `18mm` | Side of the code with its quiet zone; never more than 45% of the poster's shorter side. Phone cameras read modules of a third of a millimetre and up: a 30-character address makes a 29-module code, so 18 mm with a quiet zone of 2 gives modules of 0.55 mm. |
+| `inset` | `Dimension` | `3mm` | Distance from the poster's edges. |
+| `errorCorrection` | `'L'` · `'M'` · `'Q'` · `'H'` | `'M'` | How much of the code may be damaged or covered and still read: about 7%, 15%, 25% or 30%. Raised on its own while the code keeps the same number of modules. |
+| `quietZone` | `number` | `2` | Light modules around the code, on its plate (0–8). The plate stands out from the poster, so the four modules the standard asks for on open paper are not needed. |
+| `color` | `ColorValue` | black | The dark modules. Keep them dark on a light plate: most readers do not read inverted codes. |
+| `background` | `ColorValue` | white | The plate. |
+| `radius` | `Dimension` | `1mm` | Corner radius of the plate. |
+
+The code is encoded by the engine itself (`encodeQr(text, level)`: byte mode, UTF-8, versions 1 to 40, the mask with the lowest penalty) and drawn as vectors: the canvas fills one path of module runs, the PDF one `drawSvgPath`, and HTML one `<path>` with `shape-rendering="crispEdges"`, so it stays sharp at any print size.
+
+### Player options
+
+`VideoPlayerOptions`, in `videoStyle.player` and in each video's `video.player`. The HTML5 player of a file honours them all; the YouTube and Vimeo players honour what their embed parameters allow.
+
+| Property | Default | Honoured by | Description |
+| --- | --- | --- | --- |
+| `controls` | `true` | YouTube, Vimeo, files | Show the player's controls. |
+| `download` | `true` | files | Offer the browser's download button (`controlslist="nodownload"` when off). It hides the button; it does not protect the file. YouTube and Vimeo never offer a download. |
+| `fullscreen` | `true` | YouTube, Vimeo, files | Offer full screen (`fs=0`, the iframe's `allowfullscreen`, `nofullscreen`). |
+| `playbackRate` | `true` | Vimeo, files | Offer the speed menu (`speed=0`, `noplaybackrate`). |
+| `pictureInPicture` | `true` | Vimeo, files | Offer picture in picture (`pip=0`, `disablepictureinpicture`). |
+| `remotePlayback` | `true` | files | Offer casting to another screen (`disableremoteplayback`). |
+| `autoplay` | `false` | YouTube, Vimeo, files | Start playing on its own, always muted, as browsers require. |
+| `muted` | `false` | YouTube, Vimeo, files | Start with the sound off. |
+| `loop` | `false` | YouTube, Vimeo, files | Play again from the start at the end. |
+| `preload` | `'metadata'` | files | How much the browser loads before play: `'none'`, `'metadata'` or `'auto'`. |
+| `privacy` | `true` | YouTube, Vimeo | Privacy-enhanced embeds: YouTube from `youtube-nocookie.com`, Vimeo with `dnt=1`. |
+
+An EPUB keeps only the attributes its schema knows: a file plays with <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> and <code>preload</code>, and the reading system decides the rest.
+
+Resolver and stripper match the other sections, alongside the `VideoStyleConfig` / `ResolvedVideoStyleConfig` types:
+
+```ts
+import {
+  DEFAULT_VIDEO_STYLE_CONFIG,
+  DEFAULT_VIDEO_PLAYER_OPTIONS,
+  resolveVideoStyleConfig,
+  resolveVideoPlayerOptions,
+  stripVideoStyleDefaults,
+} from 'postext';
+
+const resolved = resolveVideoStyleConfig(config.videoStyle);
+const player = resolveVideoPlayerOptions(resource.video?.player, resolved.player);
+const minimal = stripVideoStyleDefaults(config.videoStyle); // undefined when all defaults
+```
 
 ---
 

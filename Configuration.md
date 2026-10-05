@@ -14,7 +14,7 @@ This page lists every setting that controls how your pages look. One group of se
 - [Body text, headings, lists and maths](Configuration-Text) — Body text, Headings, Unordered Lists, Ordered Lists, Math
 - [Notes, references, contents and index](Configuration-Notes-and-References) — Footnotes, Cross-references, Citations, Table of contents, Back-of-book index
 - [East Asian typography](Configuration-East-Asian-Typography) — East Asian typography
-- [Resources, tables, captions and diagrams](Configuration-Resources) — Resource types, Table style, Caption style, Diagram style
+- [Resources, tables, captions, diagrams and videos](Configuration-Resources) — Resource types, Table style, Caption style, Diagram style, Video style
 - [Paragraph, chip, callout and heading styles, parts](Configuration-Styles) — Paragraph styles, Chip styles, Callout styles, Parts, Heading styles
 - [Units, fonts, colours, viewers and debugging](Configuration-Fonts-Colors-and-Viewers) — Units and colors, Custom fonts, Color Palette, HTML Viewer, PDF generation (config), Folio viewer (config), Debug
 - [Programmatic usage: workers, HTML, PDF, Folio, EPUB and bundles](Programmatic-Usage) — Programmatic Usage, Running layout in a Web Worker, Integrating the HTML viewer, Generating PDFs, A 3D book (postext-folio), EPUB books (postext-epub), Bundles (.postext files)
@@ -45,7 +45,7 @@ This reference is long. These are the main blocks:
 - [Headers & footers](Configuration-Page-and-Layout#headers--footers) — per-page text and rule elements with placeholders, parity, and alignment.
 - [Body text](Configuration-Text#body-text) — typography, hyphenation, orphans and widows.
 - [Document language](Configuration-Text#document-language) — the top-level `locale`: hyphenation fallback, built-in resource types and the continuation strings of tables and split callouts, the language tagged into an accessible PDF; the [digits](Configuration-Text#document-digits) (`numerals`) and the [text direction](Configuration-Text#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Text#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
-- [East Asian typography](Configuration-East-Asian-Typography#east-asian-typography) — `cjk`: the regional conventions and line breaking of Chinese, Japanese and Korean text, how their justified lines are spread, punctuation widths and hanging, the space between Han and Latin, the character grid, upright numbers in vertical text, and the marks, ruby and warichu notes. The guide to all of it is [Chinese layout](Chinese-Layout).
+- [East Asian typography](Configuration-East-Asian-Typography#east-asian-typography) — `cjk`: the regional conventions and line breaking of Chinese, Japanese and Korean text, how their justified lines are spread, punctuation widths and hanging, the space between Han and Latin, the character grid, upright numbers in vertical text, and the marks, ruby, warichu notes and kanbun marks. The guides to all of it are [Chinese layout](Chinese-Layout) and [Japanese layout](Japanese-Layout).
 - [Headings](Configuration-Text#headings) — shared defaults and H1–H6 overrides.
 - [Unordered lists](Configuration-Text#unordered-lists) and [Ordered lists](Configuration-Text#ordered-lists) — bullets, numbering, nesting.
 - [Math](Configuration-Text#math) — LaTeX rendering, scale, colour, margins.

@@ -1,6 +1,6 @@
 # Features
 
-What Postext does today (`postext` 1.15), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
+What Postext does today (`postext` 1.16), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
 
 ---
 
@@ -39,7 +39,9 @@ What Postext does today (`postext` 1.15), area by area, with a link to the page 
 
 ## Figures, tables and boxes
 
-- Bitmaps, SVGs and tables declared once beside the text and called with `:ref{id=…}`. The first reference floats the resource to the first free band after it (column, page or side column); floats of one numbering sequence never overtake each other. → [Resources](Document-Format#resources), [Placement](Document-Format#placement)
+- Bitmaps, SVGs, tables and videos declared once beside the text and called with `:ref{id=…}`. The first reference floats the resource to the first free band after it (column, page or side column); floats of one numbering sequence never overtake each other. → [Resources](Document-Format#resources), [Placement](Document-Format#placement)
+- Pictures with a safe area: a photo may be cropped down to the region that must stay in view, or grow back to the whole picture, so it fills a short column or keeps an inline embed inside its column. → [Safe area](Document-Format#safe-area)
+- Videos (YouTube, Vimeo or your own MP4/WebM file), placed, captioned and numbered like pictures (Video 1.1). Print shows the poster frame with a play mark and a QR code that opens the video, and the PDF links the poster; the HTML viewer and EPUB play the video with the player options of the book's video style (no download button, loop, muted…). → [Videos](Document-Format#videos), [Video style](Configuration-Resources#video-style)
 - Typed numbering (Figure, Table and your own types), localised for the document language, with reference and caption templates. → [Resource types](Configuration-Resources#resource-types)
 - Tables: their own typography, named table styles, zebra rows, rounded frames, cell fills, cell images, in-cell lists, rotated tables, and tables that split between rows across pages with repeated headers and a *(cont.)* caption. → [Table style](Configuration-Resources#table-style), [Tables taller than the page](Configuration-Resources#tables-taller-than-the-page)
 - Captions with their own style, side captions, notes and source lines. → [Caption style](Configuration-Resources#caption-style)
@@ -59,7 +61,7 @@ What Postext does today (`postext` 1.15), area by area, with a link to the page 
 - A document language (`locale`) that drives hyphenation, built-in strings, numerals, text direction and the language tagged in the PDF. → [Document language](Configuration-Text#document-language), [Languages and scripts](Configuration-Text#languages-and-scripts)
 - Chinese (Simplified, Traditional, Hong Kong): line breaking, punctuation widths and hanging punctuation, Han–Latin spacing, the character grid, emphasis dots, proper-name and book-title marks, ruby (pinyin, zhuyin) and warichu, horizontal or vertical. → [[Chinese Layout|Chinese-Layout]], [East Asian typography](Configuration-East-Asian-Typography)
 - Arabic (Modern Standard and Classical): the bidirectional algorithm, shaping through HarfBuzz in the PDF, kashida justification, vowel marks, Arabic-Indic digits and number words, right-bound books and classical verse. → [[Arabic Layout|Arabic-Layout]]
-- Japanese: the `ja` document locale, the `japan` CJK region and Japanese numerals are in place; the rest of the [Japanese typesetting programme](https://github.com/drnachio/postext/issues/440) is under way (see [[Roadmap]]).
+- Japanese, vertical and horizontal, by JLReq and JIS X 4051: kinsoku, yakumono spacing with paragraph-start brackets, vertical forms and tate-chū-yoko, furigana (jukugo ruby, 1:2:1), sesame emphasis marks and side lines, kanbun kunten, Japanese counters (第一章), 行取り headings and 字下げ blocks, notes, a gojūon index with readings, SIST 02 citations and Aozora Bunko sources. → [[Japanese Layout|Japanese-Layout]]
 
 ## Output
 
@@ -81,7 +83,7 @@ What Postext does today (`postext` 1.15), area by area, with a link to the page 
 
 - **Sandbox** at [postext.dev/en/sandbox](https://postext.dev/en/sandbox): a library of books, a markdown editor with source ↔ preview sync, a Design panel for every setting, a Resources panel, Canvas, PDF, Folio, HTML and EPUB previews, a Checks panel, permalinks to any page, and a phone layout. → [[Sandbox]]
 - **Cookbook**: more than a hundred complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
-- **Showcase books** in the Sandbox: magazines, textbooks, literary editions, an atlas, an exhibition catalogue, a classic Chinese novel and *One Thousand and One Nights* in Arabic. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
-- **The built-in guide**: a book about Postext set with Postext, in English, Spanish, Catalan, Chinese (vertical) and Arabic (right to left).
+- **Showcase books** in the Sandbox: magazines, textbooks, literary editions, an atlas, an exhibition catalogue, a classic Chinese novel, Sōseki's *Kokoro* in Japanese (vertical) and *One Thousand and One Nights* in Arabic. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
+- **The built-in guide**: a book about Postext set with Postext, in English, Spanish, Catalan, Chinese and Japanese (vertical) and Arabic (right to left).
 - **Agent skill** `postext-port`: teaches a coding agent to turn an existing publication (PDF, Word, EPUB, InDesign, LaTeX…) into a Postext project. → [[Agent Skill|Agent-Skill]]
 - **Website** in English, Spanish, Catalan, Simplified Chinese and Arabic, built to WCAG 2.2 AAA, with Markdown versions of every page for agents (`llms.txt`).

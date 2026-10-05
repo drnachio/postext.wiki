@@ -4,23 +4,9 @@ Every milestone of the original four-phase roadmap is done. Postext now sets who
 
 ---
 
-## In progress
+## Open work
 
-### Japanese typesetting (日本語組版)
-
-Tracking issue: [#440](https://github.com/drnachio/postext/issues/440).
-
-- ✅ The `ja` document locale, the `japan` CJK region and Japanese built-in strings ([#416](https://github.com/drnachio/postext/issues/416))
-- ✅ Japanese numeral and counter styles ([#420](https://github.com/drnachio/postext/issues/420))
-- ✅ Japanese on the website: search, fonts, glossary ([#432](https://github.com/drnachio/postext/issues/432))
-- ⬜ Line breaking (kinsoku shori, JLReq levels), yakumono spacing, vertical orientation of small kana and marks
-- ⬜ Emphasis marks, side lines, furigana (jukugo ruby), warichu
-- ⬜ Notes, headings in line units (行取り), indented and bottom-aligned blocks
-- ⬜ A gojūon index with readings, Japanese citations (SIST 02)
-- ⬜ PDF glyph forms, semantic ruby in HTML and reflowable EPUB, kanbun
-- ⬜ Sandbox support, Cookbook recipes, a Japanese edition of the guide and the *Kokoro* showcase
-
-Open items carry the [`japanese`](https://github.com/drnachio/postext/issues?q=is%3Aopen+label%3Ajapanese) label.
+No programme is under way right now. Open requests are the [issues](https://github.com/drnachio/postext/issues); help translating the docs and the interface into more languages is tracked in [#43](https://github.com/drnachio/postext/issues/43).
 
 ---
 
@@ -38,6 +24,8 @@ Open items carry the [`japanese`](https://github.com/drnachio/postext/issues?q=i
 - ✅ Orphans, widows, runts and keep-together rules
 - ✅ Tables split across pages, rotated tables, cell images
 - ✅ Callouts that nest, float and split
+- ✅ Pictures with a safe area that crop or grow to fill a column ([#442](https://github.com/drnachio/postext/issues/442))
+- ✅ Videos (YouTube, Vimeo, own files): poster, play mark and QR code in print, players in HTML and EPUB ([#460](https://github.com/drnachio/postext/issues/460))
 
 ### Typography
 
@@ -49,6 +37,7 @@ Open items carry the [`japanese`](https://github.com/drnachio/postext/issues?q=i
 - ✅ Heading styles, parts and part palettes, paragraph, callout and chip styles
 - ✅ Chinese typesetting, horizontal and vertical ([#203](https://github.com/drnachio/postext/issues/203))
 - ✅ Arabic typesetting, Modern Standard and Classical
+- ✅ Japanese typesetting, vertical and horizontal ([#440](https://github.com/drnachio/postext/issues/440))
 
 ### Output and tools
 
