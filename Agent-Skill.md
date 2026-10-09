@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-05). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -206,7 +206,7 @@ newer); `@napi-rs/canvas` is a prebuilt canvas that lets it paint the book's
 pages straight to JPEG. Optional tools: `ocrmypdf` for scans, ImageMagick, and veraPDF for
 PDF/UA checks.
 
-No Node? The [command line](https://postext.dev/en/docs/command-line.md) does the same layout, page images, checks and PDFs from one self-contained executable, with nothing to install; the skill uses it when the Node tools are not set up, and to check the delivered `.postext` file as a reader will open it.
+The work loop runs on the [command line](https://postext.dev/en/docs/command-line.md), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks.
 
 ## Using it
 
@@ -235,9 +235,11 @@ The agent follows the workflow:
    curates them into Postext Markdown: callouts, paragraph styles, parts,
    heading attributes for openers, `:ref` citations, table and figure
    resources.
-5. **Verification.** It lints the project, lays it out headlessly, renders
-   the pages it is working on as JPEGs and looks at them, and compares them
-   with the source page by page until page breaks, figures and boxes match.
+5. **Verification.** It lints the project and leaves `postext build --watch`
+   running on the unpacked project: it changes a chapter or a setting, looks
+   at the page's JPEG, repainted about a second later, and changes again
+   until page breaks, figures and boxes match the source page by page. At
+   each milestone it runs the full checks (`postext check` and the linter).
    The PDF is built for the print checks, not for every look.
 6. **Delivery.** It sets the book's paper, binding and covers for the Folio
    viewer and packs `my-book.postext`.
