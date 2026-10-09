@@ -1,6 +1,6 @@
 # Packages
 
-Postext is published as five npm packages that share one layout. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
+Postext is published as six npm packages that share one layout. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
 
 | Package | Version | What it does |
 |---|---|---|
@@ -9,6 +9,7 @@ Postext is published as five npm packages that share one layout. `postext` lays 
 | [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.2 | EPUB 3, fixed layout or reflowable. |
 | [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.5 | A 3D book viewer on three.js. |
 | [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.16 | Citations and bibliographies in CSL styles. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.22 | The `postext` command line, as one self-contained executable per system (also on each GitHub Release). |
 | `postext-sandbox` | — | The Sandbox editor as a React component (used by postext.dev, not published to npm). |
 | `@postext/typescript-config` | — | Shared TypeScript settings (internal). |
 
@@ -74,6 +75,10 @@ Formats the citations a document writes in Pandoc syntax with [citeproc-js](http
 
 The package is MIT; citeproc-js is CPAL 1.0 / AGPL 1.0 and the styles and locales are CC BY-SA 3.0 (see its `THIRD_PARTY_LICENSES.md`). Guide: [Citations](Configuration-Notes-and-References#citations).
 
+## `postext-cli`
+
+The `postext` command: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `import-docx`, `pack`, `unpack`, `info`, `check` and `build --watch`, from a `.postext` bundle, a book folder or loose Markdown, with `--json` reports and stable exit codes for scripts and agents. [Bun](https://bun.sh) compiles it with the engine, the writers, Skia (`@napi-rs/canvas`), HarfBuzz, the ICC profiles and the default fonts into one executable per system: macOS arm64 and x64, Linux x64, arm64 and musl, Windows x64. Every release attaches them to the [GitHub Release](https://github.com/drnachio/postext/releases/latest) with `SHA256SUMS` and `readme.txt`; on npm, `postext-cli` is a launcher whose optional dependencies `postext-cli-<system>` carry the executables. Source: [`packages/postext-cli`](https://github.com/drnachio/postext/tree/develop/packages/postext-cli). Guide: [[Command Line|Command-Line]].
+
 ## `postext-sandbox`
 
 The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox#standalone-usage).
@@ -82,6 +87,6 @@ The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a Reac
 
 ## Versions and releases
 
-- `postext`, `postext-pdf` and `postext-citeproc` share a version number; `postext-epub` and `postext-folio` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
-- Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
+- `postext`, `postext-pdf`, `postext-citeproc` and `postext-cli` share a version number (the command line carries the engine it was built with); `postext-epub` and `postext-folio` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
+- Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm, builds the command-line executables (tested on Linux, Alpine, macOS and Windows and attached to the GitHub Release) and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
 - `.postext` bundles and stored configurations carry a `configVersion`; `migrateConfig` keeps books written by older releases laying out as they did.

@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Units and colors
 
@@ -27,12 +27,13 @@ Colors are stored with both a hex representation and a target color model:
 
 ```ts
 interface ColorValue {
-  hex: string;        // '#ff0000', 'transparent', etc.
-  model: ColorModel;  // 'hex' | 'rgb' | 'cmyk' | 'hsl'
+  hex: string;         // '#ff0000', 'transparent', etc.
+  model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl'
+  cmyk?: CmykPercent;  // The exact process values of a colour authored in CMYK.
 }
 ```
 
-The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` preserves the intent that the color should be specified in CMYK when exported to PDF.
+The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](https://postext.dev/en/docs/configuration.md#colours-authored-in-cmyk)).
 
 Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
 
@@ -188,7 +189,7 @@ Any `ColorValue` in the configuration can carry an optional `paletteId` field po
 1. `applyPaletteToConfig(config)` — resolves every `ColorValue` in the raw user config that carries a `paletteId`. Useful when you want to inspect what the engine will actually see.
 2. `applyPaletteToResolvedConfig(resolved, palette)` — runs *after* defaults are resolved and rewrites the palette-linked defaults (heading color, bold/italic body color, `:ref` color, list colors, the colours of the default designs) to match the active palette.
 
-Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](Configuration-Styles#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
+Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](https://postext.dev/en/docs/configuration.md#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
 
 You rarely need to call these yourself, but both are exported so you can inspect or reuse them:
 
@@ -261,7 +262,7 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined when everything matches the defaults
 ```
 
-See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer) below for an end-to-end example.
+See [Integrating the HTML viewer](https://postext.dev/en/docs/configuration.md#integrating-the-html-viewer) below for an end-to-end example.
 
 ## PDF generation (config)
 
@@ -290,7 +291,7 @@ interface PdfGenerationConfig {
 | --- | --- | --- | --- |
 | `outlines` | `boolean` | `true` | Emit PDF outlines (bookmarks) from the heading hierarchy so readers can jump directly to any heading from the sidebar of a PDF viewer. Turn off for documents where the heading tree is meaningless (e.g. single-page posters). |
 | `forceColorSpace` | `boolean` | `false` | When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources. |
-| `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. |
+| `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](https://postext.dev/en/docs/configuration.md#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says. |
 | `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number a `Lbl`, its title and page a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element. Turn off only for print masters where the extra structure is unwanted. |
 
 ```ts
@@ -318,7 +319,205 @@ const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
 // => undefined when everything matches the defaults
 ```
 
-See [Generating PDFs](Programmatic-Usage#generating-pdfs) below for the end-to-end export recipe.
+See [Generating PDFs](https://postext.dev/en/docs/configuration.md#generating-pdfs) below for the end-to-end export recipe.
+
+## Print production (config)
+
+The `print` property says how a book goes to press: the PDF/X standard of the file, the output profile its CMYK is separated with, how black prints, and the thresholds of the preflight. Layout ignores it, so changing it never moves a line. Three things read it: `postext-pdf` when it writes the file, `preflightDocument` when it checks a laid-out document, and the print preview of the canvas and Folio viewers.
+
+```ts
+type PdfXStandard = 'none' | 'pdfx1a' | 'pdfx4';
+
+interface PrintConfig {
+  standard?: PdfXStandard;                 // 'none': an ordinary PDF.
+  outputProfile?: string;                  // A catalogue id ('fogra39', 'fogra51'…) or 'custom'.
+  customProfile?: CustomOutputProfile;     // An uploaded .icc file.
+  renderingIntent?: 'relative' | 'perceptual';
+  blackPointCompensation?: boolean;
+  convertImages?: boolean;                 // Separate RGB pictures (PDF/X-1a always does).
+  inkLimit?: number;                       // Total area coverage, percent.
+  black?: PrintBlackConfig;
+  preflight?: PrintPreflightConfig;
+}
+
+interface CustomOutputProfile {
+  name: string;           // Its description, or the file name.
+  fileId: string;         // The stored .icc file.
+  registryName?: string;  // The condition's ICC registry name (FOGRA51…), else 'Custom'.
+  inkLimit?: number;
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `standard` | `'none' \| 'pdfx1a' \| 'pdfx4'` | `'none'` | The PDF/X flavour of the file. `'pdfx1a'` writes PDF/X-1a:2003: CMYK and grey only, no transparency, accepted by every printer. `'pdfx4'` writes PDF/X-4: transparency and colour management kept, for current workflows. Either one separates every colour through the output profile, whatever `pdfGeneration.colorSpace` says. |
+| `outputProfile` | `string` | `'fogra39'` | The printing condition CMYK is separated for: an id of the [profile catalogue](https://postext.dev/en/docs/configuration.md#output-profiles), or `'custom'` for `customProfile`. An id the catalogue lacks, or `'custom'` without a file, falls back to the default and gets a configuration warning. |
+| `customProfile` | `CustomOutputProfile` | none | A CMYK output profile you supply, the one your printer gives you (ECI's `PSOcoated_v3.icc`, for instance). Its bytes are stored out of band like a font; `renderToPdf` takes them as its `outputProfile` option. `registryName` is written as the output intent's condition identifier. |
+| `renderingIntent` | `'relative' \| 'perceptual'` | `'relative'` | Relative colorimetric keeps the colours the press can print exact and clips the rest to the nearest printable one; perceptual compresses the whole range so out-of-gamut colours keep their relations. |
+| `blackPointCompensation` | `boolean` | `true` | With the relative intent, map the screen's black onto the darkest black the press prints, so the darkest tones keep their detail instead of filling in. |
+| `convertImages` | `boolean` | `true` | Separate RGB pictures into CMYK with the profile. PDF/X-1a always does. In PDF/X-4, `false` keeps them RGB, tagged sRGB through the pages' `/DefaultRGB`, for the printer's RIP to convert. CMYK and grey JPEGs are always embedded as they are. |
+| `inkLimit` | `number` | the profile's | The highest total of C+M+Y+K, in percent, the preflight accepts. Defaults to the limit the profile separates to (300 % for most offset conditions, 230 % for IFRA26 newsprint). |
+| `black` | `PrintBlackConfig` | see [Black](https://postext.dev/en/docs/configuration.md#black) | K-only greys, overprint and rich black. |
+| `preflight` | `PrintPreflightConfig` | see [Preflight](https://postext.dev/en/docs/configuration.md#preflight) | What the preflight checks and its thresholds. |
+
+```ts
+print: {
+  standard: 'pdfx4',
+  outputProfile: 'fogra51',
+  black: { richBlackColor: { c: 60, m: 40, y: 40, k: 100 } },
+  preflight: { minImageResolution: 300, safeZone: { value: 5, unit: 'mm' } },
+}
+```
+
+### Output profiles
+
+`postext` ships these CMYK output profiles in its `icc/` folder (`postext/icc/<id>.icc` on any npm CDN, and `/icc/<id>.icc` on postext.dev). All of them are free of known copyright restrictions (CC0): the FOGRA, GRACoL, SWOP and newspaper profiles of colord, generated from the characterization data of each condition, and FOGRA51 and FOGRA52, built by postext with ArgyllCMS from Fogra's own data. ECI's profiles (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) describe the same conditions but may not be redistributed; upload them as a custom profile if your printer asks for them.
+
+| Id | Condition | Registry name | Ink limit |
+| --- | --- | --- | --- |
+| `fogra39` | Offset, coated paper (ISO Coated v2 condition) | FOGRA39 | 300 % |
+| `fogra51` | Offset, premium coated (PSO Coated v3 condition) | FOGRA51 | 300 % |
+| `fogra52` | Offset, wood-free uncoated (PSO Uncoated v3 condition) | FOGRA52 | 300 % |
+| `fogra47` | Offset, uncoated white (PSO Uncoated ISO 12647) | FOGRA47 | 300 % |
+| `fogra29` | Offset, uncoated white | FOGRA29 | 300 % |
+| `fogra30` | Offset, uncoated yellowish | FOGRA30 | 340 % |
+| `fogra27` | Offset, coated (ISO 12647-2:1996) | FOGRA27 | 300 % |
+| `fogra28` | Heatset web offset, glossy LWC | FOGRA28 | 300 % |
+| `fogra45` | Heatset web offset, improved LWC | FOGRA45 | 300 % |
+| `fogra40` | Heatset web offset, SC paper | FOGRA40 | 340 % |
+| `gracol2006` | GRACoL 2006, grade 1 coated | CGATS TR 006 | 300 % |
+| `swop3` | SWOP 2006, grade 3 coated | CGATS TR 003 | 300 % |
+| `swop5` | SWOP 2006, grade 5 coated | CGATS TR 005 | 300 % |
+| `ifra26` | Coldset newsprint (ISO 12647-3) | IFRA26 | 230 % |
+| `snap2007` | SNAP 2007 newsprint | CGATS TR 002 | 320 % |
+
+`renderToPdf` reads the profile's bytes from its `outputProfile` option; without them it fetches the catalogue file from `profileBaseUrl` (by default `https://cdn.jsdelivr.net/npm/postext/icc/`). A PDF/X render whose profile cannot be loaded fails; a plain CMYK render falls back to the textbook formula with an `outputProfileUnavailable` warning.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { renderToPdf } from 'postext-pdf';
+
+const pdf = await renderToPdf(doc, {
+  fontProvider,
+  print: { standard: 'pdfx1a', outputProfile: 'fogra39' },
+  outputProfile: await readFile('node_modules/postext/icc/fogra39.icc'),
+});
+```
+
+### PDF/X-1a and PDF/X-4
+
+Both standards write:
+
+- the output intent (`GTS_PDFX`) naming the printing condition and embedding the destination profile;
+- the identification in the Info dictionary (`GTS_PDFXVersion`, `/Trapped /False`, the title and dates) and in the XMP metadata (`pdfxid:GTSPDFXVersion`, the document and version ids), merged with the PDF/UA identification when the file is tagged;
+- a TrimBox and a BleedBox on every page (the whole page when there are no cut lines);
+- the trailer `/ID`;
+- every colour in DeviceCMYK (or grey) through the profile, and the crop marks in registration colour;
+- no link annotations: a file for the press carries none inside its bleed box, so the links of the screen PDF are left out (bookmarks stay).
+
+PDF/X-1a:2003 is PDF 1.4 without object streams and has no transparency: a translucent colour is set as it would print over the paper, a picture's alpha is flattened over white, and the debug page negative is left out (with a `pageNegativeIgnored` warning). PDF/X-4 is PDF 1.6: transparency stays, each page gets a transparency group blending in CMYK, and RGB pictures kept by `convertImages: false` are tagged sRGB through `/DefaultRGB`.
+
+A PDF print master (`svg.pdfFileId`) is embedded as it is, so its colours, fonts and transparency are its own; the preflight reports what it brings in.
+
+### Black
+
+```ts
+interface PrintBlackConfig {
+  kOnlyNeutrals?: boolean;      // Greys and black in black ink only.
+  overprint?: boolean;          // 100 % K overprints.
+  richBlack?: boolean;          // Large black areas in rich black.
+  richBlackColor?: CmykPercent; // { c, m, y, k } in percent.
+  richBlackMinSize?: Dimension; // The smaller side an area needs.
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `kOnlyNeutrals` | `boolean` | `true` | A neutral colour (`#000000`, `#808080`…) prints with black ink alone, its K picked so the lightness matches, never as a four-colour grey that shifts with registration. Pictures keep the profile's own black generation. |
+| `overprint` | `boolean` | `true` | Whatever paints in 100 % K alone (black text, rules, strokes, small black shapes) overprints (`op`/`OP` with `OPM 1`), so a plate shifting on press never opens a white edge round it. Everything else knocks out; pictures and shadings never overprint. |
+| `richBlack` | `boolean` | `true` | A black fill whose smaller side reaches `richBlackMinSize` (a background, a band, a box) prints in `richBlackColor` and knocks out, so it looks deep instead of dark grey. Text never turns rich. |
+| `richBlackColor` | `CmykPercent` | `{ 0 }` | The rich-black recipe, in percent. Keep its total under the ink limit; the preflight checks it. |
+| `richBlackMinSize` | `Dimension` | `6mm` | The smaller side a black area needs to print in rich black. |
+
+### Colours authored in CMYK
+
+A colour written in CMYK keeps its exact values: `ColorValue.cmyk` (percent) is set as it is in a print render, and `hex` is its screen rendering. A palette entry authored in CMYK covers every colour linked to it.
+
+```ts
+colorPalette: [
+  { id: 'brand', name: 'Brand', value: { hex: '#00a0e3', model: 'cmyk', cmyk: { c: 100, m: 0, y: 0, k: 0 } } },
+],
+```
+
+### Preflight
+
+```ts
+interface PrintPreflightConfig {
+  enabled?: boolean;
+  minImageResolution?: number;       // ppi at the printed size.
+  criticalImageResolution?: number;
+  minRuleWidth?: Dimension;
+  smallTextSize?: Dimension;
+  safeZone?: Dimension;
+  bleedSnap?: Dimension;
+  checkFonts?: boolean;
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Run the checks. |
+| `minImageResolution` | `number` | `300` | A placed bitmap under this many pixels per inch at its printed size, crop included, gets a warning: figures, table-cell pictures, design images, comic panels. A bitmap set at its own size prints at `page.dpi`, so a page laid out at 150 dpi prints every such picture at 150 ppi. |
+| `criticalImageResolution` | `number` | `150` | Under this the warning is critical. Never above `minImageResolution`. |
+| `minRuleWidth` | `Dimension` | `0.25pt` | Rules, borders, column rules, table rules and comic panel borders thinner than this. |
+| `smallTextSize` | `Dimension` | `9pt` | Text under this size set in more than one ink (a process colour, rich black): it blurs when the plates shift. Black text, K only, never counts. |
+| `safeZone` | `Dimension` | `5mm` | Text closer than this to the trim, where the guillotine may cut it. |
+| `bleedSnap` | `Dimension` | `3mm` | A box or picture that stops this close to the trim without reaching the bleed: run it into the bleed or pull it in. |
+| `checkFonts` | `boolean` | `true` | Report fonts a placed PDF does not embed (the Sandbox inspects each print master with `inspectPrintMaster`). Postext embeds every font it sets. |
+
+`preflightDocument(doc, options)` runs the checks on a laid-out document and returns a list of issues, each with a `kind`, a `severity` (`'critical'`, `'warning'` or `'info'`), the book-absolute `pageIndex`, the offending `rect` (page px) and, when the element has one, its source range. The kinds are `lowImageResolution`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` and `nearTrim`. Without a `transform` a neutral counts one ink and any other colour three, and coverage is not checked; with one, the counts and the coverage are exact.
+
+```ts
+import { outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
+import { inspectPrintMaster } from 'postext-pdf';
+
+const print = resolvePrintConfig(config.print);
+const transform = outputTransform(parseIccProfile(fogra51Bytes), { intent: print.renderingIntent });
+const issues = preflightDocument(doc, {
+  print,
+  transform,
+  resources,                                    // pixel sizes of the bitmaps
+  imageColor: (fileId) => colourOf(fileId),     // 'rgb' | 'cmyk' | 'gray', from the file
+});
+if (issues.some((i) => i.severity === 'critical')) process.exit(1);
+
+const master = await inspectPrintMaster(masterBytes);
+// => { nonEmbeddedFonts: ['Helvetica'], rgb: true, transparency: false }
+```
+
+### Print preview
+
+A canvas page can be painted as it will print. `createPrintPreview(transform, print, { paper, dpi })` builds the soft proof of a setup: every pixel is separated through the profile (K-only neutrals, as in the PDF) and shown back on screen, on the paper's own white when `paper` is true; black areas large enough for rich black show as rich black. Hand it to `renderPageToCanvas` as `printPreview`; `guides` adds the trim, bleed and safe-zone lines and `marksFor` outlines areas of a page (the preflight's `rect`s). `postext-folio` takes the same object as `printPreview` (with `paper: false`, since the book's paper shade tints its pages).
+
+```ts
+import { createPrintPreview, renderPageToCanvas } from 'postext';
+
+const preview = createPrintPreview(transform, print, { paper: true, dpi: doc.config.page.dpi });
+renderPageToCanvas(page, doc, canvas, {
+  printPreview: { ...preview, guides: { safeZonePx: 59 }, marksFor: () => issues.map((i) => i.rect!).filter(Boolean) },
+});
+```
+
+### Colour engine
+
+The colour management postext uses is exported for your own tools. It reads ICC v2 and v4 profiles (matrix/TRC and the `mft1`, `mft2`, `mAB`, `mBA` lookup tables) in plain TypeScript, with no WebAssembly.
+
+- `parseIccProfile(bytes)` reads a profile; `deviceChannels(profile)` gives its channel count.
+- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` returns `fromRgb(r, g, b)` (sRGB 0..1 → CMYK 0..1), `toLab(cmyk, paper?)` and `proof(cmyk, paper?)` (CMYK → screen sRGB).
+- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` and `totalAreaCoverage` are the single conversions; `buildRgbLut` / `sampleRgbLut` make and read dense lookups for pixel work.
+- `OUTPUT_PROFILES`, `outputProfileInfo(id)` and `loadOutputProfile(id, baseUrl?)` give the catalogue; `srgbProfileBytes()` writes the sRGB profile PDF/X-4 tags RGB with; `authoredCmykColors(config)` lists the colours a config authored in CMYK.
+
+The resolver and stripper match the other sections: `resolvePrintConfig`, `stripPrintDefaults` and `profileInkLimit(config)` (the limit of the profile a config names, before any `inkLimit` override), with `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` and `DEFAULT_RICH_BLACK`.
 
 ## Folio viewer (config)
 
@@ -340,7 +539,7 @@ interface FolioConfig {
     showThrough?: boolean;
   };
   binding?: {
-    type?: 'hardcover' | 'paperback' | 'sewn' | 'layflat' | 'saddleStitch';
+    type?: 'hardcover' | 'paperback' | 'sewn' | 'layflat' | 'saddleStitch' | 'folded';
     cover?: 'case' | 'pages';
     coverMaterial?: 'auto' | 'cloth' | 'paper' | 'leather';
     coverColor?: ColorValue;
@@ -362,19 +561,19 @@ interface FolioConfig {
 | --- | --- | --- | --- |
 | `tilt` | `number` | `22` | Angle of the view away from straight above, in degrees, clamped to 0–70. At 0 the open book is seen flat from overhead; a larger angle brings the foot of the pages closer and shows the depth of the book block. |
 | `yaw` | `number` | `0` | How far the view is turned round the book, in degrees, brought into −180–180. At 0 the book is seen from the foot of its pages; a positive angle brings the eye round to its right, a negative one to its left. With `tilt` it is the view the viewer opens on and the one `resetView()` eases back to. |
-| `paper.type` | `FolioPaperType` | `'uncoated'` | The paper stock. It supplies the defaults of the five fields below (see the table of stocks). `cardStock` is cover card; `board` is rigid board, as in a board book, and its leaves turn without bending. |
+| `paper.type` | `FolioPaperType` | `'uncoated'`; `'newsprint'` on a newspaper trim | The paper stock. It supplies the defaults of the five fields below (see the table of stocks). `cardStock` is cover card; `board` is rigid board, as in a board book, and its leaves turn without bending. |
 | `paper.grammage` | `number` | the stock's | Weight in grams per square meter, 20–2500. Heavier paper is thicker, stiffer and more opaque: a leaf bends in a wider curve and shows less of the reverse. |
 | `paper.bulk` | `number` | the stock's | Thickness per unit of weight, in cm³/g, 0.5–3. The caliper of a sheet in micrometers is grammage × bulk, and the thickness of the book block follows from it and the page count. |
-| `paper.finish` | `FolioPaperFinish` | `'auto'` | Uncoated (fibre, no sheen), or coated and calendered to matte, silk (a soft sheen) or gloss. `'auto'` takes the stock's. |
+| `paper.finish` | `FolioPaperFinish` | `'auto'` | Uncoated (fibre, no sheen), or coated and calendered to matte, silk (a soft sheen) or gloss. A gloss page mirrors the leaf turning over it in Folio. `'auto'` takes the stock's. |
 | `paper.texture` | `FolioPaperTexture` | `'auto'` | The relief of the surface: `smooth` (calendered), `vellum` (a fine tooth), `wove` (the even texture of most book papers, formed on a woven wire), `laid` (close laid lines crossed by wider chain lines, left by a dandy roll), `linen` (an embossed cross-weave), `felt` (irregular felt marks). `'auto'` takes the stock's. |
 | `paper.textureStrength` | `number` | `1` | How strongly the texture shows in the light, 0–2. |
 | `paper.shade` | `ColorValue` | the stock's | The colour of the paper before printing (white, natural, cream). The pages are printed on it. |
-| `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. |
-| `binding.type` | `FolioBindingType` | `'hardcover'` | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. |
+| `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. After bible paper, newsprint shows it most: its ink soaks into the sheet. |
+| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](https://postext.dev/en/docs/document-format.md#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
 | `binding.cover` | `FolioCoverSource` | `'case'` | The covers. `'case'` draws a case round the pages. `'pages'` takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn. |
 | `binding.coverMaterial` | `FolioCoverMaterial` | `'auto'` | `'auto'` is cloth on a hardcover and card (`'paper'`) on the other bindings. |
 | `binding.coverColor` | `ColorValue` | dark blue (`#2c3e57`) | The colour of the cover material. |
-| `binding.spineImage` | `string` | none | The id of a bitmap or SVG resource printed on the spine: the spine as seen with the book standing, head up and the front cover to the right. It is fitted to cover the spine, centred. Ignored on a saddle stitch. |
+| `binding.spineImage` | `string` | none | The id of a bitmap or SVG resource printed on the spine: the spine as seen with the book standing, head up and the front cover to the right. It is fitted to cover the spine, centred. Ignored on a saddle stitch and on a folded binding. |
 | `surface.type` | `FolioSurfaceType` | `'oak'` | What the book lies on. `'none'` leaves the host's background. |
 | `surface.color` | `ColorValue` | none | Tints the surface; on `'plain'` it is the surface's colour. |
 | `lighting.environment` | `FolioEnvironment` | `'studio'` | The surroundings reflected by coated and gloss paper, paired with the key light that casts the shadows. |
@@ -406,6 +605,16 @@ folio: {
 }
 ```
 
+A page on a newspaper trim (`page.sizePreset` `'broadsheet'`, `'berliner'`, `'tabloid'` or `'compact'`) is shown as a newspaper when the config names no stock and no binding: `newsprint` paper and a `folded` binding (since postext 1.18). A stock or a binding the config names is kept, so `paper: { type: 'uncoated' }` prints a tabloid on offset paper. Paper fields set without a stock (a `grammage`, a `shade`) apply to the newsprint. The resolver and the stripper take the trim as a second argument, and `folioForTrim(folio, sizePreset)` writes the two defaults into the config:
+
+```ts
+resolveFolioConfig({ tilt: 30 }, 'tabloid');
+// => { tilt: 30, paper: { type: 'newsprint', grammage: 48, bulk: 1.5, … }, binding: { type: 'folded', coverMaterial: 'paper', … }, … }
+
+stripFolioDefaults({ paper: { type: 'newsprint' }, binding: { type: 'folded' } }, 'tabloid');
+// => undefined
+```
+
 The colours follow palette links like any other colour of the config (`paletteId`). Resolver and stripper match the other sections; the stripper drops paper values equal to the chosen stock's:
 
 ```ts
@@ -418,7 +627,7 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](Document-Format#paper) for a run of pages on another stock.
+In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](https://postext.dev/en/docs/configuration.md#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](https://postext.dev/en/docs/document-format.md#paper) for a run of pages on another stock.
 
 ## Debug
 
@@ -426,11 +635,11 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `cursorSync` | `SyncIndicatorConfig` | Caret mirrored into the rendered layout — see [Visual overlays](#visual-overlays). |
-| `selectionSync` | `SyncIndicatorConfig` | Source selection highlighted on the page — see [Visual overlays](#visual-overlays). |
-| `looseLineHighlight` | `LooseLineHighlightConfig` | Overlay on loose justified lines — see [Visual overlays](#visual-overlays). |
-| `pageNegative` | `{ enabled: boolean }` | High-contrast negative of the page — see [Visual overlays](#visual-overlays). |
-| `warnings` | `WarningsToggleConfig` | One boolean per kind of authoring warning shown in the editor — see [Warnings](#warnings). |
+| `cursorSync` | `SyncIndicatorConfig` | Caret mirrored into the rendered layout — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
+| `selectionSync` | `SyncIndicatorConfig` | Source selection highlighted on the page — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
+| `looseLineHighlight` | `LooseLineHighlightConfig` | Overlay on loose justified lines — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
+| `pageNegative` | `{ enabled: boolean }` | High-contrast negative of the page — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
+| `warnings` | `WarningsToggleConfig` | One boolean per kind of authoring warning shown in the editor — see [Warnings](https://postext.dev/en/docs/configuration.md#warnings). |
 
 ### Visual overlays
 
@@ -484,7 +693,7 @@ for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
 
 `debug.warnings` controls which authoring issues appear in the Sandbox's **Checks** panel (edited in **Design → Advanced → Warnings**). Each key is an independent boolean toggle; set one to `false` to silence that specific warning without disabling the others.
 
-These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](Programmatic-Usage#warnings-in-the-document).
+These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document).
 
 ```ts
 interface WarningsToggleConfig {
@@ -519,18 +728,19 @@ debug: {
 }
 ```
 
-Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](#configuration-warnings) below).
+Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](https://postext.dev/en/docs/configuration.md#configuration-warnings) below).
 
 ### Configuration warnings
 
-Six mistakes in the configuration itself are never silent, and no toggle hides them. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
+Seven mistakes in the configuration itself are never silent, and no toggle hides them. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
 
-- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings). It numbers in decimal.
-- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](Configuration-Text#one-family-per-fontfamily)).
-- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](Configuration-Page-and-Layout#layout-types)).
-- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](Configuration-East-Asian-Typography#character-grid)).
+- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings). It numbers in decimal.
+- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](https://postext.dev/en/docs/configuration.md#one-family-per-fontfamily)).
+- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](https://postext.dev/en/docs/configuration.md#layout-types)).
+- **Column count out of range** — a `'multiple'` layout's `columnCount` (the document's, or a heading style's own `layout`) that is not a whole number from 3 to 8. The page is cut into the nearest count that is (3 for a value that is not a number), and `used` names it (`columnCountClamped`; see the [`'multiple'` layout](https://postext.dev/en/docs/configuration.md#layout-types)).
+- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](https://postext.dev/en/docs/configuration.md#character-grid)).
 - **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
-- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`).
+- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). The words of the comics settings are checked too ([Comics › Comic warnings](https://postext.dev/en/docs/comics.md#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close.
 
 The Sandbox lists them in the **Checks** panel with the path of the setting. In code, `buildDocument` puts them on the document as `configWarnings` (absent when the configuration is clean), and `collectConfigWarnings(config)` returns them without laying anything out:
 
@@ -548,8 +758,8 @@ collectConfigWarnings(config); // the same list
 
 Every nested partial configuration is checked too: heading styles, the lists inside parts, `htmlViewer.overrides`, design elements.
 
-`formatWarning` (see [Warnings in the document](Programmatic-Usage#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
+`formatWarning` (see [Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
 
 ---
 
-← [Configuration: paragraph, chip, callout and heading styles, parts](Configuration-Styles) · [Programmatic usage: workers, HTML, PDF, Folio, EPUB and bundles](Programmatic-Usage) →
+← [Configuration: comics](Configuration-Comics) · [Programmatic usage: workers, HTML, PDF, Folio, EPUB and bundles](Programmatic-Usage) →

@@ -2,7 +2,7 @@
 
 > The markdown subset Postext parses, and the rules for authoring source documents
 
-*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-05). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -12,7 +12,7 @@ This page explains how to write a text that Postext can lay out. You write in Ma
 
 The parser ships as a hand-written tokenizer — not a full CommonMark implementation — so the source format is narrow and predictable. The intent is twofold: keep the engine small and fast, and make documents trivially portable between Postext and any other CommonMark reader (Obsidian, Pandoc, VS Code…). Anything not listed on this page is either treated as plain text or removed from the inline stream.
 
-If you are building a document programmatically, the `parseMarkdown` function (see [Configuration › Parsing](Programmatic-Usage#parsing)) gives you the exact block structure the layout engine consumes.
+If you are building a document programmatically, the `parseMarkdown` function (see [Configuration › Parsing](https://postext.dev/en/docs/configuration.md#parsing)) gives you the exact block structure the layout engine consumes.
 
 ## Frontmatter
 
@@ -55,11 +55,11 @@ Postext recognises seven prose block types, plus the directives and resource emb
 | --- | --- | --- |
 | Heading | `# Title` … `###### H6` | One to six `#` characters followed by a space and the heading text. Levels 1–6 map directly to the `headings.levels` config. |
 | Paragraph | Plain text over one or more lines | Consecutive non-blank, non-special lines are joined with a single space and emitted as one paragraph. Between two Chinese or Japanese characters (ideographs, kana, fullwidth punctuation, and curly quotes, dashes or an ellipsis beside them) the line end is dropped instead, as CSS does, so a Chinese paragraph may be wrapped anywhere in the source. Between two such marks (`“你好”⏎“再见”`, `他说……⏎“好”`) the characters past them decide: the line end goes when one of them is Chinese or Japanese, and `“hello”⏎“bye”` keeps its space. Korean keeps its space. Manual line breaks inside a paragraph are not preserved — use a blank line to start a new paragraph. |
-| Blockquote | `> quoted text` | Every line of the quote must start with `>` (one optional space after). Consecutive quote lines merge into a single blockquote block, joined like paragraph lines. It is set as `bodyText.blockquote` says: grey italics with the body's first-line indent unless you change them (see [Configuration › Blockquotes](Configuration-Text#blockquotes)). |
+| Blockquote | `> quoted text` | Every line of the quote must start with `>` (one optional space after). Consecutive quote lines merge into a single blockquote block, joined like paragraph lines. It is set as `bodyText.blockquote` says: grey italics with the body's first-line indent unless you change them (see [Configuration › Blockquotes](https://postext.dev/en/docs/configuration.md#blockquotes)). |
 | Unordered list | `- item`, `* item`, `+ item` | Any of the three bullet markers is accepted. An item nests under the item above when its marker is indented at least two columns past that item's marker: two spaces under `-`, two or three under `1.` (the column of its text, as in CommonMark), up to a maximum depth of 5. |
 | Ordered list | `1. item`, `2) item` | Digits followed by `.` or `)`. The start number is preserved (so a list can begin at 5, or at 0). The separator rendered in the output comes from `orderedLists.separator`, not from the source. |
 | Task list (GFM) | `- [ ] todo`, `- [x] done` | An unordered item with a bracketed checkbox. Accepts lowercase `x` or uppercase `X`. Rendered with the `taskCheckboxChar` / `taskCheckedChar` glyphs. |
-| Display math | `$$ … $$` | A LaTeX formula set as its own block. Rendered centred on the column, snapped to the baseline grid like a heading, and kept vectorial in the PDF output. The single-line and fenced multi-line forms are described under [Mathematical formulas](#mathematical-formulas). |
+| Display math | `$$ … $$` | A LaTeX formula set as its own block. Rendered centred on the column, snapped to the baseline grid like a heading, and kept vectorial in the PDF output. The single-line and fenced multi-line forms are described under [Mathematical formulas](https://postext.dev/en/docs/document-format.md#mathematical-formulas). |
 
 A single blank line between two list items is tolerated — the list stays together. Two or more blank lines terminate the list.
 
@@ -78,11 +78,11 @@ A heading line may end with an attribute block in braces — the same `key="valu
 # The Long Road {author="I. Zango Martín" year=1998}
 ```
 
-The braces and their content are removed from the heading text (the title above renders as *The Long Road*) and stored on the heading as `attrs`. They are exposed to design slots as `{attr.<key>}` placeholders: in the heading's own advanced-design slot, and in page headers and footers, where they resolve from the current chapter's H1. Only a balanced, brace-free block at the very end of the line is recognised, after a space or, since Chinese titles are written without one, right after a Chinese or Japanese character (`# 回目{style="x"}`). The block is taken only when the attribute syntax below reads all of it: `{x, y}`, `{紅樓|hóng lóu}` and a lone `{}` stay in the title, and so do flags alone glued to the title (`# 第一回{draft}`). Attributes are separated by spaces, so a block with commas (`{a="1", b="2"}`) and Pandoc's `{.class}` stay in the title as well. Pandoc's identifier `{#id}` is read: it is the same as `id="…"` and names the heading for [cross-references](#cross-references-and-anchors). A key written in another script is read and dropped with a warning (see below), so `# 回目{style="x" 作者=曹雪芹}` still takes `style`. See **Configuration → Headers & footers**.
+The braces and their content are removed from the heading text (the title above renders as *The Long Road*) and stored on the heading as `attrs`. They are exposed to design slots as `{attr.<key>}` placeholders: in the heading's own advanced-design slot, and in page headers and footers, where they resolve from the current chapter's H1. Only a balanced, brace-free block at the very end of the line is recognised, after a space or, since Chinese titles are written without one, right after a Chinese or Japanese character (`# 回目{style="x"}`). The block is taken only when the attribute syntax below reads all of it: `{x, y}`, `{紅樓|hóng lóu}` and a lone `{}` stay in the title, and so do flags alone glued to the title (`# 第一回{draft}`). Attributes are separated by spaces, so a block with commas (`{a="1", b="2"}`) and Pandoc's `{.class}` stay in the title as well. Pandoc's identifier `{#id}` is read: it is the same as `id="…"` and names the heading for [cross-references](https://postext.dev/en/docs/document-format.md#cross-references-and-anchors). A key written in another script is read and dropped with a warning (see below), so `# 回目{style="x" 作者=曹雪芹}` still takes `style`. See **Configuration → Headers & footers**.
 
 A value printed by a design text may span several lines: the two characters `\n` start a new line there, whatever the element's `overflow` (`to="Firma X\nStrasse 1\n10115 Berlin"` prints a three-line address). With `inlineMarks` on the element, inline marks in the value apply too: `authors="Ana Ruiz^1^, Luis Gil^2^"` sets the affiliation numbers as superscripts. The escape belongs to attribute values (and to the design's own templates): the characters `\n` in a heading's text, say in a code span, print as written.
 
-Two attributes have a meaning of their own. `style="<id>"` applies a named [heading style](Configuration-Styles#heading-styles) to the heading — a preface or an authors list with its own opener design, running heads, page geometry and body typography, and no chapter number when the style says `numbered: false`. `toc="false"` (or `"true"`) overrides whether the heading is listed by `:::toc`:
+Two attributes have a meaning of their own. `style="<id>"` applies a named [heading style](https://postext.dev/en/docs/configuration.md#heading-styles) to the heading — a preface or an authors list with its own opener design, running heads, page geometry and body typography, and no chapter number when the style says `numbered: false`. `toc="false"` (or `"true"`) overrides whether the heading is listed by `:::toc`:
 
 ```markdown
 # Preface {style="front-matter"}
@@ -90,7 +90,7 @@ Two attributes have a meaning of their own. `style="<id>"` applies a named [head
 # Contents {style="front-matter" toc="false"}
 ```
 
-Two more change what a heading prints and how it counts. `hidden="true"` (or `"false"`) overrides the `hidden` of the heading's level or style: a hidden heading prints nothing and takes no room — in the flow and inside a `:::callout` box alike — but still opens its page, counts, and is listed in the contents, the `{chapterTitle}` running heads and the PDF bookmarks. `jidori=N` spaces a one-line heading evenly to `N` of its own characters (字取り: `# 序章 {jidori=3}` prints 序　章), and `jidori=0` turns off the even spacing its level or style sets (see [Configuration › Per-level overrides](Configuration-Text#per-level-overrides)). `indent=N` lowers one heading `N` characters of the body text from the line start (字下げ: `## 一 {indent=5}`), over the `indent` of its level or style; a bare number counts body ems, `0` sets the heading at the line start, and it works the same in vertical and horizontal text. `startAt=N`, a positive integer, sets the heading's level counter to `N` instead of advancing it; the headings after it count on from there, in later chapters too, and the levels below restart under it as usual. With a heading style that letters appendices (`numberingTemplate: 'Appendix {1:A}'`), the first appendix restarts the count so that it reads *Appendix A* rather than continuing from the chapters:
+Two more change what a heading prints and how it counts. `hidden="true"` (or `"false"`) overrides the `hidden` of the heading's level or style: a hidden heading prints nothing and takes no room — in the flow and inside a `:::callout` box alike — but still opens its page, counts, and is listed in the contents, the `{chapterTitle}` running heads and the PDF bookmarks. `jidori=N` spaces a one-line heading evenly to `N` of its own characters (字取り: `# 序章 {jidori=3}` prints 序　章), and `jidori=0` turns off the even spacing its level or style sets (see [Configuration › Per-level overrides](https://postext.dev/en/docs/configuration.md#per-level-overrides)). `indent=N` lowers one heading `N` characters of the body text from the line start (字下げ: `## 一 {indent=5}`), over the `indent` of its level or style; a bare number counts body ems, `0` sets the heading at the line start, and it works the same in vertical and horizontal text. `startAt=N`, a positive integer, sets the heading's level counter to `N` instead of advancing it; the headings after it count on from there, in later chapters too, and the levels below restart under it as usual. With a heading style that letters appendices (`numberingTemplate: 'Appendix {1:A}'`), the first appendix restarts the count so that it reads *Appendix A* rather than continuing from the chapters:
 
 ```markdown
 # To my mother {hidden="true" toc="false"}
@@ -113,14 +113,16 @@ Directives are single-line control tags written as `:::name` or `:::name{attrs}`
 | `:::pagebreak{parity="always-even"}` | Same, but targeting an even page. |
 | `:::numbering{format="decimal" startAt=1}` | At the next page boundary, switch the page-numbering sequence. Both attributes are optional — omit `format` to keep the format, omit `startAt` to continue the counter. |
 | `:::columnbreak` | End the current column here: the next block opens in the next column of the same page (or on a new page when the directive lands in the last column). A no-op in an empty column, so it never produces a blank column or page. The column it ends keeps its bottom gap — column balancing does not stretch it. |
-| `:::space` | Leave one blank body line here — the explicit way to add a little air between two blocks. `:::space{lines=2}` leaves two (fractions such as `0.5` work too). It adds to the margin between the blocks and is dropped at the top of a column or page. See [below](#space). |
+| `:::space` | Leave one blank body line here — the explicit way to add a little air between two blocks. `:::space{lines=2}` leaves two (fractions such as `0.5` work too). It adds to the margin between the blocks and is dropped at the top of a column or page. See [below](https://postext.dev/en/docs/document-format.md#space). |
 | `:::toc` | Print the table of contents here: one entry per heading of the listed levels (title, number, page number, optionally the chapter authors) and one row per part divider, typeset per the `toc` configuration. The entries follow the document — rename, move or renumber a chapter and the contents follow. |
-| `:::index` | Print the back-of-book index here: every term marked with `:index` in the book, sorted and grouped by letter, with the pages it falls on, typeset per the `index` configuration. `:::index{index="names"}` prints a named index. See [Back-of-book index](#back-of-book-index). |
-| `:::verse` … `:::` | A poem in classical Arabic layout: one bayt a line, its two hemistichs separated by `\|\|`, set side by side at one common width. See [below](#verse). |
+| `:::index` | Print the back-of-book index here: every term marked with `:index` in the book, sorted and grouped by letter, with the pages it falls on, typeset per the `index` configuration. `:::index{index="names"}` prints a named index. See [Back-of-book index](https://postext.dev/en/docs/document-format.md#back-of-book-index). |
+| `:::page{…}` … `:::` | A comic page: its `::panel` lines and their script lines, laid out as panels and lettered balloons on a page of its own. See [Comics](https://postext.dev/en/docs/document-format.md#comics). |
+| `:::strip{…}` … `:::` | A comic strip in the text flow, a column or a page wide. See [`:::strip`](https://postext.dev/en/docs/document-format.md#strip). |
+| `:::verse` … `:::` | A poem in classical Arabic layout: one bayt a line, its two hemistichs separated by `\|\|`, set side by side at one common width. See [below](https://postext.dev/en/docs/document-format.md#verse). |
 
-Attribute values may be double-quoted (<code>"…"</code>), single-quoted (<code>'…'</code>), or bare (<code>startAt=17</code>). A bare key without `=` is treated as a present-but-empty flag.
+Attribute values may be double-quoted (`"…"`), single-quoted (`'…'`), or bare (`startAt=17`). A bare key without `=` is treated as a present-but-empty flag.
 
-Only `pagebreak`, `numbering`, `columnbreak`, `space`, `toc` and `index` are recognized as single-line directives today (and `references` and `verse` as fenced blocks) — any other `:::name` line that is not a container (below) is parsed as a paragraph and surfaces an **Unknown directive** warning in the sandbox. The engine records it too, as an `unknownDirective` entry in the document's `contentWarnings` (see [Configuration › Warnings in the document](Programmatic-Usage#warnings-in-the-document)).
+Only `pagebreak`, `numbering`, `columnbreak`, `space`, `toc` and `index` are recognized as single-line directives today (and `references`, `verse`, `page` and `strip` as fenced blocks) — any other `:::name` line that is not a container (below) is parsed as a paragraph and surfaces an **Unknown directive** warning in the sandbox. The engine records it too, as an `unknownDirective` entry in the document's `contentWarnings` (see [Configuration › Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document)).
 
 ### Attribute values
 
@@ -141,7 +143,7 @@ The same `key="value"` syntax is read by heading attributes, directive and conta
 :::
 ```
 
-`::resource{id="…"}` is stricter: the id in double quotes and no other attribute (see [Resources](#resources)).
+`::resource{id="…"}` is stricter: the id in double quotes and no other attribute (see [Resources](https://postext.dev/en/docs/document-format.md#resources)).
 
 ### Containers
 
@@ -165,7 +167,7 @@ Four container names are recognized in the text flow (a fifth, `:::columns`, wor
 | `:::part{…}` … `:::` | A part or section opener: the enclosed heading and prose form the opener page of a major division. |
 | `:::paper{…}` … `:::` | A run of pages printed on another paper stock, such as a section of gloss plates in a matte book. Only the Folio viewer shows it. |
 
-The attributes accepted by each container, and how it is styled, are documented in [Configuration](Configuration). Attribute values follow the same grammar as directives. A `:::callout` fence takes `type` (the id of a configured callout style — unknown or missing types fall back to the first style), `title` (overrides the style's default title), and `span` / `placement` (`column`, `page` or `side`; `here`, `top`, `bottom` or `fixed`) to override the style's extent and position for that box:
+The attributes accepted by each container, and how it is styled, are documented in [Configuration](https://postext.dev/en/docs/configuration.md). Attribute values follow the same grammar as directives. A `:::callout` fence takes `type` (the id of a configured callout style — unknown or missing types fall back to the first style), `title` (overrides the style's default title), and `span` / `placement` (`column`, `page` or `side`; `here`, `top`, `bottom` or `fixed`) to override the style's extent and position for that box:
 
 ```
 :::callout{type="objectives" title="What you will learn" span="page" placement="top"}
@@ -174,9 +176,11 @@ The attributes accepted by each container, and how it is styled, are documented 
 :::
 ```
 
-A callout is laid out as a box — an optional title, then its content typeset with the style's own body and list typography. It keeps together by default, moving whole to the next column or page when it does not fit (a box taller than a whole column splits all the same, rather than overflow); a style with `keepTogether: false` lets it split between its blocks, or between lines, leaving at least `splitMinLines` text lines — or a figure, table, display formula or nested box — on each side of the cut (a cut inside a paragraph or list item also leaves at least `layout.boxChildSplitMinLines` of its lines on each side: two by default, `splitMinLines` when that is lower; books saved before 1.5 whose chapters hold a box are read with 1, the 1.4 cut). Each part after the first opens without the icon, though its text keeps the icon's column, and without the title unless the style repeats it (`repeatTitle`: "Key points (cont.)"); a style can also set a "Continued" marker under every part that goes on (`continuesMarkerEnabled`) — see [Marks on a split box](Configuration-Styles#marks-on-a-split-box). Full-width boxes (`span="page"`) cut the page into column bands; `span="side"` boxes leave the flow into the float-only side column of a one-and-a-half layout (`layout.sideColumnRole: 'floats'`), stacked beside the text they interrupt, and lay out as column boxes where there is no such column; `placement="fixed"` boxes leave the flow and are pinned to page coordinates (a self-assessment badge in the bottom-left corner of a chapter's last page, say), the columns they cover giving up that zone; floating boxes (`placement="top"` / `"bottom"`) leave the flow where they occur and take the first free band after that position — the foot of the page, or the head or foot of the next — while the text after them fills the page they left. A style with `floatBarrier: true` (a chapter's closing "key points" box, typically) makes the box a **float barrier**: every figure or table referenced before it is placed before it — in the page's free slots, or on pages opened ahead of the box — so no float escapes past the end of its chapter. An unknown `:::name` fence is not a container — the line is treated as text, exactly like an unknown directive.
+A floated box (`placement` `auto`, `top` or `bottom`) also takes `columns`, how many adjacent columns it spans on a page of several, as in `:::callout{placement="top" columns="2"}` (since postext 1.18).
 
-A `:::part` fence takes `number` (as you want it printed — `"I"`, `"IV"`, `"3"`; it is also parsed so the design can re-format it) and `title`; both are optional. A third attribute, `palette="band=#hex"` (several `id=#hex` pairs, comma-separated), recolours every design colour linked to those palette ids — running heads, opener band, part designs — and the text-flow colours that share their base value (headings, bold, references, bullets, captions, tables, boxes, chips) for the part and the chapters that follow it, until the next part; see [Configuration › Parts](Configuration-Styles#parts). The container always opens a page of its own: a page break of the configured parity before it, a single body column at the `parts.margins`, the opener design over the whole page, and another page break after the closing fence. The body — usually the list of the chapters the part groups, or nothing at all — is typeset with `parts.bodyStyle`:
+A callout is laid out as a box — an optional title, then its content typeset with the style's own body and list typography. It keeps together by default, moving whole to the next column or page when it does not fit (a box taller than a whole column splits all the same, rather than overflow); a style with `keepTogether: false` lets it split between its blocks, or between lines, leaving at least `splitMinLines` text lines — or a figure, table, display formula or nested box — on each side of the cut (a cut inside a paragraph or list item also leaves at least `layout.boxChildSplitMinLines` of its lines on each side: two by default, `splitMinLines` when that is lower; books saved before 1.5 whose chapters hold a box are read with 1, the 1.4 cut). Each part after the first opens without the icon, though its text keeps the icon's column, and without the title unless the style repeats it (`repeatTitle`: "Key points (cont.)"); a style can also set a "Continued" marker under every part that goes on (`continuesMarkerEnabled`) — see [Marks on a split box](https://postext.dev/en/docs/configuration.md#marks-on-a-split-box). Full-width boxes (`span="page"`) cut the page into column bands; `span="side"` boxes leave the flow into the float-only side column of a one-and-a-half layout (`layout.sideColumnRole: 'floats'`), stacked beside the text they interrupt, and lay out as column boxes where there is no such column; `placement="fixed"` boxes leave the flow and are pinned to page coordinates (a self-assessment badge in the bottom-left corner of a chapter's last page, say), the columns they cover giving up that zone; floating boxes (`placement="top"` / `"bottom"`) leave the flow where they occur and take the first free band after that position — the foot of the page, or the head or foot of the next — while the text after them fills the page they left. A style with `floatBarrier: true` (a chapter's closing "key points" box, typically) makes the box a **float barrier**: every figure or table referenced before it is placed before it — in the page's free slots, or on pages opened ahead of the box — so no float escapes past the end of its chapter. An unknown `:::name` fence is not a container — the line is treated as text, exactly like an unknown directive.
+
+A `:::part` fence takes `number` (as you want it printed — `"I"`, `"IV"`, `"3"`; it is also parsed so the design can re-format it) and `title`; both are optional. A third attribute, `palette="band=#hex"` (several `id=#hex` pairs, comma-separated), recolours every design colour linked to those palette ids — running heads, opener band, part designs — and the text-flow colours that share their base value (headings, bold, references, bullets, captions, tables, boxes, chips) for the part and the chapters that follow it, until the next part; see [Configuration › Parts](https://postext.dev/en/docs/configuration.md#parts). The container always opens a page of its own: a page break of the configured parity before it, a single body column at the `parts.margins`, the opener design over the whole page, and another page break after the closing fence. The body — usually the list of the chapters the part groups, or nothing at all — is typeset with `parts.bodyStyle`:
 
 ```
 :::part{number="I" title="Foundations"}
@@ -187,7 +191,7 @@ A `:::part` fence takes `number` (as you want it printed — `"I"`, `"IV"`, `"3"
 # The lantern and its parts
 ```
 
-With the default heading settings this produces the classic sequence: part page on a right-hand page, blank left-hand page, chapter on the next right-hand page. The page is reported as `role: 'part'` so headers and footers can skip it, and `{partTitle}` / `{partNumber}` resolve to the current part on every following page. See [Parts](Configuration-Styles#parts) in the configuration reference.
+With the default heading settings this produces the classic sequence: part page on a right-hand page, blank left-hand page, chapter on the next right-hand page. The page is reported as `role: 'part'` so headers and footers can skip it, and `{partTitle}` / `{partNumber}` resolve to the current part on every following page. See [Parts](https://postext.dev/en/docs/configuration.md#parts) in the configuration reference.
 
 A fence does not need a blank line before it: an opening or closing fence glued directly under a paragraph, list or blockquote ends that block. A container left open at the end of the document is closed automatically there, and the sandbox reports an **Unclosed container** warning pointing at the opening line. A stray `:::` with no container open is left in the text as a visible paragraph rather than dropped silently.
 
@@ -319,7 +323,7 @@ The two kinds of blank pages `:::pagebreak` (and `breakBefore`) can introduce ar
 - `blankForParity: true` — inserted to satisfy a parity constraint. In `{chapterTitle}` headers this page carries the **upcoming** chapter's title, because the blank exists only to push that chapter onto the right parity.
 - `blankForForce: true` — the mandatory leading separator of an `'always-*'` mode. It belongs to the **previous** chapter — a deliberate end-of-chapter breath, not parity padding for the next chapter.
 
-The same two rules give a blank page the running heads and palette of a styled section — see [Configuration › Heading styles](Configuration-Styles#heading-styles).
+The same two rules give a blank page the running heads and palette of a styled section — see [Configuration › Heading styles](https://postext.dev/en/docs/configuration.md#heading-styles).
 
 #### Document-start exception
 
@@ -348,7 +352,7 @@ Preface pages are labelled `i`, `ii`, `iii`, …; the first chapter opens on a r
 
 Format-only changes (no `startAt`) keep the counter flowing — useful for, say, switching from `lower-alpha` to `upper-alpha` without resetting.
 
-`format` takes any spelling of a numbering format — `roman-lower` and `i` work as well as `lower-roman`, `arabic` as well as `decimal`, `一` and `あ` as well as `japanese-informal` and `hiragana` (see [Configuration › Numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings)). A value that is none of them leaves the format as it was, and the sandbox flags it.
+`format` takes any spelling of a numbering format — `roman-lower` and `i` work as well as `lower-roman`, `arabic` as well as `decimal`, `一` and `あ` as well as `japanese-informal` and `hiragana` (see [Configuration › Numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings)). A value that is none of them leaves the format as it was, and the sandbox flags it.
 
 ### `:::space`
 
@@ -414,11 +418,11 @@ The plain text of the poem keeps the hemistichs and bayts apart (a tab and a lin
 :::toc
 ```
 
-The page numbers are the ones the document actually prints. A document laid out on its own is laid out again with the labels of the previous pass until they no longer move — with the numbering restarting after the front matter (the `:::numbering` recipe above) one extra pass settles it. A chapter laid out on its own (the sandbox previews) receives the whole book's outline from its host instead. See [Table of contents](Configuration-Notes-and-References#table-of-contents) in the configuration reference.
+The page numbers are the ones the document actually prints. A document laid out on its own is laid out again with the labels of the previous pass until they no longer move — with the numbering restarting after the front matter (the `:::numbering` recipe above) one extra pass settles it. A chapter laid out on its own (the sandbox previews) receives the whole book's outline from its host instead. See [Table of contents](https://postext.dev/en/docs/configuration.md#table-of-contents) in the configuration reference.
 
 ### `:::index`
 
-`:::index` prints the back-of-book index where it stands: the terms marked with `:index[…]` or `:index{term="…"}` across the book, with their pages, which follow the text as it moves. It is described with the marks in [Back-of-book index](#back-of-book-index).
+`:::index` prints the back-of-book index where it stands: the terms marked with `:index[…]` or `:index{term="…"}` across the book, with their pages, which follow the text as it moves. It is described with the marks in [Back-of-book index](https://postext.dev/en/docs/document-format.md#back-of-book-index).
 
 ```md
 # Index {style="index"}
@@ -436,7 +440,7 @@ Write `\\` inside a heading (or inside a part's `title` attribute) to force a li
 
 ## Inline formatting
 
-Inline markup is recognised inside any text block (headings, paragraphs, blockquotes, list items). In a heading it follows `headings.inlineMarks`, on by default: the title's italic, bold, scripts, small capitals and links print as in a paragraph, and an italic run in an italic heading comes out upright. With it off the markers are dropped and the title prints in the heading's own style; configurations stored by postext 1.4 or earlier whose headings carry marks are read that way (see [Configuration › Headings](Configuration-Text#headings)). A heading design prints `{titleText}` as plain text either way.
+Inline markup is recognised inside any text block (headings, paragraphs, blockquotes, list items). In a heading it follows `headings.inlineMarks`, on by default: the title's italic, bold, scripts, small capitals and links print as in a paragraph, and an italic run in an italic heading comes out upright. With it off the markers are dropped and the title prints in the heading's own style; configurations stored by postext 1.4 or earlier whose headings carry marks are read that way (see [Configuration › Headings](https://postext.dev/en/docs/configuration.md#headings)). A heading design prints `{titleText}` as plain text either way.
 
 > **Figure: Inline formatting at a glance**
 > Markdown-to-rendered comparison for bold, italic, bold italic, inline code, and links.
@@ -450,18 +454,18 @@ Inline markup is recognised inside any text block (headings, paragraphs, blockqu
 | Bold italic | `***both***` or `___both___` | Both flags combine. |
 | Superscript | `^text^` | Set at 58% of the text size and raised a third of it — an exponent (`10^-8^`), an ion charge (`Na^+^`). The marked text starts and ends with a non-space character; a lone caret in prose stays literal, and so do the faces `^_^` and `^o^` (`n.^o^` and `1^o^` are still superscripts). |
 | Subscript | `~text~` | Same size, lowered 0.15 of the text size, so it stays within the descenders — a chemical index (`H~2~O`, `p<em>K</em>~a~`). A tilde with a digit on each side is a range and stays literal: `3~5 days`, `需要3~5天`. So is one between two Chinese words, which opens no subscript: `周一~周五`, `北京~上海`; a subscript still closes before a Chinese character (`F~合~等于`). Combines with bold and italic (`**H~2~O**`). A subscript and a superscript written together, with nothing between them, are stacked as in a formula: `*T*~0~^2^` sets the 2 over the 0, whichever comes first, the subscript lowered 0.25 of the text size to clear the superscript, and the pair takes the width of the wider one. A space or a letter between them sets them one after the other; a word joiner (U+2060) does too, with nothing visible between them. A stacked pair never parts at a line break: a word too wide for the line breaks before the pair. |
-| Small caps | `:smallcaps[text]` | Lowercase letters set as capitals at 70% of the text size — a character's name in a play, an acronym in running text. Takes other marks inside and around it; see [Small capitals](#small-capitals). |
-| Orientation in vertical text | `:tcy[12]`, `:upright[GDP]`, `:sideways[12]` | In vertical text: one upright cell (tate-chu-yoko), each character upright in a cell of its own, or the whole run turned. No effect in horizontal text; see [Orientation in vertical text](#orientation-in-vertical-text). |
-| Chinese marks | `:dots[不可]`, `:name[賈寶玉]`, `:book[石頭記]` | Emphasis dots (着重号), the proper-name line (专名号) and the book-title mark (书名号: 《》 or a wavy line, per `cjk.bookTitleMark`). The text stays as written; see [Chinese marks, ruby and warichu](#chinese-marks-ruby-and-warichu). |
+| Small caps | `:smallcaps[text]` | Lowercase letters set as capitals at 70% of the text size — a character's name in a play, an acronym in running text. Takes other marks inside and around it; see [Small capitals](https://postext.dev/en/docs/document-format.md#small-capitals). |
+| Orientation in vertical text | `:tcy[12]`, `:upright[GDP]`, `:sideways[12]` | In vertical text: one upright cell (tate-chu-yoko), each character upright in a cell of its own, or the whole run turned. No effect in horizontal text; see [Orientation in vertical text](https://postext.dev/en/docs/document-format.md#orientation-in-vertical-text). |
+| Chinese marks | `:dots[不可]`, `:name[賈寶玉]`, `:book[石頭記]` | Emphasis dots (着重号), the proper-name line (专名号) and the book-title mark (书名号: 《》 or a wavy line, per `cjk.bookTitleMark`). The text stays as written; see [Chinese marks, ruby and warichu](https://postext.dev/en/docs/document-format.md#chinese-marks-ruby-and-warichu). |
 | Ruby | `:ruby[紅樓]{rt="hóng lóu"}` or `{紅樓\|hóng\|lóu}` | Pinyin or zhuyin readings over (or beside) the base characters. The compact form needs a Han, kana or bopomofo base, so `{x\|x>0}` stays text. |
 | Warichu | `:warichu[note]{open="〔" close="〕"}` | A note set in two half-size rows inside the line (双行夹注), broken across lines and pages. |
-| Inline code | ```code``` | Backticks are stripped; the span is rendered as plain text, exactly as written: a `:ref{…}`, a chip, maths, a link or an emphasis marker inside it prints literally, which is how a text shows the syntax. Distinct code styling is on the roadmap. |
+| Inline code | ` 0 ` | Backticks are stripped; the span is rendered as plain text, exactly as written: a `:ref{…}`, a chip, maths, a link or an emphasis marker inside it prints literally, which is how a text shows the syntax. Distinct code styling is on the roadmap. |
 | Escape | `\*`, `\_`, `\^`, `\~`, ``\```, `\$` | A backslash sets the marker character itself — the asterisk of a table footnote (`\* pOH = −log [OH^−^]`), a literal caret, a dollar sign that opens no formula — instead of opening a span. Works in the body, in chips and in captions, cells and notes. (Up to postext 1.4 captions, cells, notes and chips printed the backslash of `\$`.) |
-| No-break space | the character itself: U+00A0, U+202F, U+2007 | Glues the words on either side, so a line never breaks between them: a number and its unit (37 °C), a page reference (p. 12), a group of thousands (225 000). The no-break space (U+00A0), the narrow no-break space (U+202F) and the figure space (U+2007) all glue — in the body, captions, cells, boxes and running heads — and each keeps its own width: justification stretches the word spaces only. Many faces have no glyph for the narrow no-break space or the figure space; they are then set as browsers set them, in the canvas, the HTML and the PDF alike: half a word space and the width of a digit. Practically every face has U+00A0, so it is the safe choice. A group glued this way that is wider than the whole line breaks at its last no-break space rather than inside a word. The word joiner (U+2060) glues without taking room. Type the character itself: an HTML entity such as ` ` prints as it is written. See [Where a line never breaks](Hyphenation-and-Justification#where-a-line-never-breaks). |
-| Link | `[text](https://…)` | The visible text is kept in the flow, set exactly as without the link. The URL makes the words a live link in the HTML and PDF output; see [Links](#links). |
+| No-break space | the character itself: U+00A0, U+202F, U+2007 | Glues the words on either side, so a line never breaks between them: a number and its unit (37 °C), a page reference (p. 12), a group of thousands (225 000). The no-break space (U+00A0), the narrow no-break space (U+202F) and the figure space (U+2007) all glue — in the body, captions, cells, boxes and running heads — and each keeps its own width: justification stretches the word spaces only. Many faces have no glyph for the narrow no-break space or the figure space; they are then set as browsers set them, in the canvas, the HTML and the PDF alike: half a word space and the width of a digit. Practically every face has U+00A0, so it is the safe choice. A group glued this way that is wider than the whole line breaks at its last no-break space rather than inside a word. The word joiner (U+2060) glues without taking room. Type the character itself: an HTML entity such as ` ` prints as it is written. See [Where a line never breaks](https://postext.dev/en/docs/justification.md#where-a-line-never-breaks). |
+| Link | `[text](https://…)` | The visible text is kept in the flow, set exactly as without the link. The URL makes the words a live link in the HTML and PDF output; see [Links](https://postext.dev/en/docs/document-format.md#links). |
 | Image | `![alt](src)` | Inline image markdown is **removed** from the text. Images must be declared on `PostextContent.resources` so the layout engine can place them according to `resourcePlacement` rules. |
-| Chip | `:chip[text]` | A boxed run of text that wraps as one unit — a word bank, a key, a tag. Styled by `chipStyles`; see [Inline chips](#inline-chips). |
-| Inline math | `$…$` | A LaTeX formula that flows with the surrounding text, e.g. `$e^{i\pi}+1=0$`. Typeset by MathJax and rendered as vector paths on every backend. Use `\\$` for a literal dollar sign. Scaling, the display (`$$ … $$`) form, and error handling are covered under [Mathematical formulas](#mathematical-formulas). |
+| Chip | `:chip[text]` | A boxed run of text that wraps as one unit — a word bank, a key, a tag. Styled by `chipStyles`; see [Inline chips](https://postext.dev/en/docs/document-format.md#inline-chips). |
+| Inline math | `$…$` | A LaTeX formula that flows with the surrounding text, e.g. `$e^{i\pi}+1=0$`. Typeset by MathJax and rendered as vector paths on every backend. Use `\\$` for a literal dollar sign. Scaling, the display (`$$ … $$`) form, and error handling are covered under [Mathematical formulas](https://postext.dev/en/docs/document-format.md#mathematical-formulas). |
 
 ### Links
 
@@ -482,7 +486,7 @@ or write to [the team](mailto:team@example.com).
 - A word glued to the link text shares the link. In `see [the site](https://example.com).` the full stop is part of the clickable area.
 - The link text may carry emphasis (`[**bold** words](…)`) and may sit inside it (`**[words](…)**`).
 - Links work in paragraphs, list items, blockquotes, callouts, captions, notes and table cells, and in headings while `headings.inlineMarks` is on (the default). The running heads, the outline and the contents rows made from a heading keep the text only, and so does the text of a `:chip[…]`.
-- Reference-style links (`[text][id]`) and autolinks (`<https://…>`) are not recognised (see [What is NOT supported](#what-is-not-supported)).
+- Reference-style links (`[text][id]`) and autolinks (`<https://…>`) are not recognised (see [What is NOT supported](https://postext.dev/en/docs/document-format.md#what-is-not-supported)).
 
 In the VDT the target is on each linked segment, as `VDTLineSegment.href`. The parser keeps a span's links as ranges of its text, in `InlineSpan.links`, and never splits a span for a link, which is why a link cannot change the layout.
 
@@ -518,12 +522,12 @@ The :smallcaps[unesco] report and the :smallcaps[who] guidelines.
 - **Marks.** The text takes its own inline marks (`:smallcaps[**Ophelia**]`) and the emphasis around it (`*:smallcaps[Act I]*`); write `\]` for a literal bracket inside. A reference or a chip inside it is set in small capitals too, and a reference stays one link in the HTML and the PDF; a formula is not.
 - **Breaking.** Words wrap and hyphenate as usual; hyphenation reads each word in its own case.
 - **Where.** Paragraphs, list items, blockquotes, callouts, table cells, captions and notes, and headings while `headings.inlineMarks` is on (the default); with it off, the markup is removed from a heading and the text prints as written.
-- **Whole paragraphs.** A paragraph style or a callout body with `smallCaps: true` sets all its text this way (see [Paragraph styles](Configuration-Styles#paragraph-styles)).
+- **Whole paragraphs.** A paragraph style or a callout body with `smallCaps: true` sets all its text this way (see [Paragraph styles](https://postext.dev/en/docs/configuration.md#paragraph-styles)).
 - **Text.** The canvas, the HTML and the PDF carry the letters as painted: copying `:smallcaps[Hamlet]` gives "HAMLET".
 
 ### Orientation in vertical text
 
-In vertical text (`layout.writingMode: 'vertical-rl'`) Chinese characters stand upright, Latin words and long numbers are turned sideways, and a number of at most two digits stands upright in one cell, unless it sits in a Latin sentence, whose words it follows (see [Configuration › Numbers in vertical text](Configuration-East-Asian-Typography#numbers-in-vertical-text)). Three marks set a run apart by hand:
+In vertical text (`layout.writingMode: 'vertical-rl'`) Chinese characters stand upright, Latin words and long numbers are turned sideways, and a number of at most two digits stands upright in one cell, unless it sits in a Latin sentence, whose words it follows (see [Configuration › Numbers in vertical text](https://postext.dev/en/docs/configuration.md#numbers-in-vertical-text)). Three marks set a run apart by hand:
 
 ```markdown
 第:tcy[120]回，:upright[GDP]增長:sideways[12]倍。
@@ -534,12 +538,12 @@ In vertical text (`layout.writingMode: 'vertical-rl'`) Chinese characters stand 
 - `:sideways[…]` turns the whole run with the line, Chinese characters too: a two-digit number the author wants on its side.
 - The text stays in the plain text; the marks take other inline marks inside (`:tcy[**12**]`), a link (`:sideways[[iPhone](https://…)]`) and each other, the innermost winning (`:tcy[:upright[AB]]` stands A and B upright), and write `\]` for a literal bracket. In horizontal text they change nothing.
 - A reference, a note marker, a formula, a chip or a swatch inside a mark keeps its own setting: `:sideways[iPhone[^1]]` turns iPhone and leaves the note number as every note number is set; a reference's number stands in one cell by `cjk.uprightDigits` like any short number.
-- A design text element with `inlineMarks: true` takes them too when it is set vertically (see [Configuration › Vertical text elements](Configuration-Page-and-Layout#vertical-text-elements)).
+- A design text element with `inlineMarks: true` takes them too when it is set vertically (see [Configuration › Vertical text elements](https://postext.dev/en/docs/configuration.md#vertical-text-elements)).
 - For breaking and justifying, a `:tcy` cell and each `:upright` character count as Chinese characters, and no Han–Latin space is set next to them.
 
 ### Chinese marks, ruby and warichu
 
-Chinese and Japanese editions mark text between the lines rather than with italics or underlining, gloss characters with their readings, and set commentary inside the line. Seven directives do it. [Chinese layout](Chinese-Layout) and [Japanese layout](Japanese-Layout) explain the conventions behind them. They keep their text: the characters between the brackets stay in the paragraph (search, the contents, index anchors and copied text read them as written), and the directives take the other inline marks inside and around them, nested ones included. Write `\]` for a literal bracket.
+Chinese and Japanese editions mark text between the lines rather than with italics or underlining, gloss characters with their readings, and set commentary inside the line. Seven directives do it. [Chinese layout](https://postext.dev/en/docs/chinese-layout.md) and [Japanese layout](https://postext.dev/en/docs/japanese-layout.md) explain the conventions behind them. They keep their text: the characters between the brackets stay in the paragraph (search, the contents, index anchors and copied text read them as written), and the directives take the other inline marks inside and around them, nested ones included. Write `\]` for a literal bracket.
 
 ```markdown
 此事:dots[不可]輕忽。:name[賈寶玉]與:name[林黛玉]讀:book[西廂記]。
@@ -560,7 +564,7 @@ Chinese and Japanese editions mark text between the lines rather than with itali
 - **`:warichu[note]`** sets a note (双行夹注) in two rows at half the text size inside the line, the upper row read first (the right one in vertical text). A long note fills what is left of the line and goes on with the next line, column or page. `open` and `close` wrap it in brackets at the text size; `cjk.warichu` sets the size, colour and default brackets (（） in a Japanese document). A note in Latin script breaks between its words.
 - **`:kunten[字]{kaeri="…" okuri="…" tate}`** sets the kanbun marks of the last character between the brackets: `kaeri` the return mark (レ, 一 二 三, 上 中 下, 甲 乙 丙, 天 地 人, and 一レ 上レ 甲レ 天レ; the code points ㆑ ㆒ … read the same), `okuri` the okurigana (Aozora's parentheses `（ヲ）` are dropped), and the flag `tate` the tatesen that joins it to the next character. The text is not reordered: the marks are set at half size beside it (`cjk.kunten`), and copied text reads 學ビテ而時ニ習フ之ヲ, with the okurigana and without the return marks. A ruby inside works for the characters read twice: `:kunten[:ruby[未]{rt="ザル" pos=under}]{kaeri="レ" okuri="ダ"}`.
 
-The line pitch never changes: marks and readings live in the leading, and the build warns when a paragraph's line gap is too narrow for them (`cjkMarksExceedLeading`, `rubyExceedsLeading`, `kuntenExceedsLeading`), and when the marks under one line and the readings over the next do not fit in the gap they share, in one paragraph or across two. Give annotated paragraphs a paragraph style with more leading. Marks, readings and notes are drawn in paragraphs, headings, list items, blockquotes and boxes, and in captions, table cells and notes too, whose leading is checked the same way; in running heads and designs the text prints without them. Under `cjk.bookTitleMark: 'brackets'` the 《》 of a title are punctuation of the text: captions, cells, notes, contents rows, bookmarks and index entries keep them. See [Configuration › Marks, ruby and warichu](Configuration-East-Asian-Typography#marks-ruby-and-warichu).
+The line pitch never changes: marks and readings live in the leading, and the build warns when a paragraph's line gap is too narrow for them (`cjkMarksExceedLeading`, `rubyExceedsLeading`, `kuntenExceedsLeading`), and when the marks under one line and the readings over the next do not fit in the gap they share, in one paragraph or across two. Give annotated paragraphs a paragraph style with more leading. Marks, readings and notes are drawn in paragraphs, headings, list items, blockquotes and boxes, and in captions, table cells and notes too, whose leading is checked the same way; in running heads and designs the text prints without them. Under `cjk.bookTitleMark: 'brackets'` the 《》 of a title are punctuation of the text: captions, cells, notes, contents rows, bookmarks and index entries keep them. See [Configuration › Marks, ruby and warichu](https://postext.dev/en/docs/configuration.md#marks-ruby-and-warichu).
 
 ### Text direction in the markup
 
@@ -577,7 +581,7 @@ The opening of the *Nights* in Lane's translation.
 ترجمها :ltr[Edward William Lane]{lang=en} سنة ١٨٣٩.
 ```
 
-A block set against the document's direction keeps its own start side: its indent, list markers and the flush end of its last line move to the side its text starts on. Use an isolate when a Latin title ends in a neutral character (a full stop, a bracket) that would otherwise join the Arabic around it. The Unicode controls themselves (U+2066–2069, U+202A–202E, U+200E, U+200F, U+061C) are honoured too. In the Sandbox editor each line runs in the direction of its first letter. See [Arabic layout](Arabic-Layout#direction-and-the-bidirectional-algorithm).
+A block set against the document's direction keeps its own start side: its indent, list markers and the flush end of its last line move to the side its text starts on. Use an isolate when a Latin title ends in a neutral character (a full stop, a bracket) that would otherwise join the Arabic around it. The Unicode controls themselves (U+2066–2069, U+202A–202E, U+200E, U+200F, U+061C) are honoured too. In the Sandbox editor each line runs in the direction of its first letter. See [Arabic layout](https://postext.dev/en/docs/arabic-layout.md#direction-and-the-bidirectional-algorithm).
 
 ## Footnotes
 
@@ -592,9 +596,9 @@ so he learned to count the steps in the dark.
 
 - **Marker.** `[^id]` prints the note's number as a superscript, glued to the word before it (write it after the punctuation, as above). The id takes letters, digits, `-`, `_`, `.` and `:`. The marker works in paragraphs, list items, blockquotes and callouts; in headings, captions and table cells it prints as written.
 - **Definition.** A paragraph that starts with `[^id]:`; its text runs to the next blank line and takes the usual inline marks (bold, italics, links, `:ref`, formulas, chips). Definitions leave the flow wherever they are written, so they can sit under the paragraph that cites them or all together at the end of the chapter. The first definition of an id wins.
-- **Numbers.** Notes are numbered in the order they are first cited, starting again at each chapter (a level-1 heading, and each document of a book); a note cited twice keeps its first number and is set once. `footnotes.numbering: 'document'` runs the numbers on through the book, and `'page'` starts them again on every page, as Chinese books do; `footnotes.numberFormat: 'circled-decimal'` writes ① ② ③ on the baseline.
-- **Japanese text.** Write the marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. A Japanese vertical book sets its markers （1） right of the line and its notes after the chapter by default; `footnotes.markerPosition: 'side'` sets a small marker beside the word, taking no room in the line, and `footnotes.placement: 'spread'` sets the notes beside the text of each spread (see [Configuration › Footnotes](Configuration-Notes-and-References#footnotes)).
-- **Where the note goes.** By default at the foot of the column that holds the line citing it, under a short rule: the line and its note always share a column, and a line whose note does not fit moves on with it. In a one-column layout that is the foot of the page. `footnotes.placement: 'chapterEnd'` sets all the notes of a chapter after its last block instead, by default at the foot of the column they close. See [Footnotes](Configuration-Notes-and-References#footnotes) in the configuration reference for the sizes, the rule and the spacing.
+- **Numbers.** Notes are numbered in the order they are first cited, starting again at each chapter (a level-1 heading, and each document of a book); a note cited twice keeps its first number and is set once. `footnotes.numbering: 'document'` runs the numbers on through the book, and `'page'` starts them again on every page, as Chinese books do; `footnotes.numberFormat: 'circled-decimal'` writes ① ② ③ on the baseline. `footnotes.numberFormat: 'symbols'` marks them `*`, `†`, `‡`, `§`, `‖`, `¶`, then doubled, starting again on every page, as journals do.
+- **Japanese text.** Write the marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. A Japanese vertical book sets its markers （1） right of the line and its notes after the chapter by default; `footnotes.markerPosition: 'side'` sets a small marker beside the word, taking no room in the line, and `footnotes.placement: 'spread'` sets the notes beside the text of each spread (see [Configuration › Footnotes](https://postext.dev/en/docs/configuration.md#footnotes)).
+- **Where the note goes.** By default at the foot of the column that holds the line citing it, under a short rule: the line and its note always share a column, and a line whose note does not fit moves on with it. In a one-column layout that is the foot of the page. `footnotes.placement: 'chapterEnd'` sets all the notes of a chapter after its last block instead, by default at the foot of the column they close. See [Footnotes](https://postext.dev/en/docs/configuration.md#footnotes) in the configuration reference for the sizes, the rule and the spacing.
 - **Checks.** A marker with no definition (`undefinedFootnote`) prints its number over an empty note; a definition no marker cites (`unusedFootnote`) is not set. The Sandbox lists both in the Checks panel.
 
 ## Cross-references and anchors
@@ -604,7 +608,8 @@ A cross-reference names a place in the book and prints its number, its title or 
 **Anchors.** A reference needs something to point at:
 
 - **A heading** with an identifier: `## Method {#sec-method}` (Pandoc's form; `id="sec-method"` works too).
-- **A box or other container** opened with one: `:::callout{#box-safety title="Safety"}`.
+- **A box or other container** opened with one: `:::callout{#box-safety title="Safety"}`. A box of a numbered style (a theorem) is referred to by its label and number: *Theorem 2*.
+- **A display formula** with a `\label{eq:x}` (see [Mathematical formulas](https://postext.dev/en/docs/document-format.md#mathematical-formulas)): a reference prints its number as the formula does, *(3)*.
 - **A point in the text**: `:anchor{#key-idea}` sets an invisible anchor; `[the key idea]{#key-idea}` keeps its words and names them.
 
 An identifier takes letters, digits, `-`, `_`, `.` and `:`. It must be unique in the book: the Checks panel lists one set twice (`duplicateAnchor`), and references reach its first setting.
@@ -619,13 +624,15 @@ The results of :ref{id="sec-method"} hold on :ref{id="sec-method" style=page}.
 
 | `style` | prints |
 | --- | --- |
-| *(none)* | a numbered heading by its word and number (*section 3.2*, *chapter 4*), an unnumbered heading by its title, an anchor by its text |
-| `number` | the number alone (*3.2*) |
+| *(none)* | a numbered heading by its word and number (*section 3.2*, *chapter 4*), an unnumbered heading by its title, an anchor by its text, an equation by its number as printed (*(3)*), a numbered box by its label and number (*Theorem 2*) |
+| `number` | the number alone (*3.2*, *3*, *2*) |
 | `title` | the heading's title, the anchor's text or the box's `title` |
 | `page` | the page it landed on (*p. 112*) |
 | `pageNumber` | the page number alone (*112*) |
 
-`text="…"` prints your own words and still links; `case=capitalize` starts the label with a capital (*Section 3.2* at the start of a sentence). The words follow the document language (*sección 3.2*, *第3.2节*, *S. 112*) and can be changed in [Cross-references](Configuration-Notes-and-References#cross-references) in the configuration; a heading number its template already spells out (*Chapter 4*, *第四章*) prints as it is.
+LaTeX's `\eqref{x}` and `\ref{x}` work in the text too: `\eqref` as a reference with no style, `\ref` as `style=number`, so `\ref{thm:main}` prints *2* and `\ref{fig:map}` a figure's number. A `~` right before one is a no-break space (`Theorem~\ref{thm:main}`). Inside `$…$` they belong to the formula.
+
+`text="…"` prints your own words and still links; `case=capitalize` starts the label with a capital (*Section 3.2* at the start of a sentence). The words follow the document language (*sección 3.2*, *第3.2节*, *S. 112*) and can be changed in [Cross-references](https://postext.dev/en/docs/configuration.md#cross-references) in the configuration; a heading number its template already spells out (*Chapter 4*, *第四章*) prints as it is.
 
 **Page references** are known only once the book is laid out. The engine lays the document out again with the pages of the previous pass until they hold, as it does for the contents; until then a page prints *?*.
 
@@ -646,9 +653,10 @@ As [@garcia2020, p. 33] shows, reading on paper is faster [see @lopez2019, chap.
 
 - **`[@key]`** cites in parentheses; several works go in one pair of brackets, separated by `;`.
 - **Locator:** after a comma, `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2`; a bare number is a page. Spanish (`pág.`, `cap.`) and Chinese (`页`, `章`) words work too.
-- **Prefix and suffix:** text before the `@` (`see`) and after the locator (`, emphasis added`).
+- **Prefix and suffix:** text before the `@` (`see`) and after the key or the locator (`, emphasis added`). The suffix keeps the comma written before it, with a locator or without one: `[@brown2020, inter alia]` prints *(Brown et al., 2020, inter alia)*, as Pandoc does; written without a comma (`[@brown2020 inter alia]`) it has none. Emphasis in a prefix or a suffix is set as emphasis in every style: `[*e.g.*, @brown2020, *inter alia*]`.
 - **`[-@key]`** leaves the author out, for a sentence that names the author already.
 - **`@key`** cites in the sentence (*García (2020)*); `@key [p. 4]` adds a locator.
+- **In captions:** the caption of a figure or a table, and its note, cite as the text does (`Prior best from [@cobbe2021].`). Their works go into the bibliography with no `nocite`, and a numbered style numbers them where the resource is placed: after the citations of the paragraph that first refers to it (its `::resource` block or first `:ref`). A citation in a table cell stays text.
 - An `@` glued to a letter or a digit (an e-mail address), an `@` in inline code and `\@` are text. A citation the book has no reference for prints as written, so a document without references reads as before. In a citation of several works, a key no reference defines is printed in bold after the others (`(Glen, 1955) **@nye1953**`), so the missing work shows on the page as well as among the warnings. A colon after a citation is text: `[@french2018]: the land…`.
 - In Chinese, Japanese and Korean text a citation follows the last character with no space (`周明远@zhou2019认为`), and an author-date citation takes the full-width marks of the text around it: `（施雅风等，1988；刘时银等，2015）`.
 
@@ -680,9 +688,13 @@ or in a `:::references` block, in BibTeX (a Zotero, JabRef or Google Scholar exp
 
 The block prints nothing. `nocite` lists works without citing them (`@*`: all of them). In a book, references written in any chapter count for the whole book.
 
+In a BibTeX name list, `and others` stands for the names left out (`author = {Tan, Wei and others}`): every style prints *et al.* in its place. In YAML, write `others` as the last name of the list.
+
 ### The bibliography
 
 `:::bibliography` sets the list of works cited where it stands; without one, the list follows the last chapter, titled in the document language (*References*, *Referencias*, *参考文献*). `:::bibliography{title="Works cited"}` changes the title and `title=""` leaves it out; `scope=chapter` lists the works the chapter cites (an edited volume). Each entry is an anchor (`ref-<key>`), so a Markdown link to `#ref-garcia2020` reaches it, and the PDF tags it as a `BibEntry`.
+
+`scope=new` lists the works cited so far in the document that no list before it printed, in the style's order and with its numbers: a `:::bibliography{scope=new}` after the main text and another after the Methods give the two lists of a Nature paper, the second numbered on from the first. A numbered style counts its citations through the book; with `citations.numbering: 'chapter'` each chapter (each document, and each level-1 heading after a citation) numbers its own from 1, and its chapter list takes those numbers, as the reports of a bulletin or the papers of proceedings do.
 
 ### Styles
 
@@ -745,7 +757,7 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 | --- | --- |
 | `term` | The entry, its levels separated by `!`: `term="Heart!valves!mitral"` files the page under *mitral*, a sub-entry of *valves* under *Heart*. A level may carry inline marks (`term="*Escherichia coli*"`); it is sorted without them. Without `term`, `:index[text]` uses its text. |
 | `sub` | A level added after `term`: `term="Heart" sub="valves"` is `term="Heart!valves"`. |
-| `sort` | The sort key of the last level when it should sort by other letters: `:index[St Kilda]{sort="Saint Kilda"}`, `term="20th century" sort="twentieth century"`. A Chinese index sorts and groups by the reading the collator gives a character. For a polyphonic one read the other way, write the key in characters that have only the reading you want: `:index[重阳]{sort="崇阳"}` files 重阳 under C, between 程 and 崔, not under Z. A pinyin key (`sort="chong yang"`) reaches C too, but sorts after all of its Chinese entries, because the collator sets Latin letters after Chinese characters (see [Configuration › Back-of-book index](Configuration-Notes-and-References#back-of-book-index), `groupBy`). |
+| `sort` | The sort key of the last level when it should sort by other letters: `:index[St Kilda]{sort="Saint Kilda"}`, `term="20th century" sort="twentieth century"`. A Chinese index sorts and groups by the reading the collator gives a character. For a polyphonic one read the other way, write the key in characters that have only the reading you want: `:index[重阳]{sort="崇阳"}` files 重阳 under C, between 程 and 崔, not under Z. A pinyin key (`sort="chong yang"`) reaches C too, but sorts after all of its Chinese entries, because the collator sets Latin letters after Chinese characters (see [Configuration › Back-of-book index](https://postext.dev/en/docs/configuration.md#back-of-book-index), `groupBy`). |
 | `yomi`, `reading` | The reading of the last level in kana, by which a Japanese index sorts and groups it: `:index[夏目漱石]{yomi="なつめそうせき"}` files under な, in the な行. Without it, a mark whose text carries furigana in kana is read through them (`:index[{東京\|とう\|きょう}]` sorts as とうきょう), then `sort`, then the text; an entry still headed by a kanji is reported as `indexReadingMissing`. In an index in another language `yomi` acts as `sort`. Write furigana inside a mark in the compact form: a `:ruby[…]` would need its brackets escaped. Since postext 1.16. |
 | `main` | A flag: the principal discussion of the term. Its page number is set bold (`index.main`). A page marked both ways is bold. |
 | `range` | `range="start"` and `range="end"`, with the same term, bound a discussion that runs over several pages: the entry prints `34–37`. A start with no end, or an end with no start, prints its one page and raises `indexRangeUnclosed`. |
@@ -757,7 +769,7 @@ A mark with no term (`:index{}` or `:index{see="…"}` alone) indexes nothing an
 
 ### Printing the index
 
-`:::index` prints the main index where it stands, and `:::index{index="names"}` a named one. The directive expands into ordinary blocks, one per entry, that flow through columns and pages like text: under a heading whose [heading style](Configuration-Styles#heading-styles) sets a two-column `layout`, it gives the usual two-column index. A click on an entry lands on the directive line.
+`:::index` prints the main index where it stands, and `:::index{index="names"}` a named one. The directive expands into ordinary blocks, one per entry, that flow through columns and pages like text: under a heading whose [heading style](https://postext.dev/en/docs/configuration.md#heading-styles) sets a two-column `layout`, it gives the usual two-column index. A click on an entry lands on the directive line.
 
 ```md
 # Index of names {style="index"}
@@ -769,13 +781,13 @@ A mark with no term (`:index{}` or `:index{see="…"}` alone) indexes nothing an
 :::index
 ```
 
-- **Order.** Entries sort in the alphabetical order of the document language (`locale`, or `index.locale`): an accented letter files with its base letter (*Árbol* under A), and in Spanish *ñ* comes after *n*, under a head of its own. Entries that start with a symbol come first, then those that start with a digit, then the letters. Sub-entries sort the same way under their entry, indented one step per level. A Japanese index sorts by reading in the order of JIS X 4061 and groups by gojūon row (あ行, か行…), its Latin entries before the kana (see [Japanese layout › Index in gojūon order](Japanese-Layout#index-in-gojūon-order)).
+- **Order.** Entries sort in the alphabetical order of the document language (`locale`, or `index.locale`): an accented letter files with its base letter (*Árbol* under A), and in Spanish *ñ* comes after *n*, under a head of its own. Entries that start with a symbol come first, then those that start with a digit, then the letters. Sub-entries sort the same way under their entry, indented one step per level. A Japanese index sorts by reading in the order of JIS X 4061 and groups by gojūon row (あ行, か行…), its Latin entries before the kana (see [Japanese layout › Index in gojūon order](https://postext.dev/en/docs/japanese-layout.md#index-in-gojūon-order)).
 - **Groups.** Each new first letter opens a group: a letter head (`index.groups`) and one line of space above it (none above the first group). The head is set in one block with the group's first entry, so it never ends a column alone; an entry with no page of its own (one that only heads its sub-entries) is set with its first sub-entry for the same reason.
 - **Page numbers.** The labels the pages print, roman ones in the front matter included. An entry's pages are sorted and each is listed once; consecutive pages join into a range (`12–14`, `index.mergeRanges`), a page that falls inside a range of the same entry folds into it (a main page there makes the range bold), and `index.rangeFormat: 'chicago'` shortens the second number (`234–37`). Bold (main) pages stay apart. In the PDF each number links to its page.
 - **Cross-references** close the entry: *Term. See Target* when the entry has no pages, *Term, 12. See also Target* when it has. The labels follow the document language (*See*, *Véase*…) and can be set in `index.see`.
 - **Books.** In a book laid out chapter by chapter (the Sandbox, `buildBundle`) the chapter printing the index receives every chapter's marks with their pages, and it is laid out again only when one of them moves. A document holding both its marks and its index is laid out again until the numbers settle, as with `:::toc`.
 
-See [Back-of-book index](Configuration-Notes-and-References#back-of-book-index) in the configuration reference for the typography, the indents and the separators.
+See [Back-of-book index](https://postext.dev/en/docs/configuration.md#back-of-book-index) in the configuration reference for the typography, the indents and the separators.
 
 ## Mathematical formulas
 
@@ -784,11 +796,13 @@ Math support is a first-class part of the document format. Postext parses `$…$
 - **Inline:** `$…$`. Recognised inside any text block (paragraph, heading, blockquote, list item). Contributes a single atomic, non-breaking box to the line; Knuth-Plass treats it like a word that must not be split. If the formula's natural height would break the line box, it is scaled down uniformly so the baseline grid is preserved — very tall expressions belong in display mode.
 - **Display:** `$$…$$`. Either on its own line (`$$\int_0^1 x^2\,dx$$`) or fenced across multiple lines with `$$` markers on their own lines. Rendered centred on the column and snapped to the baseline grid with configurable top and bottom margins (`math.marginTop`, `math.marginBottom`) — exactly the same correction mechanism headings use, so the paragraph after the formula lands back on the grid.
 - **Text around a display:** a display formula on its own line interrupts a paragraph even with no blank line above it. The text before it is a paragraph that leads into it; text written right under the closing `$$`, with no blank line, continues the interrupted paragraph and is set with no first-line indent, as TeX sets the "where …" after a display. A formula set off from the text above it by a blank line (or following a list, a quotation or a heading) interrupts nothing: the text after it is a new paragraph, indented as usual, blank line or not (`math.indentAfterDisplay: false` sets it flush too). Only a whole display interrupts a paragraph — one formula on the line, or a `$$` fence closed before the next blank line; a line such as `$$a$$ and $$b$$` stays text. `math.keepWithLeadIn` keeps a formula in the column of the line that introduces it. (Up to postext 1.4 a `$$…$$` line with no blank line above it was read as part of the paragraph and printed as it was written.)
-- **Equation numbers:** `\tag{…}` numbers a display formula: it spans the column (or the callout's inner width), the equation centred and its number flush right on its line — on each tagged row of an `align`. `\tag*{…}` prints the label without parentheses. Only explicit tags are numbered.
-- **Escaping:** `\$` is a literal dollar sign. Captions, table cells, notes and chips are not parsed for maths, so a `$` there prints as it is; `\$` prints a dollar sign there too, and one escaped string reads the same in the text and in a table. Unmatched `$` or `$$` delimiters produce an `unclosedMath` entry in the Sandbox's Checks panel with a click-to-focus source anchor.
+- **Equation numbers:** `\label{eq:x}` in a display formula numbers it, in reading order: (1), (2)… A formula with a number spans the column (or the callout's inner width), the equation centred and its number flush right on its line. In an `align`, `gather`, `alignat`, `flalign` or `eqnarray` each row that carries a `\label` gets its own number, unless the row says `\nonumber` or `\notag`. A formula without a `\label` is not numbered, as `$$…$$` never was. `\tag{…}` still numbers a formula with the text you give it (`\tag*{…}` without the parentheses) and is not counted; a `\label` beside it names that text. The format, chapter or section numbers (2.3) and restarts are set in [`math.equationNumbering`](https://postext.dev/en/docs/configuration.md#math). Put the `\label` at the top level of the formula or of its row: not inside `aligned`, `split` or `cases`.
+- **References to equations:** `\eqref{eq:x}` in the text prints the number as the formula does, (3), and `\ref{eq:x}` the bare number, 3; both are links, like every [cross-reference](https://postext.dev/en/docs/document-format.md#cross-references-and-anchors). `Eq.~\eqref{eq:x}` keeps the `~` as LaTeX does: a no-break space. `:ref{id="eq:x"}` and `@eq:x` print (3) too. Inside a formula, `\eqref` and `\ref` print the number (not a link). A label nothing sets prints *?* and is listed in the Checks panel.
+- **Escaping:** `\$` is a literal dollar sign. Unmatched `$` or `$$` delimiters produce an `unclosedMath` entry in the Sandbox's Checks panel with a click-to-focus source anchor.
+- **Captions, notes and table cells** set inline maths too (since postext 1.19), in the line with the text and with the cell's alignment, in the snippet's size. There a `$` opens a formula only by Pandoc's rule: no space after the opening `$`, no space before the closing one and no digit right after it, so the prices of *$5 to $10* stay text; `\$` prints a dollar sign, so one escaped string reads the same in the text and in a table. A chip's label takes no maths. Up to postext 1.18 a `$` there always printed as it was.
 - **Errors:** TeX source that MathJax rejects (undefined macros, syntax errors) surfaces as an `invalidMath` warning. The formula is replaced by a small red placeholder so the layout geometry stays valid.
-- **Configuration:** the `math` section of the config exposes `enabled`, `fontSizeScale` (relative to the size of the surrounding text: at 1.0 one em of the formula is that size — the body size for display formulas and for inline maths in body text; since postext 1.5, which sets formulas about 13% smaller than 1.4 did, while bundles and Sandbox books saved by 1.4 keep their size — see [Formula size](Configuration-Text#math)), `color` (inherits the body colour when unset), and the display margins.
-- **The engine:** MathJax loads on demand. The Sandbox and the layout worker start it themselves; in your own code, `await initMathEngine()` before `buildDocument`, or every formula is laid out as a grey placeholder box (see [Starting the math engine](Configuration-Text#starting-the-math-engine)).
+- **Configuration:** the `math` section of the config exposes `enabled`, `fontSizeScale` (relative to the size of the surrounding text: at 1.0 one em of the formula is that size — the body size for display formulas and for inline maths in body text; since postext 1.5, which sets formulas about 13% smaller than 1.4 did, while bundles and Sandbox books saved by 1.4 keep their size — see [Formula size](https://postext.dev/en/docs/configuration.md#math)), `color` (inherits the body colour when unset), and the display margins.
+- **The engine:** MathJax loads on demand. The Sandbox and the layout worker start it themselves; in your own code, `await initMathEngine()` before `buildDocument`, or every formula is laid out as a grey placeholder box (see [Starting the math engine](https://postext.dev/en/docs/configuration.md#starting-the-math-engine)).
 
 ```md
 The Euler identity $e^{i\pi}+1=0$ links the five fundamental constants.
@@ -806,9 +820,36 @@ $$T_0 = 2\pi\sqrt{L/g}$$
 where $g$ is the acceleration of free fall.
 ```
 
+Numbered equations and the references to them:
+
+```md
+The energy is conserved,
+$$
+\begin{align}
+E &= T + V \label{eq:energy} \\
+  &= \tfrac12 m v^2 + m g h \nonumber
+\end{align}
+$$
+and Eq.~\eqref{eq:energy} holds at every instant.
+```
+
+**Theorems, lemmas and proofs.** A callout style with `numbering` counts its boxes, as LaTeX's `amsthm` counts theorem environments: each box opens with its label and number in bold, "**Theorem 2.**", the fence's `title` after the number in parentheses, "**Theorem 2** (Bradley–Terry)**.**", and a reference to its `{#id}` prints "Theorem 2" (`\ref{thm:x}` or `style=number` the bare 2). Styles that name one counter share it, so a lemma after a theorem is Lemma 3. A proof style's `endMark` ends its boxes with ∎ or □, flush right on the last line. See [Numbered statements and proofs](https://postext.dev/en/docs/configuration.md#numbered-statements-and-proofs) for the styles.
+
+```md
+:::callout{type="theorem" #thm:main title="Bradley–Terry"}
+Every reward class holds one reparameterised reward.
+:::
+
+:::callout{type="proof"}
+Apply the projection of \eqref{eq:projection} to any member of the class.
+:::
+
+By :ref{id="thm:main"}, the objective is unchanged.
+```
+
 ## Resources
 
-Images, SVGs, tables and videos are not written inline. They are declared once as **resources** (managed in the Sandbox's [Resources panel](Sandbox#resources-panel), which handles image and SVG upload, an interactive table editor, YouTube, Vimeo and uploaded videos, and caption and placement editing) and then connected to your prose by id. **Referencing a resource is enough to incorporate it** — you mention it once with an inline `:ref{id="…"}`, and the engine floats the figure or table into the first free slot after that reference — the bottom of the column you mention it in, the top of the next column, a band of the next page — just as a print typesetter would. You do not place it a second time.
+Images, SVGs, tables and videos are not written inline. They are declared once as **resources** (managed in the Sandbox's [Resources panel](https://postext.dev/en/docs/sandbox.md#resources-panel), which handles image and SVG upload, an interactive table editor, YouTube, Vimeo and uploaded videos, and caption and placement editing) and then connected to your prose by id. **Referencing a resource is enough to incorporate it** — you mention it once with an inline `:ref{id="…"}`, and the engine floats the figure or table into the first free slot after that reference — the bottom of the column you mention it in, the top of the next column, a band of the next page — just as a print typesetter would. You do not place it a second time.
 
 Both forms below are net-new syntax that does not collide with CommonMark, so a document using them still reads as plain text in any other markdown viewer.
 
@@ -822,7 +863,7 @@ As shown in :ref{id="lighthouse-diagram"}, the lantern room sits above the galle
 
 renders as: *As shown in Fig. 1.7, the lantern room sits above the gallery.* — and the diagram itself floats to the nearest free slot after the sentence (the bottom of this column, the top of the next, or a band of the next page), while this sentence and the text after it flow on uninterrupted.
 
-The running text is never broken at the reference point. Where the resource lands — the first free slot, or only a top or bottom slot; within a single column or across the full width — is governed by its **placement** (see [Placement](#placement) below), and by where you mention it: the search starts right after the reference.
+The running text is never broken at the reference point. Where the resource lands — the first free slot, or only a top or bottom slot; within a single column or across the full width — is governed by its **placement** (see [Placement](https://postext.dev/en/docs/document-format.md#placement) below), and by where you mention it: the search starts right after the reference.
 
 ### Block embed (optional, explicit inline placement)
 
@@ -838,19 +879,21 @@ The keeper's quarters occupy the eastern wing.
 
 For a floated resource the `::resource` directive is unnecessary — the `:ref` already placed it, and a redundant `::resource` for the same id is simply treated as another reference, not a second copy. A `::resource` only renders the resource inline when its resolved placement is `"here"`. An inline resource keeps a line of space above it (the float gap), like a float would, unless the block before asks for more. In the running text it keeps the same space below it; then the text after it goes back onto the baseline grid, which can add up to a line more. A heading, a list, a box or another inline resource right after it shares that space with its own space above: the larger of the two applies, not both. (Up to postext 1.4 the space below was only what the grid snap left, anywhere from nothing to a line; `layout.inlineResourceGap: 'above'` keeps that rule, and books saved before 1.5 are read with it.) Inside a box (`:::callout`) the resource keeps the same space, a line of the box's own text above it and, with `'around'`, below it; at the top or the foot of the box the padding sets it off instead. (Up to postext 1.4 it sat right against the text of the box; `layout.inlineResourceGapInBoxes: false` keeps that, and books saved before 1.5 whose boxes embed a resource are read with it.)
 
-The `id` must match a resource defined in the Resources panel. The engine renders the resource (bitmap, SVG, or table) with its caption drawn underneath as a figure/table foot. The caption text is composed from the resource type's `captionPrefix`, the computed number, and the resource's own caption — e.g. **Figure 1.7. The original lighthouse plan.** Its typography is governed by [Configuration › Caption style](Configuration-Resources#caption-style): label and description share one typeface and size, while the label keeps independent bold/italic/colour settings; the gap above the caption defaults to `0.75em` and the alignment to left. The caption can instead sit above the resource (`captionStyle.position: 'above'`, globally or per resource type), optionally on a coloured bar. A resource may also carry a `note` — a short source line or credit, with the same inline formatting and `:ref` marks as the caption — set in a smaller run under the resource (under the caption when the caption is below, under the body when it is above) and styled through `captionStyle.note`.
+An inline resource whose placement also says `span: 'page'` (`placement: { position: 'here', span: 'page' }`) spans the page at the point of its directive in a layout of several columns, as a page-span box does: the columns above it close level (balanced, or the resource moves to the head of the next page when they cannot be), it is set across the content width with the same space above and below, and the text goes on in every column under it. On a one-column page it is set as before, at the full measure. A `span: 'column'` resource with `columns` set keeps to its column when it is embedded inline: the columns count only for floats. Since postext 1.19.
+
+The `id` must match a resource defined in the Resources panel. The engine renders the resource (bitmap, SVG, or table) with its caption drawn underneath as a figure/table foot. The caption text is composed from the resource type's `captionPrefix`, the computed number, and the resource's own caption — e.g. **Figure 1.7. The original lighthouse plan.** Its typography is governed by [Configuration › Caption style](https://postext.dev/en/docs/configuration.md#caption-style): label and description share one typeface and size, while the label keeps independent bold/italic/colour settings; the gap above the caption defaults to `0.75em` and the alignment to left. The caption can instead sit above the resource (`captionStyle.position: 'above'`, globally or per resource type), optionally on a coloured bar. A resource may also carry a `note` — a short source line or credit, with the same inline formatting and `:ref` marks as the caption — set in a smaller run under the resource (under the caption when the caption is below, under the body when it is above) and styled through `captionStyle.note`.
 
 **Line breaks in captions and notes.** A caption or a note is one paragraph set at the measure of its slot, and a newline typed in it is a space. To start a new line, write `\\` — the forced break of titles — or end the line with a backslash, Markdown's hard break: `¹ Measured at 20 °C. \\ ² Mean of three runs.` sets each footnote of a wide table on a line of its own. The line before a break keeps its natural width, never stretched to the measure, and two breaks in a row make no empty line (a no-break space between them does). In a table cell `\\` does what a newline does: it opens a new paragraph; the indentation of the line after it is kept, so two leading spaces still nest a list item. In the text itself the two backslashes are always a break, with no escape: to print them, set them in inline code, where backslashes print as written. In a link's destination they stay part of the URL, and in a directive's attributes (a `:ref`'s `text`) part of the value; inside a chip, which is set on one line, a break is a space. (Up to postext 1.4 the backslashes printed, and a caption or a note broke only where the measure ran out.)
 
-Table resources draw their own grid, styled through [Configuration › Table style](Configuration-Resources#table-style): body and header cells have fully independent typography, the header background defaults to `#f0f0f0`, borders to `0.75pt`, and `cellPadding` to `0.375em` — any field left unset inherits from the body text. Column widths are part of the table itself: `TableModel.columnWidths` holds one relative weight per column (`[2, 1, 1]` gives the first column half the width); when unset, columns split the width equally. A table can also be set in a named variant: `table.styleId` picks one of the document's `tableStyles` (see [Configuration › Named table styles](Configuration-Resources#named-table-styles)), whose unset fields inherit `tableStyle`; an unknown or missing id keeps `tableStyle`.
+Table resources draw their own grid, styled through [Configuration › Table style](https://postext.dev/en/docs/configuration.md#table-style): body and header cells have fully independent typography, the header background defaults to `#f0f0f0`, borders to `0.75pt`, and `cellPadding` to `0.375em` — any field left unset inherits from the body text. Column widths are part of the table itself: `TableModel.columnWidths` holds one relative weight per column (`[2, 1, 1]` gives the first column half the width); when unset, columns split the width equally. A table can also be set in a named variant: `table.styleId` picks one of the document's `tableStyles` (see [Configuration › Named table styles](https://postext.dev/en/docs/configuration.md#named-table-styles)), whose unset fields inherit `tableStyle`; an unknown or missing id keeps `tableStyle`.
 
 A cell places its content with `TableCell.align` (`left`, `center`, `right`; list items stay flush left) and `TableCell.verticalAlign` (`top`, the default, `middle` or `bottom`). The vertical alignment moves the cell's whole content — the image and the text under it, as one unit — inside a cell taller than it: a row stretched by a longer neighbour, or the rows a `rowSpan` covers. It applies in every output (canvas, HTML, PDF), in rotated tables and in each slice of a table split across pages. Both are set per cell from the alignment buttons of the sandbox's table editor toolbar.
 
 A table cell can also hold an image. `TableCell.image` names a bitmap or SVG resource by id (`{ "resourceId": "fig-arm", "width": 0.7 }`): the image is drawn inside the cell — never numbered, floated or captioned — fitted to the cell's inner width (or the fraction of it given by `width`, default `1`) with its aspect ratio kept, aligned like the cell's text, and any cell text runs under it. The row grows to hold it. In the sandbox's table editor the image button of the toolbar picks the resource for the active cell and a width field sets the fraction. An id that matches no image resource leaves the cell text-only.
 
-A cell can carry its own fill. `TableCell.background` is a colour value (`{ "hex": "#c1dfd6", "model": "hex" }`, optionally linked to a document palette entry with `paletteId`) painted instead of the style's header or body background — a compatibility matrix shades its cells green, red and yellow this way. The sandbox's table editor sets it from the fill control of the toolbar. To key such fills, the caption, the note and any text block accept an inline **colour swatch**: `:swatch{color="#c1dfd6"}` (a hex, or the id of a palette entry — `:swatch{color="table-compatible"}`) sets a small square on the baseline, three quarters of the font size, filled with the colour and outlined in the text colour, so a note can read `:swatch{color="ok"}: compatible; :swatch{color="no"}: incompatible`. A colour that resolves to nothing draws an empty outline. The hex may carry an alpha channel (`#rrggbbaa`, `#rgba`), and `rgb()` / `rgba()` colours work too, so a translucent cell fill has a matching translucent key (see [Configuration › Transparency](Configuration-Fonts-Colors-and-Viewers#transparency)).
+A cell can carry its own fill. `TableCell.background` is a colour value (`{ "hex": "#c1dfd6", "model": "hex" }`, optionally linked to a document palette entry with `paletteId`) painted instead of the style's header or body background — a compatibility matrix shades its cells green, red and yellow this way. The sandbox's table editor sets it from the fill control of the toolbar. To key such fills, the caption, the note and any text block accept an inline **colour swatch**: `:swatch{color="#c1dfd6"}` (a hex, or the id of a palette entry — `:swatch{color="table-compatible"}`) sets a small square on the baseline, three quarters of the font size, filled with the colour and outlined in the text colour, so a note can read `:swatch{color="ok"}: compatible; :swatch{color="no"}: incompatible`. A colour that resolves to nothing draws an empty outline. The hex may carry an alpha channel (`#rrggbbaa`, `#rgba`), and `rgb()` / `rgba()` colours work too, so a translucent cell fill has a matching translucent key (see [Configuration › Transparency](https://postext.dev/en/docs/configuration.md#transparency)).
 
-SVG resources can additionally be recoloured for single-spot-colour printing via `diagramStyle.singleInk` (default `false`). When enabled, every colour in an SVG diagram is remapped to a luminance-mapped tint of `diagramStyle.inkColor` (which defaults to the main palette colour, `#295AA3`) — white maps to paper, black to the full ink — so figures reproduce faithfully when the document is printed with a single spot colour. See [Configuration › Diagram style](Configuration-Resources#diagram-style).
+SVG resources can additionally be recoloured for single-spot-colour printing via `diagramStyle.singleInk` (default `false`). When enabled, every colour in an SVG diagram is remapped to a luminance-mapped tint of `diagramStyle.inkColor` (which defaults to the main palette colour, `#295AA3`) — white maps to paper, black to the full ink — so figures reproduce faithfully when the document is printed with a single spot colour. See [Configuration › Diagram style](https://postext.dev/en/docs/configuration.md#diagram-style).
 
 A malformed embed (missing or empty `id`, an unquoted or single-quoted `id`, extra attributes) is not promoted to a resource block; it falls through to ordinary paragraph parsing and remains visible in the output. So does a well-formed embed line glued under a paragraph line without a blank line between them: it is read as part of that paragraph. Both raise a `malformedEmbed` warning — an **Embed set as text** entry in the sandbox's Checks panel.
 
@@ -879,9 +922,9 @@ This means numbers follow the order the reader meets them, not the order resourc
 - If you `:ref` a figure in the introduction and only embed it (`::resource`) two pages later, it still takes the introduction's number — the reference came first.
 - Inserting a new reference *earlier* in the document automatically renumbers everything after it. There is no manual numbering to keep in sync.
 
-Numbering is per resource type and respects each type's reset scope and counter format — see [Configuration › Resource types](Configuration-Resources#resource-types) for the template tokens (`{h1}`, `{n}`), `resetOn`, and `counterFormat`.
+Numbering is per resource type and respects each type's reset scope and counter format — see [Configuration › Resource types](https://postext.dev/en/docs/configuration.md#resource-types) for the template tokens (`{h1}`, `{n}`), `resetOn`, and `counterFormat`.
 
-Only what the text references is counted: a resource that only a design draws (an image element of a chapter opener, say) gets no number and leaves the counter as it was. And `{h1}` counts every level-1 heading whose style is not `numbered: false`, even one whose `numberingTemplate` is empty, so an article whose only H1 is its title numbers its figures 1.1, 1.2… by default. [Configuration › What is numbered](Configuration-Resources#what-is-numbered) has both rules and the settings for Figure 1, 2….
+Only what the text references is counted: a resource that only a design draws (an image element of a chapter opener, say) gets no number and leaves the counter as it was. And `{h1}` counts every level-1 heading whose style is not `numbered: false`, even one whose `numberingTemplate` is empty, so an article whose only H1 is its title numbers its figures 1.1, 1.2… by default. [Configuration › What is numbered](https://postext.dev/en/docs/configuration.md#what-is-numbered) has both rules and the settings for Figure 1, 2….
 
 ### Placement
 
@@ -893,6 +936,7 @@ Each resource has a **placement** that decides where its float lands, resolved p
 | `width`, `align` | `0 < width < 1`; `"left"` · `"center"` · `"right"` | A resource narrower than its slot: `width` is the fraction of the column (or page) width it takes, `align` where it sits in the slot (a small table centred in its column; a page-wide band whose picture spans one column). A picture narrower than its slot — a bitmap smaller than the column, or one `layout.fitFiguresToPage` shrank — also sits there per `align`, under a caption that keeps the slot's measure. Floats and inline `::resource` embeds alike. |
 | `captionSide` | `true` · `false` | In a one-and-a-half layout whose side column is reserved for floats (`layout.sideColumnRole: 'floats'`), a `"column"` float with `captionSide` keeps its body in the main column and sets its caption (and note) in the side column, level with the figure's top — or its bottom for a bottom float; the side column gives up that band. A page without such a column keeps the caption under the figure. |
 | `span` | `"column"` · `"page"` | Occupy a single column, or break the column flow and span the full content width across all columns. In a single-column layout the two are identical. |
+| `columns` | a whole number, default `1` | On a page of several columns, a `"column"` float across that many adjacent columns, gutters included: a picture across two of a newspaper's five columns. It takes the head of a run of empty columns that start level, or the foot of the citing column and of the empty columns after it. As many columns as the page has, or more, make it a page-span float. Ignored by `"page"` and `"side"` spans, by a turned resource and by an inline (`"here"`) embed; `captionSide` applies only to a float one column wide. Since postext 1.18. |
 | `rotate` | `"ccw"` · `"cw"` | Set the resource turned a quarter turn — a landscape table in a portrait book. `"ccw"` turns it counter-clockwise, its top facing the left edge of the page (the reader turns the book clockwise), the usual convention; `"cw"` the other way. A turned resource is always a page-span float on a page of its own: it is laid out along the height of the content area, rounded down to whole lines of the baseline grid and less one body line, the float gap every float band keeps (a 237 mm text area on a 14 pt grid holds 47 lines, 232.1 mm, so the resource gets 46 of them, 227.2 mm), sits flush to the spine when the margins are mirrored (flush left otherwise), and a table too wide for one page is cut between rows and continues, turned, on the following pages with its header repeated, exactly like an upright table taller than a page. A turned figure is scaled to fit the page. Ignored for an inline (`"here"`) embed. |
 
 A float goes into the **first free slot after its first reference**, in reading order: the bottom of the column the reference sits in, then the top and the bottom of the next empty column of the same page, then the bands of the next page the flow opens (a page-span float takes the bottom of the page when every column still has room for it, else a band of the next page). A page an inline figure or table opens counts too: a float waiting for that page takes its head, above the figure or table, when both fit on it; when they do not, the figure or table keeps the page and the float waits for the next one. Up to postext 1.4 such a page was skipped, and the float waited for the page after it even when both fitted. It is never shrunk, and it never lands before its reference. Floats of one numbering sequence appear in reference order: a figure that fits nowhere on a page holds up the figures behind it (a waiting table does not hold up a figure, nor the other way round), so figure 12 never appears before figure 11. A table that would otherwise wait is cut instead: offered the head of an empty column, it takes the rows that fit and continues in the next slot — the column beside it or the next page — with its header rows repeated (see `tableStyle.overflow`).
@@ -901,9 +945,9 @@ Floats never escape their chapter: at a chapter opener (a heading level with `br
 
 Float bands are corrected against the baseline grid so the surrounding text keeps the page-wide vertical rhythm. A **top** band grows its bottom margin to the next grid line, so the text below the float stays aligned with the neighbouring columns and the facing page. A **bottom** float is anchored so its caption's last line shares a baseline with the last text line of the other columns (captionless content aligns its bottom edge to the last grid slot) — full pages therefore end at the same height across columns and across facing pages.
 
-On the closing page of a chapter — and of the document — nothing follows the page-wide figures and tables set below the last band of text, so they move up to sit one float gap under it, stacked in their order, instead of leaving white between the text and a figure at the page foot. That holds for a `position: 'bottom'` float too. To keep them at the foot, as on every other page, set `layout.hugClosingFloats: false` (see [Configuration › Layout](Configuration-Page-and-Layout#layout)). Pages with a side column never move them.
+On the closing page of a chapter — and of the document — nothing follows the page-wide figures and tables set below the last band of text, so they move up to sit one float gap under it, stacked in their order, instead of leaving white between the text and a figure at the page foot. That holds for a `position: 'bottom'` float too. To keep them at the foot, as on every other page, set `layout.hugClosingFloats: false` (see [Configuration › Layout](https://postext.dev/en/docs/configuration.md#layout)). Pages with a side column never move them.
 
-All three backends — the canvas preview, the HTML viewer, and the PDF output — render resources. In the HTML backend, image payloads live out-of-band, so the host supplies them through the `resourceImageUrl(fileId)` resolver option; when the resolver is missing (or returns nothing for a file), the resource renders as a neutral placeholder box so the layout stays stable. A video's own file comes through `resourceVideoUrl(fileId)` the same way (see [Videos](#videos)).
+All three backends — the canvas preview, the HTML viewer, and the PDF output — render resources. In the HTML backend, image payloads live out-of-band, so the host supplies them through the `resourceImageUrl(fileId)` resolver option; when the resolver is missing (or returns nothing for a file), the resource renders as a neutral placeholder box so the layout stays stable. A video's own file comes through `resourceVideoUrl(fileId)` the same way (see [Videos](https://postext.dev/en/docs/document-format.md#videos)).
 
 #### Where a float can land
 
@@ -941,22 +985,42 @@ Only a picture with a safe area is ever cropped. The engine may then show it at 
 The engine uses that room in three places:
 
 - **The room left in a column.** An inline picture (`position: 'here'`) a little too tall for the room left in its column, including one whose caption would run past the foot of the page, is cropped within its safe area to stay there, instead of moving on to the next column or page and leaving this one short.
-- **Pages shorter than the figure.** With `layout.fitFiguresToPage`, a picture too tall for the page is first cropped within its safe area, keeping its width, and only scaled down if it is still too tall (see [Configuration › Layout](Configuration-Page-and-Layout#layout)).
-- **Column balancing.** A picture with a safe area set inline in a short column, or floated at the head or the foot of that column over that column alone, grows by whole baseline-grid lines to fill the column's empty lines. A taller picture leaves no visible hole, so this lever, `flexFigure`, is tried right after the box closing the column and before any space is added above headings or after lists. A float at the head of a column on a chapter's closing page or in a closing band does not grow, since those column heads stay level (see [Configuration › Column balancing](Configuration-Text#column-balancing)).
+- **Pages shorter than the figure.** With `layout.fitFiguresToPage`, a picture too tall for the page is first cropped within its safe area, keeping its width, and only scaled down if it is still too tall (see [Configuration › Layout](https://postext.dev/en/docs/configuration.md#layout)).
+- **Column balancing.** A picture with a safe area set inline in a short column, or floated at the head or the foot of that column over that column alone, grows by whole baseline-grid lines to fill the column's empty lines. A taller picture leaves no visible hole, so this lever, `flexFigure`, is tried right after the box closing the column and before any space is added above headings or after lists. A float at the head of a column on a chapter's closing page or in a closing band does not grow, since those column heads stay level (see [Configuration › Column balancing](https://postext.dev/en/docs/configuration.md#column-balancing)).
 
-The VDT records the crop on the resource block: `bodySource` is the part of the picture shown in `bodyRect`, in the same fractions (absent when the whole picture fills it), and `bodyFlex` gives the px the body could still shrink and grow and the px the levers already changed it by (`{ shrink, grow, delta }`). The canvas preview and the PDF clip to the body and draw the whole picture at its uncropped size; the HTML viewer and fixed-layout EPUB set the image with `object-fit: cover` and a matching `object-position`; a reflowable EPUB, which has no page to fill, shows the whole picture. A host that draws pictures itself can use the helpers `postext` exports: `resourceSafeArea` and `normalizeSafeArea` (the area as the engine reads it, or `undefined`), `safeAreaHeightRange` (the shortest and tallest body at a width), `safeAreaSource` (the part shown at a given height) and `uncroppedPictureBox` (where to draw the whole picture before clipping), with the type `ResourceSafeArea`. In the Sandbox the field is **Safe area** on a picture in the [Resources panel](Sandbox#resources-panel).
+The VDT records the crop on the resource block: `bodySource` is the part of the picture shown in `bodyRect`, in the same fractions (absent when the whole picture fills it), and `bodyFlex` gives the px the body could still shrink and grow and the px the levers already changed it by (`{ shrink, grow, delta }`). The canvas preview and the PDF clip to the body and draw the whole picture at its uncropped size; the HTML viewer and fixed-layout EPUB set the image with `object-fit: cover` and a matching `object-position`; a reflowable EPUB, which has no page to fill, shows the whole picture. A host that draws pictures itself can use the helpers `postext` exports: `resourceSafeArea` and `normalizeSafeArea` (the area as the engine reads it, or `undefined`), `safeAreaHeightRange` (the shortest and tallest body at a width), `safeAreaSource` (the part shown at a given height) and `uncroppedPictureBox` (where to draw the whole picture before clipping), with the type `ResourceSafeArea`. In the Sandbox the field is **Safe area** on a picture in the [Resources panel](https://postext.dev/en/docs/sandbox.md#resources-panel).
 
-Recipe Nº 116 in the Cookbook, [Photos that grow to fill a short column](https://postext.dev/en/cookbook/photos-fill-short-columns), sets a two-column magazine feature twice, without and with safe areas, so you can compare the pages one beside the other.
+Recipe Nº 116 in the Cookbook, [Photos that grow to fill a short column](https://postext.dev/en/cookbook/photos-fill-short-columns.md), sets a two-column magazine feature twice, without and with safe areas, so you can compare the pages one beside the other.
+
+### Speaker anchors and avoid zones
+
+A picture that is a comic panel's art can also say where its people are, for the lettering (see [Comics](https://postext.dev/en/docs/document-format.md#comics)). `anchors` lists one point per speaker and `avoid` the regions no balloon covers, both in fractions of the picture like the safe area:
+
+```ts
+const radio: Resource = {
+  id: 'lh-radio', typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
+  bitmap: { fileId: 'lh-radio.jpg', format: 'jpeg', width: 1000, height: 1000 },
+  safeArea: { x: 0, y: 0.36, width: 0.62, height: 0.56 },
+  anchors: [
+    // the keeper: mouth, head (for thought balloons) and face
+    { id: 'tomas', x: 0.345, y: 0.52, head: { x: 0.38, y: 0.44 }, face: { x: 0.29, y: 0.4, width: 0.16, height: 0.18 } },
+  ],
+  avoid: [{ x: 0, y: 0.44, width: 0.22, height: 0.26 }], // the radio
+};
+```
+
+An anchor's `id` is the speaker key of the script (`tomas: …`), or `sfx` for the point the panel's sound effects gather at; `x` and `y` are the mouth a speech balloon's tail points at, `head` the point a thought balloon's bubbles point at (the mouth when unset) and `face` a rectangle no balloon covers. The engine maps every point through the panel's crop and mirror, so a tail stays on its speaker whatever shape the panel takes; an anchor outside the safe area raises `comicAnchorOutsideSafeArea`, because a crop may cut it off. Anchors belong to the picture and serve every translation of the comic. Only comic panels read them; a figure ignores them. In the Sandbox they are marked in the **Safe area & lettering** dialog of the [Resources panel](https://postext.dev/en/docs/sandbox.md#resources-panel).
 
 ### Videos
 
-A **video** resource (`kind: 'video'`) is a YouTube or Vimeo video, or a video file of your own (MP4, WebM). It is placed, captioned, floated and cited like a picture, and numbered in a sequence of its own: the built-in `video` type prints *Video 1.1*, *Video 1.2*… beside *Figure 1.1* and *Table 1.1* (see [Configuration › Resource types](Configuration-Resources#resource-types)). Each output shows it as it can:
+A **video** resource (`kind: 'video'`) is a YouTube or Vimeo video, or a video of your own: a file kept in the book (MP4, WebM) or one at a web address, a file on a server or an **HLS stream** (an `.m3u8` playlist). It is placed, captioned, floated and cited like a picture, and numbered in a sequence of its own: the built-in `video` type prints *Video 1.1*, *Video 1.2*… beside *Figure 1.1* and *Table 1.1* (see [Configuration › Resource types](https://postext.dev/en/docs/configuration.md#resource-types)). Each output shows it as it can:
 
 | Output | What it shows |
 | --- | --- |
-| Canvas, PDF, Folio | The **poster**, a frame of the video, with a play mark and a QR code that opens the video ([Configuration › Video style](Configuration-Resources#video-style)). In the PDF the poster is also a link to the video. |
-| HTML viewer | The video's **player**: YouTube's or Vimeo's, or the browser's HTML5 player for a file. With `videoStyle.html: 'poster'` it shows the printed poster instead. |
-| EPUB | A file plays in the reading system's own player, packed in the book or read from its production address. A YouTube or Vimeo video is its poster, linked to the video: an EPUB may not embed a web page's player. |
+| Canvas, PDF | The **poster**, a frame of the video, with a play mark and a QR code that opens the video ([Configuration › Video style](https://postext.dev/en/docs/configuration.md#video-style)). In the PDF the poster is also a link to the video. |
+| Folio | The poster, as printed. A click on it plays the video **on the page itself**, and it goes on playing while the leaf turns (see [Videos on Folio's pages](https://postext.dev/en/docs/document-format.md#videos-on-folios-pages) below). YouTube and Vimeo videos stay posters. |
+| HTML viewer | The video's **player**: YouTube's or Vimeo's, or the browser's HTML5 player for a file or an address. An HLS stream plays natively in Safari and in recent Chrome; elsewhere the host attaches a player such as hls.js, as the Sandbox does. With `videoStyle.html: 'poster'` it shows the printed poster instead. |
+| EPUB | A file plays in the reading system's own player, packed in the book or read from its production address. A YouTube or Vimeo video is its poster, linked to the video: an EPUB may not embed a web page's player. An HLS stream is its linked poster too: an HLS playlist is no media type an EPUB may play. Where the reading system runs scripts, the files of one page or chapter keep to `player.exclusive`: starting one pauses the others it does not play alongside. |
 
 ```ts
 const talk: Resource = {
@@ -977,51 +1041,154 @@ The text cites a video as it cites a figure: `:ref{id="keeper-talk"}` prints *Vi
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `source` | `'youtube'` · `'vimeo'` · `'file'` | Where the video plays from. |
-| `url` | `string` | YouTube or Vimeo: the video's address, in any form (a watch page, `youtu.be`, Shorts, an embed link, `youtube-nocookie.com`; a Vimeo page, channel page or unlisted link with its hash). A file: its **production address**, where the published book will find it. |
-| `fileId`, `format` | `string` | A file: the uploaded video, stored out of band like a bitmap, and its format (`'mp4'`, the default, `'webm'`, `'ogv'`, `'mov'`). |
+| `source` | `'youtube'` · `'vimeo'` · `'file'` | Where the video plays from: a YouTube or Vimeo page, or a video of your own (`'file'`), uploaded or at an address. |
+| `url` | `string` | YouTube or Vimeo: the video's address, in any form (a watch page, `youtu.be`, Shorts, an embed link, `youtube-nocookie.com`; a Vimeo page, channel page or unlisted link with its hash). A file: its **production address**, where the published book will find it. A video of your own with no file of its own plays from this address: an MP4 or WebM on a server, or an HLS stream (`…/master.m3u8`). |
+| `fileId`, `format` | `string` | A file: the uploaded video, stored out of band like a bitmap, and its format: `'mp4'`, `'webm'`, `'ogv'`, `'mov'`, or `'hls'` for an HLS stream. Without a format, the address's extension tells it (`.m3u8` is `'hls'`), else `'mp4'`. |
 | `poster` | `{ fileId, format, width, height }` | The poster frame, a bitmap. |
 | `width`, `height`, `duration` | `number` | The video's frame size in px (its ratio when there is no poster) and length in seconds. |
 | `posterTime` | `number` | The second of a file's frame used as the poster, kept so it can be picked again. |
 | `start`, `end` | `number` | Play from `start` to `end` seconds. The QR code and the PDF link start at `start` too. |
 | `player` | `VideoPlayerOptions` | This video's player options, laid over `videoStyle.player`. |
 
-**The poster.** It is set at the measure of its slot (or the `placement.width` fraction of it), in its own ratio, whatever its pixel size: a screen-sized frame is enlarged rather than printed small. Like a bitmap it can carry a [safe area](#safe-area) and follow `placement.align`. A video without a poster prints a dark box in the video's ratio (16:9 when nothing says) with its overlays, and raises a `videoWithoutPoster` content warning. In the Sandbox the poster of a YouTube or Vimeo video is fetched from the platform when its address is entered, and a file's is a frame you pick in the video.
+**The poster.** It is set at the measure of its slot (or the `placement.width` fraction of it), in its own ratio, whatever its pixel size: a screen-sized frame is enlarged rather than printed small. Like a bitmap it can carry a [safe area](https://postext.dev/en/docs/document-format.md#safe-area) and follow `placement.align`. A video without a poster prints a dark box in the video's ratio (16:9 when nothing says) with its overlays, and raises a `videoWithoutPoster` content warning. In the Sandbox the poster of a YouTube or Vimeo video is fetched from the platform when its address is entered, and a file's is a frame you pick in the video.
 
-**The address.** The QR code and the PDF link open the video's page, `https://youtu.be/<id>` or `https://vimeo.com/<id>`, from `start`. A file has no page: they open its production address. Without one, print gets no QR code and no link (`videoWithoutUrl`), and an HTML or EPUB output that does not carry the file shows the poster. A YouTube or Vimeo address that names no video of that platform raises `videoUrlInvalid`; the poster is shown in place of a player.
+**The address.** The QR code and the PDF link open the video's page, `https://youtu.be/<id>` or `https://vimeo.com/<id>`, from `start`. A file has no page: they open its production address, which is also where a video with no file of its own plays from (an MP4 on a server, an HLS stream). Without one, print gets no QR code and no link (`videoWithoutUrl`), and an HTML or EPUB output that does not carry the file shows the poster. A YouTube or Vimeo address that names no video of that platform raises `videoUrlInvalid`; the poster is shown in place of a player.
 
-**The players.** The player options (controls, download button, full screen, speed menu, picture in picture, casting, autoplay, a muted start, loop, preload, privacy-enhanced embeds) are set for the whole book in `videoStyle.player` and for one video in `video.player`; each player honours what it can (see [Configuration › Video style](Configuration-Resources#video-style)). The HTML backend takes the playable URL of a file through the `resourceVideoUrl(fileId)` option, as it takes pictures through `resourceImageUrl`, and falls back to the production address. Its `videos: { files, streams }` option chooses between player and poster per source, over `videoStyle.html`; the EPUB writer uses it. In a right-to-left book the player and the poster's overlays are turned back like a picture, so the QR code reads.
+**The players.** The player options (controls, download button, full screen, speed menu, picture in picture, casting, autoplay, a muted start, loop, preload, privacy-enhanced embeds) are set for the whole book in `videoStyle.player` and for one video in `video.player`; each player honours what it can (see [Configuration › Video style](https://postext.dev/en/docs/configuration.md#video-style)). The HTML backend takes the playable URL of a file through the `resourceVideoUrl(fileId)` option, as it takes pictures through `resourceImageUrl`, and falls back to the production address. Its `videos: { files, streams, hls }` option chooses between player and poster per source, over `videoStyle.html` (`hls`, a video played from an HLS address, follows `files` unless set); the EPUB writer uses it. A `<video>` that plays an HLS address carries `data-pt-hls`, so a host can give it a player in browsers without native HLS (Safari and recent Chrome play it as it is). In a right-to-left book the player and the poster's overlays are turned back like a picture, so the QR code reads.
 
-**In the VDT.** The resource block of a video has `kind: 'video'`, its poster as `fileId` / `format` (drawn like a bitmap), and `video` (`VDTResourceVideo`): the `link` a reader is sent to, the YouTube or Vimeo `embedUrl` with the player options applied, a file's `fileId` and `mimeType`, the `start` / `end` range, the resolved `player`, `linkPoster`, `html`, and the overlays `playMark` and `qr` (the QR modules as rows of `'0'` / `'1'`), with rects relative to the body's top-left corner. A host drawing videos itself can use the helpers `postext` exports: `parseVideoUrl`, `videoWatchUrl`, `resourceVideoLink`, `videoEmbedUrl`, `videoEmbedAllow`, `videoElementAttributes`, `mediaFragment`, `videoMimeType`, `youtubePosterUrls`, `encodeQr`, `layoutVideo`, `playMarkTriangle` and `qrModuleRuns`.
+**In the VDT.** The resource block of a video has `kind: 'video'`, its poster as `fileId` / `format` (drawn like a bitmap), and `video` (`VDTResourceVideo`): the `link` a reader is sent to, the YouTube or Vimeo `embedUrl` with the player options applied, a file's `fileId`, the `mimeType` of a video of your own (of its file or of its address alone, `application/vnd.apple.mpegurl` for HLS), the `start` / `end` range, the resolved `player`, `linkPoster`, `html`, and the overlays `playMark` and `qr` (the QR modules as rows of `'0'` / `'1'`), with rects relative to the body's top-left corner. A host drawing videos itself can use the helpers `postext` exports: `parseVideoUrl`, `videoWatchUrl`, `resourceVideoLink`, `videoEmbedUrl`, `videoEmbedAllow`, `videoElementAttributes`, `mediaFragment`, `videoMimeType`, `videoFormatOfUrl`, `resourceVideoFormat`, `isHlsMimeType`, `HLS_MIME_TYPE`, `youtubePosterUrls`, `encodeQr`, `layoutVideo`, `playMarkTriangle` and `qrModuleRuns`.
 
-**In a bundle.** A `.postext` carries a file (`resources/<id>.mp4`) and the poster (`resources/<id>.poster.jpg`): the manifest entry names them in `file` and `poster`, gives the poster's size in `width` / `height`, and keeps the rest in `video` without file ids. `bundleVideoUrl(bundle)` is the `resourceVideoUrl` resolver over a bundle's files.
+**In a bundle.** A `.postext` carries a file (`resources/<id>.mp4`) and the poster (`resources/<id>.poster.jpg`): the manifest entry names them in `file` and `poster`, gives the poster's size in `width` / `height`, and keeps the rest in `video` without file ids. `bundleVideoUrl(bundle)` is the `resourceVideoUrl` resolver over a bundle's files. A video played from an address alone carries no file: its entry has only the poster. In a bilingual bundle a language can give a video its own `poster` and `video` (another cut, at its own address) in `localized[…].resources`.
 
-Two Cookbook recipes set videos: Nº 131, [A film club programme with QR codes on the posters](https://postext.dev/en/cookbook/film-club-video-qr), prints each film as a title card with a play mark and a QR code, and Nº 132, [A lab sheet whose clips play on screen and in the EPUB](https://postext.dev/en/cookbook/pendulum-lab-video-players), sets the player options for the HTML edition and packs its own clips in a fixed-layout EPUB.
+#### Videos on Folio's pages
+
+In the [3D book](https://postext.dev/en/docs/configuration.md#a-3d-book-postext-folio) a video of your own plays on the page it is printed on. A click on the poster starts it there, whatever the pointer does on the book (turning pages, orbiting the view or selecting text): the page's shader draws the video's frames over the poster, so the picture bends and curls with the paper while the leaf is turned, and it goes on playing during the turn. A click on a playing video pauses it, a click on a paused one resumes it, and Space or Enter does the same for the first video on the open spread. Starting another video stops the one playing (it goes back to its poster), and a video stops when the book comes to rest on a spread that no longer shows it, or at its `end`. The pointer turns into a hand over a video it can play; a drag that starts on one still turns the page or the view. A video set to play on its own (`video.player.autoplay`) starts by itself the first time the book comes to rest on its spread, once the book has settled (a host laying it out in steps included), and never again in that viewer.
+
+A video that plays alongside the others (`video.player.exclusive: false`, since postext 1.18) changes both rules. Starting it stops only the exclusive videos, so several such videos play at once; starting an exclusive video stops it too. With `autoplay` it starts, muted, each time the book comes to rest on its spread, and stops when the spread is turned away: the silent loops (`loop`) of a page run together every time the reader turns to it.
+
+- **What plays.** A file (the host turns its `fileId` into a URL with the `videoUrl` option, an object URL in the Sandbox) or, without one, its address: MP4, WebM or an HLS stream. An HLS stream plays through [hls.js](https://github.com/video-dev/hls.js) wherever the browser has Media Source Extensions (loaded on the first play; an optional peer dependency of `postext-folio`), capped at the variant nearest the picture's size on screen, so a picture a few hundred pixels tall never pulls a 4K variant; the browser's own HLS is the fallback. Its requests carry a `pt-cors` query of their own, so the browser's cache never hands them a copy another player fetched without CORS. YouTube and Vimeo play in iframes, which WebGL cannot draw: a click on their poster turns the page as anywhere else.
+- **Cross-origin reads.** WebGL draws a video only when its server allows the read (CORS, `Access-Control-Allow-Origin`). A video that cannot be read stays a poster, and `onVideo` hears `error`.
+- **Sound.** The click lets the video play with its sound; a browser that still refuses gets it muted. A video that starts on its own has its sound once the reader has clicked or typed on the page (turning to it counts); before that it starts muted, and a click on it unmutes it before the next one pauses it. `video.player.muted` starts it muted, `loop` plays it again, and `start` / `end` give the part that plays.
+- **On every page.** The picture is drawn where the layout puts it: turned with a rotated resource, upright on a vertical page, and unmirrored in a right-to-left book, like the poster. A poster cropped within its [safe area](https://postext.dev/en/docs/document-format.md#safe-area) crops the video the same way.
+- **Without WebGL2**, or with reduced motion, the video plays in an HTML `<video>` laid over the page.
+
+```ts
+const book = createFolioFromDocument(container, doc, {
+  // An uploaded video's playable URL (an object URL over its bytes).
+  videoUrl: (fileId) => urls.get(fileId),
+  onVideo: ({ resourceId, state }) => console.log(resourceId, state), // playing | paused | stopped | error
+});
+book.stopVideo();
+```
+
+`videos: false` turns it off. `toggleVideoAt({ page, x, y })` does what a click there does, and `pageVideoSpots(page, doc)` lists where each video lies on a page, for a host that draws its own controls.
+
+Two Cookbook recipes set videos: Nº 131, [A film club programme with QR codes on the posters](https://postext.dev/en/cookbook/film-club-video-qr.md), prints each film as a title card with a play mark and a QR code, and Nº 132, [A lab sheet whose clips play on screen and in the EPUB](https://postext.dev/en/cookbook/pendulum-lab-video-players.md), sets the player options for the HTML edition and packs its own clips in a fixed-layout EPUB.
+
+## Comics
+
+Comic pages, strips and spreads are written in two fenced blocks whose bodies the engine reads itself, line by line: `:::page` and `:::strip`. Inside them, `::panel` lines start the panels and script lines letter them. The guide, with the layout rules, the lettering and the outputs, is [Comics](https://postext.dev/en/docs/comics.md); the settings are in [Configuration › Comics](https://postext.dev/en/docs/configuration.md#comics).
+
+### `:::page`
+
+```md
+:::page{split="30 [30 | 20 | *] / *" gutter=4mm}
+::panel{art=lh-arrive}
+caption: Every summer, Maya spent a week at the lighthouse.
+maya: Grandpa! I'm here!
+::panel{art=lh-radio focus="40% 50%"}
+tomas: Just in time.
+::panel{art=lh-maya}
+maya{thought}: That valve looks loose…
+::panel{art=lh-beam bleed}
+sfx{rotate=-8}: KRAK
+:::
+```
+
+A `:::page` block is one comic page: it opens a fresh page, takes all of it, and the text after its closing `:::` starts on the next page. Its attributes are `split` (how the page is cut into cells: sizes in percent separated by `/` for tiers and `|` for panels side by side, a bracketed list to cut a cell again, `*` for the rest, `a~b` for a slanted line), `gutter` (one length, or two: between tiers and between panels; a bare number is in millimetres), `style` (a named panel style), `bleed`, `direction` (`ltr` or `rtl`, also written `dir`) and `spread` (see [Spreads](https://postext.dev/en/docs/document-format.md#spreads)). Without `split` the panels are stacked in equal tiers. Markdown blocks, containers and directives are not read inside the block; `<!-- comments -->` are.
+
+### Panels
+
+A line `::panel{…}` starts a panel, which fills the next cell in reading order and runs to the next `::panel` line or the closing fence:
+
+| Attribute | Effect |
+| --- | --- |
+| `art=<id>` | The picture: a bitmap or SVG resource. Without it the panel is empty. |
+| `fit=cover`, `fit=contain` | Crop the picture to fill the cell (never into its safe area), or show it whole. |
+| `focus="x% y%"` | The point to keep centred where the safe area leaves room. |
+| `style=…`, `border=none`, `border=0.5mm`, `bg=#hex` | A named panel style, the border, the background (a colour, a palette id or `none`). |
+| `bleed`, `bleed="top start"`, `bleed=false` | Run the sides that touch the frame out to the trim and the bleed. |
+| `pad="…"` | Make the panel smaller than its cell: one to four lengths or percentages (top, end, bottom, start). |
+| `inset="x y w h"` | Lay the panel over the previous one, at that box in percentages of it, instead of giving it a cell. |
+| `pop=<id>` | A transparent cut-out drawn over the border with the art's crop (a broken border). |
+| `mirror`, `mirror=false` | Flip the picture, or keep it as drawn on a mirrored page. |
+| `alt="…"`, `id=…` | The text alternative (else the resource's `altText`) and an anchor id. |
+
+### Script lines
+
+Each line of a panel is one balloon, caption or sound effect, written `key{attributes}: text`:
+
+```md
+maya: Grandpa! I'm here!
+tomas{whisper}: Shh. Listen.
+caption{at=bottom-end}: Three streets away.
+sfx{at="62% 40%" rotate=-8 size=1.4}: KRAK
+ben{tail=start}: (from off the panel) Over here!
+sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
+maya: This line goes on
+  on the next line,\
+  and breaks here.
+```
+
+- The **key** is a speaker id (letters, digits, `_`, `.`, `-`), the same in every translation; `caption`, `sfx` and `note` are reserved. The colon may be the full-width `：`.
+- A bare word in the braces is a **balloon style** (`thought`, `whisper`, `shout`, `radio`, `inner` or one of `comics.balloonStyles`); `style=` says the same.
+- `at` pins the balloon: a point in percentages of the panel's picture (`at="62% 40%"`), or a corner or edge (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` points the tail at a point of the picture; `tail=none` drops it and `tail=top|bottom|start|end` points it off the panel. `join` and `join=false` join the balloon to the previous one of the same speaker or keep it apart; `break` lets it cross the border, and the crossing is not reported as an overflow. `rotate` (degrees), `size` (a scale, for sound effects), `color` and `font` change its lettering.
+- `vertical` and `horizontal` (or `mode=vertical`, `mode=horizontal`) set the line's writing mode over the book's: an untranslated `ドン` set in a column in a horizontal edition, a sign written across set in a row in a vertical one. A column in a book of another language follows the rules of its own text (with kana, those of Japanese). In a vertical book a line with no Chinese or Japanese characters is set in a row anyway.
+- A line indented by two spaces or a tab continues the balloon above; a backslash at the end of a line breaks the text there. Blank lines are ignored.
+- The text is inline Markdown: emphasis (lettered bold italic), `:tcy`, `:ruby` (its reading set over the base, except over a right-to-left base), `:ltr` and `:rtl` (a run kept in its own direction). Footnotes and `:ref` marks are not read.
+
+### `:::strip`
+
+```md
+:::strip{split="* | * | *" aspect=3 span=page placement=top}
+::panel{art=pip-1}
+pip: Morning, Otto!
+::panel{art=pip-2}
+::panel{art=pip-3}
+otto: Is it?
+:::
+```
+
+A `:::strip` has the body of a page but sits in the text as one unbreakable box, cut into panels: `span` (`column`, the default, or `page`), `placement` (`here`, the default, where it is written; or `top`, `bottom`, `auto`, floated like a figure), and its size, either `height` (a length, a bare number in millimetres) or `aspect` (width over height: `3`, `4/1`, `4:1`; by default the proportions that make its panels square). A page-wide strip set `here` on a page of several columns cuts the columns where it stands, as a page-wide box does. `width` makes it narrower than the measure it spans (`60%` of it, or a length) and `align` sets it at the `start`, `center` (the default) or `end` of that measure, along the text direction. `caption="…"` sets a caption under it in the caption style; with `type=figure` (a resource type) the caption takes the type's label and number and the strip counts in that type's sequence, and with `id=…` a `:ref` names it. Without `split` the panels sit side by side. Strips are read at the top level of a chapter only.
+
+### Spreads
+
+`:::page{spread}` lays one page across two facing pages: the split covers both text areas joined at the spine, without their inner margins, and a panel may cross the spine. The spread opens on an even page, after a blank page when needed. See [Comics › Spreads](https://postext.dev/en/docs/comics.md#spreads).
 
 ## What is NOT supported
 
 Postext does not recognise the following CommonMark features. They are either treated as plain text (and therefore will appear literally in the output) or silently dropped:
 
 - **Setext-style headings** — the `===` / `---` underline form. Use ATX (`#`) headings.
-- **Fenced or indented code blocks** — ` ``` ` or `~~~` fences and 4-space indentation. The lines inside are read as ordinary Markdown, not kept as a listing: lines with no blank line between them join into one paragraph and lose their leading spaces, a line that starts with `#` and a space becomes a heading (`#!/usr/bin/env` stays text) and one that starts with `-` or `1.` and a space a list item, a pair of `$` signs becomes a formula, and the fence lines print as text: a ` ``` ` fence as one backtick, the opening one followed by the info string (`` `bash``), and a `~~~` fence as one small `~` set as a subscript. To set a listing, write each line as a paragraph of its own (a blank line between lines) inside a `:::paragraphs` block whose paragraph style sets a monospaced `fontFamily`, and wrap each line in backticks, which keep `#`, `$`, `*` and the rest as written. Ordinary spaces at the start of a line are dropped and a run of them inside a line shrinks to one, inside the backticks too, so indent and align with no-break spaces (U+00A0) and put them inside the backticks: one before the opening backtick is dropped as well. Inline code is recognised, but it has no code face: see [Inline formatting](#inline-formatting).
+- **Fenced or indented code blocks** — ` ``` ` or `~~~` fences and 4-space indentation. The lines inside are read as ordinary Markdown, not kept as a listing: lines with no blank line between them join into one paragraph and lose their leading spaces, a line that starts with `#` and a space becomes a heading (`#!/usr/bin/env` stays text) and one that starts with `-` or `1.` and a space a list item, a pair of `$` signs becomes a formula, and the fence lines print as text: a ` ``` ` fence as one backtick, the opening one followed by the info string (`` `bash``), and a `~~~` fence as one small `~` set as a subscript. To set a listing, write each line as a paragraph of its own (a blank line between lines) inside a `:::paragraphs` block whose paragraph style sets a monospaced `fontFamily`, and wrap each line in backticks, which keep `#`, `$`, `*` and the rest as written. Ordinary spaces at the start of a line are dropped and a run of them inside a line shrinks to one, inside the backticks too, so indent and align with no-break spaces (U+00A0) and put them inside the backticks: one before the opening backtick is dropped as well. Inline code is recognised, but it has no code face: see [Inline formatting](https://postext.dev/en/docs/document-format.md#inline-formatting).
 - **HTML passthrough** — raw `<tags>` are not interpreted. MDX-style tags are not supported either; Postext source is pure markdown.
 - **Horizontal rules** — `---`, `***`, `___`.
 - **Tables** — pipe tables are not parsed. Tables are modeled as structured resources on `PostextContent.resources`.
 - **Reference-style links** — `[text][id]` plus a definition block.
 - **Autolinks** — `<https://example.com>`.
 - **Strikethrough** — `~~text~~`. The strikethrough renderer is currently reserved for completed task items.
-- **Margin notes** — not implemented, and `PostextContent.notes`, which the types accept, is ignored by the engine. Footnotes and chapter-end notes are written with `[^id]` (see [Footnotes](#footnotes)); up to postext 1.5 they had to be set as text.
+- **Margin notes** — not implemented, and `PostextContent.notes`, which the types accept, is ignored by the engine. Footnotes and chapter-end notes are written with `[^id]` (see [Footnotes](https://postext.dev/en/docs/document-format.md#footnotes)); up to postext 1.5 they had to be set as text.
 
 This list will shrink over time. Until then, anything not explicitly listed in the supported section above should be assumed to be literal text.
 
-Beyond the syntax, Arabic and the other right-to-left scripts are set right to left, with the bidirectional algorithm and right binding (see [Arabic layout](Arabic-Layout)). Chinese is set across the page and down it, with the line breaking, punctuation widths, justification between characters, marks, ruby and warichu its region expects (see [Chinese layout](Chinese-Layout)). Japanese is set with its own rules, kinsoku, yakumono spacing, furigana, emphasis marks, kanbun marks and notes (see [Japanese layout](Japanese-Layout)); Korean goes through the same composer with the mainland Chinese rules. Hyphenation patterns ship for eight languages, and built-in labels for those eight, Chinese, Japanese and Arabic. See [Languages and scripts](Configuration-Text#languages-and-scripts).
+Beyond the syntax, Arabic and the other right-to-left scripts are set right to left, with the bidirectional algorithm and right binding (see [Arabic layout](https://postext.dev/en/docs/arabic-layout.md)). Chinese is set across the page and down it, with the line breaking, punctuation widths, justification between characters, marks, ruby and warichu its region expects (see [Chinese layout](https://postext.dev/en/docs/chinese-layout.md)). Japanese is set with its own rules, kinsoku, yakumono spacing, furigana, emphasis marks, kanbun marks and notes (see [Japanese layout](https://postext.dev/en/docs/japanese-layout.md)); Korean goes through the same composer with the mainland Chinese rules. Hyphenation patterns ship for eight languages, and built-in labels for those eight, Chinese, Japanese and Arabic. See [Languages and scripts](https://postext.dev/en/docs/configuration.md#languages-and-scripts).
 
 ## Authoring conventions
 
 A few conventions make the difference between a document that parses cleanly and one that surprises you:
 
 - **Leave a blank line between blocks.** Two paragraphs separated by a blank line are two paragraphs. Two paragraphs on consecutive lines become one — every line collapses into the preceding paragraph.
-- **Extra blank lines add no space.** Three blank lines separate two blocks exactly like one. When you want more room between them, write a [`:::space`](#space) line.
+- **Extra blank lines add no space.** Three blank lines separate two blocks exactly like one. When you want more room between them, write a [`:::space`](https://postext.dev/en/docs/document-format.md#space) line.
 - **Indent a nested item to the text of the item above.** Two spaces under a bullet (`- `), three under `1. `, four under `10. `, as CommonMark nests lists; two spaces under `1.` nest too. An item nests under the nearest open item whose marker sits at least two columns to its left, so one space nests nothing and a level is never skipped, whatever the step (up to postext 1.15 the depth was `floor(spaces / 2) + 1`, and a `      1.` under `   1.` came out at level 4). A tab reaches the next multiple of four columns. Depth is capped at 5.
 - **Do not indent the first list item.** Level-1 items start at column 0. A list's first item opens level 1 however far it is indented (up to postext 1.15 its leading spaces raised the depth), so nesting needs an item above to nest under.
 - **Task markers must be in square brackets with a single space.** `[ ]`, `[x]`, `[X]` — no variations. `[*]` or `[-]` are not task markers; they render as literal text.
@@ -1082,4 +1249,4 @@ $$
 $$
 ```
 
-The same document, rendered through the layout engine, produces a structured `VDTDocument` whose pages carry each of these blocks as typed entries — see the [Architecture](Architecture) page for how blocks become geometry.
+The same document, rendered through the layout engine, produces a structured `VDTDocument` whose pages carry each of these blocks as typed entries — see the [Architecture](https://postext.dev/en/docs/architecture.md) page for how blocks become geometry.

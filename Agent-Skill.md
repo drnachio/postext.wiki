@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-05). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-05). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -35,7 +35,7 @@ with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and
 Five minutes, no code: prepare the folder, bring the vector originals, add a
 reference PDF, ask the agent, and check the result in the sandbox.
 
-> *Convert your publication to Postext with an AI agent* · Watch the tutorial · 5:10
+> *Convert your publication to Postext with an AI agent* · Watch the tutorial · 5:12
 
 **Transcript.** Everything the narrator says, with a description of what appears on screen.
 
@@ -52,15 +52,15 @@ reference PDF, ask the agent, and check the result in the sandbox.
 - 2:24 · *On screen:* The next request types out: “Use the postext-port skill to convert this book to Postext. The design is in reference.pdf, the fonts are in fonts/ and the original illustrations are in artwork/: use them instead of cutting figures out of the PDF. Start with chapter 1 only, and show me the spec sheet before you build it.” Beside it, reference.pdf, fonts/ and artwork/ light up in the folder tree as the prompt names them, and a card reading “Ch. 1” pops up. · *Narration:* Then ask for what you want, in plain words. Tell it where the reference, the fonts and the originals are, and ask it to start with a single chapter.
 - 2:37 · *On screen:* A grid of twelve dimmed book pages; the first is outlined in gold. A circular arrow counts polishing rounds on it until a tick appears, then the other eleven light up. Below: Sample chapter → Polish → Extend. · *Narration:* If the content is long, start with a sample chapter. Polish it until it's perfect, and only then extend it to the rest.
 - 2:46 · *On screen:* The agent asks “Faithful copy or redesign?”, “Which languages?” and “Print, screen, or both?”. A checklist runs through Take inventory, Measure the design, Extract the text, Fonts and images, Compare page by page and Pack the file, and the file my-book.postext appears. A third request types out: “Chapter 1 is approved. Convert the remaining chapters with the same design, compare each one with reference.pdf, and pack everything into a single .postext file.” The agent replies “✓ 12 chapters · 0 warnings · my-book.postext”. · *Narration:* The agent will ask a few questions: a faithful copy or a redesign, which languages, print or screen. Then it measures, extracts, assembles and checks. And it hands you a Postext file. Once the sample is right, extending it to the whole book is just one more request.
-- 3:14 · *On screen:* Step 05, the sandbox: “Check it, page by page.” A browser window types the address postext.dev/sandbox. The pointer clicks Books in the side bar, then New, then “Open a .postext file…”; the file flies in, “My book, 12 chapters · 184 pages” appears at the top of the list and its first pages open in the Canvas view. · *Narration:* Step five: open the Postext sandbox at postext.dev. In Books, choose New, and open your file.
+- 3:14 · *On screen:* Step 05, the sandbox: “Check it, page by page.” A browser window types the address postext.dev/sandbox. The pointer clicks Books in the side bar, then New, then “Open a .postext file…”; the file flies in, “My book, 12 chapters · 184 pages” appears at the top of the list and its first pages open in the Canvas view; the view tabs read Canvas, HTML, PDF, Folio and EPUB 3. · *Narration:* Step five: open the Postext sandbox at postext.dev. In Books, choose New, and open your file.
 - 3:24 · *On screen:* The reference page and the Postext page stand side by side, labelled Reference and Postext, and a gold line scans down both. The Checks panel opens with a badge of 3 and lists Widow (p. 4), Loose line (p. 7) and Figure does not fit (p. 9); red boxes mark each problem on the Postext page. · *Narration:* Go through it page by page, next to your reference. The Checks panel points out problems for you: widows, loose lines, figures that don't fit.
 - 3:35 · *On screen:* Two rows of page wireframes, “Reference · PDF” and “Postext · reflowed”. In the reflowed row a figure travels from the first page to the top of the second, and a dashed line links its two positions. Text: “Same rules, not the same pages. The content flows: a figure or a page break may land elsewhere.” Then an equals sign joins each pair of pages under “What must match”: Margins and baseline grid, Typography, Figure and box styles, Clean pages: no widows, even columns. A red panel marked ≠ reads “Hand-made craft decisions: not rules, so they can’t set changing content”. · *Narration:* One thing to keep in mind: the pages don't need to be identical to your PDF. Postext has learned the layout rules, and your content now flows, so a figure or a page break may land somewhere else. What should match is the quality: the same production values. When we lay out by hand, we make small craft decisions that aren't rules. And only rules can set content that keeps changing.
 - 4:03 · *On screen:* The agent window returns with a fourth request: “In the sandbox, chapter 2, page 7: the “Remember” box is split across two columns, and the running head is missing. Checks shows 3 loose lines. Fix it and pack the file again.” A screenshot is attached, screenshot-ch2-p7.png. Then a loop between Sandbox (check) and Agent (fix) runs through rounds 1 to 3 while the warning count drops from 3 to 0, and ends with a tick and “Exactly right.” · *Narration:* Then tell the agent what you see, as precisely as you can: the chapter, the page, and what's wrong. A screenshot helps. Open the new version, check again, and repeat. Each round gets closer, until it's exactly right.
 - 4:23 · *On screen:* “Not just a Postext version.” The my-book.postext file splits in two along a gold line. On the left, Content (what it says): chapters/en/02-the-cell.md, with the heading “The cell”, a sentence citing figure fig-cell and a “remember” callout. On the right, Form (how it looks): a template deduced from your original, with page 210 × 280 mm mirrored, 2 columns with a 9 mm gutter, body Lora 9.4/13.6 justified, numbered Fraunces headings, “remember” boxes with tint and rule, and figures floated to the column top. · *Narration:* And this is the best part: you haven't just made a Postext version of your content. You've separated content from form. The text lives in clean chapters. The design lives in a template, with layout rules deduced from your original.
-- 4:39 · *On screen:* Chips light up for Correct, Extend and Translate above a row of book pages: a line is highlighted and a shimmer crosses the pages, two more pages slide in, and the pages flip over to the Spanish edition. A request types out: “Add a Spanish edition: translate the chapters, captions and diagram labels, and keep the same design.” Caption: “Same rules. New content. Pages set themselves.” Then “One file, the whole book.”: a .postext icon branches to a page with crop marks (Print-ready PDF), a browser window (Web reader) and a pair of pages (Every page, set). · *Narration:* So when your content changes, when you correct it, extend it or translate it, you don't have to think about the layout. Postext sets it again, following the same rules. One file for the whole book: a print-ready PDF, a reader for the web, and pages that set themselves.
-- 5:01 · *On screen:* End card: the Postext logo, the tagline “The programmable typesetter for the web”, postext.dev, a pill reading “The prompts from this video are in the description ↓” and the footer “Open source · MIT · github.com/drnachio/postext”. · *Narration:* Postext. Open source, at postext.dev. You'll find the example prompts in the description.
+- 4:39 · *On screen:* Chips light up for Correct, Extend and Translate above a row of book pages: a line is highlighted and a shimmer crosses the pages, two more pages slide in, and the pages flip over to the Spanish edition. A request types out: “Add a Spanish edition: translate the chapters, captions and diagram labels, and keep the same design.” Caption: “Same rules. New content. Pages set themselves.” Then “One file, the whole book.”: a .postext icon branches to a page with crop marks (Print-ready PDF), an e-reader with the text reflowed to its screen (EPUB e-book), a browser window (Web reader) and a pair of pages (Every page, set). · *Narration:* So when your content changes, when you correct it, extend it or translate it, you don't have to think about the layout. Postext sets it again, following the same rules. One file for the whole book: a print-ready PDF, an EPUB e-book, a reader for the web, and pages that set themselves.
+- 5:03 · *On screen:* End card: the Postext logo, the tagline “The programmable typesetter for the web”, postext.dev, a pill reading “The prompts from this video are in the description ↓” and the footer “Open source · MIT · github.com/drnachio/postext”. · *Narration:* Postext. Open source, at postext.dev. You'll find the example prompts in the description.
 
-Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
+Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&list=PLXV_YSL9ROv0) or in the
 [Postext playlist](https://www.youtube.com/playlist?list=PLXV_YSL9ROv0).
 
 ## What the skill contains
@@ -89,7 +89,7 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
     what to ask in the brief (script, region, direction, binding), how to
     measure a grid of characters, how to read vertical PDFs, InDesign ruby
     and warichu, Word's East Asian layout and right-to-left EPUBs, and how to
-    cut CJK fonts to the book (see [Chinese layout](Chinese-Layout));
+    cut CJK fonts to the book (see [Chinese layout](https://postext.dev/en/docs/chinese-layout.md));
   - Japanese books, vertical bunko and tankōbon novels bound on the right or
     horizontal technical books: the locale that switches on the Japanese
     rules (`ja`, never a Chinese tag), what to ask (direction, grid,
@@ -97,15 +97,21 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
     area in characters and lines, furigana and bōten markup, Aozora Bunko
     texts converted with `aozora.py`, scans of public-domain editions from
     the National Diet Library, and Japanese fonts cut with their kana and
-    vertical forms (see [Japanese layout](Japanese-Layout));
+    vertical forms (see [Japanese layout](https://postext.dev/en/docs/japanese-layout.md));
   - Arabic books, modern or classical and vocalised, set right to left and
     bound on the right: the locale that turns the book, what to ask (region
     and digits, vocalisation, verse, contents at the end), how to measure a
     mirrored page, how to read Arabic from PDFs, Word and Wikisource, poems
     as `:::verse`, notes «(١)» per page, and Arabic fonts cut with their
-    joining tables (see [Arabic layout](Arabic-Layout));
+    joining tables (see [Arabic layout](https://postext.dev/en/docs/arabic-layout.md));
+  - comics, manga and newspaper strips: the split that cuts a page into
+    panels, the panel pictures with their speaker anchors and safe areas, one
+    script per language that the engine letters (balloons, captions, sound
+    effects), right-to-left manga and Arabic editions, and how to port from
+    text-free art plus translations, from lettered scans or from a script
+    with generated art (see [Comics](https://postext.dev/en/docs/comics.md));
   - the printed object: how to read the paper, binding, covers and spine of
-    the source and set them as the `folio` settings that the [Folio viewer](Sandbox#folio-tab)
+    the source and set them as the `folio` settings that the [Folio viewer](https://postext.dev/en/docs/sandbox.md#folio-tab)
     shows, checked by the linter.
 - **Scripts** (Python and Node), described in the next section.
 
@@ -113,7 +119,7 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
 
 | Script | What it does |
 | --- | --- |
-| `inventory.py` | First look at any source: geometry, fonts, styles in use, media, pages that need OCR |
+| `inventory.py` | First look at any source: geometry, fonts, styles in use, media, pages that need OCR; for a PDF printed as PDF/X, its output condition and bleed with the `print` settings that reproduce them. |
 | `measure_layout.py` | Margins, columns, gutter and leading (the baseline grid) of a PDF |
 | `pdf_extract.py` | PDF → draft chapters by *type role* (font/size/colour): reading order, paragraphs, de-hyphenation, bold/italic, super/subscripts, lists, captions |
 | `pdf_figures.py` | Cuts figures out of a PDF: photos at native resolution, SVG previews, vector PDF print masters |
@@ -122,10 +128,11 @@ Also on YouTube: [watch it there](https://youtu.be/iiqeWdm9sQE) or in the
 | `idml_extract.py` | InDesign IDML → draft chapters by paragraph style, tables and anchored images; ruby, tate-chu-yoko, emphasis marks and warichu become `:ruby`, `:tcy`, `:dots` and `:warichu`, and vertical stories and a right-to-left binding are reported |
 | `aozora.py` | Aozora Bunko text (a CP932 zip or `.txt`) → Postext Markdown: furigana, bōten and side lines, headings with their indents, 字下げ and 地付き blocks as paragraph styles, page breaks, 外字 resolved through JIS X 0213, kanbun marks; it returns the credits block and a report of what it could not express |
 | `index_marks.py` | Rebuilds a printed back-of-book index as `:index` marks: reads the index pages of the PDF, finds each term on its page and marks the same words in the chapters |
+| `comic_panels.py` | Measures comic pages: finds the panels by the paper between them, writes the `split` expression (left to right or right to left, slanted gutters included), the gutters and the frame, cuts one picture per panel and prints the `:::page` skeletons; lays a grid over the pictures to read speaker anchors and safe areas, and draws them back to check them |
 | `fonts.py`, `images.py`, `convert_assets.py` | Instance, subset, scale and split fonts (a Chinese or Japanese face cut to the book's characters keeps its vertical forms and metrics, an Arabic one its joining forms and tatweel); convert images to sRGB, trim and join them; turn `.ai`/`.pdf` artwork into SVG |
 | `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file |
-| `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Japanese text, kana under a Chinese locale, Chinese faces or settings, Aozora notation left in the chapters and kanji index entries without a reading; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis |
-| `render.mjs` | Lays the project (a folder or a `.postext` file) out headlessly with the real engine, reading its configuration as the Sandbox does, and prints warnings. With `--jpeg` it paints the pages you ask for (`--pages 12-15`) as JPEG files with the engine's own canvas renderer, in a second or two, so the agent looks at its pages without building a PDF; `--out` writes the PDF |
+| `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Japanese text, kana under a Chinese locale, Chinese faces or settings, Aozora notation left in the chapters and kanji index entries without a reading; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis; in comics, split expressions that do not parse, panels that do not match the cells, unknown pictures and balloon or panel styles, malformed speaker anchors, lettering faces the project does not bundle, and editions whose pages differ |
+| `render.mjs` | Lays the project (a folder or a `.postext` file) out headlessly with the real engine, reading its configuration as the Sandbox does, and prints warnings. With `--jpeg` it paints the pages you ask for (`--pages 12-15`) as JPEG files with the engine's own canvas renderer, in a second or two, so the agent looks at its pages without building a PDF; `--out` writes the PDF. A book set up for print gets PREFLIGHT lines (low-resolution pictures, thin rules, small text in several inks, ink over the limit, text near the trim), and its PDF is separated through the ICC output profile. |
 | `compare_pages.py` | Places source and Postext pages side by side, from the render's PDF or its folder of JPEGs |
 
 ## Installing it
@@ -199,6 +206,8 @@ newer); `@napi-rs/canvas` is a prebuilt canvas that lets it paint the book's
 pages straight to JPEG. Optional tools: `ocrmypdf` for scans, ImageMagick, and veraPDF for
 PDF/UA checks.
 
+No Node? The [command line](https://postext.dev/en/docs/command-line.md) does the same layout, page images, checks and PDFs from one self-contained executable, with nothing to install; the skill uses it when the Node tools are not set up, and to check the delivered `.postext` file as a reader will open it.
+
 ## Using it
 
 Put the source files in your working folder and ask for the port. For example:
@@ -233,14 +242,14 @@ The agent follows the workflow:
 6. **Delivery.** It sets the book's paper, binding and covers for the Folio
    viewer and packs `my-book.postext`.
 
-Open the result in the [Sandbox](https://postext.dev/en/sandbox): **Books → New → Open a .postext file…**.
+Open the result in the [Sandbox](https://postext.dev/en/sandbox.md): **Books → New → Open a .postext file…**.
 The import takes the chapters and wording of the sandbox's language. To work
 on a folder of projects in a local copy of Postext, set
-`POSTEXT_PRIVATE_PRESETS_DIR` (see [Sandbox](Sandbox)).
+`POSTEXT_PRIVATE_PRESETS_DIR` (see [Sandbox](https://postext.dev/en/docs/sandbox.md)).
 
 ### Loading the result from code
 
-The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](Programmatic-Usage#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
+The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](https://postext.dev/en/docs/configuration.md#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
 
 ## What to expect
 

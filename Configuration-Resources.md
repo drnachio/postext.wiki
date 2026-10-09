@@ -2,15 +2,15 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Resource types
 
 A **resource type** is a user-definable category — *Figure*, *Table*, *Diagram*, *Listing*… — that drives how the resources of that kind are numbered, captioned, and referenced. The list lives on `config.resourceTypes`; the Sandbox edits it in **Design → Figures & tables → Numbering & placement**.
 
-When `config.resourceTypes` is unset, Postext ships three built-in defaults: **Figure**, **Table** and **Video**, each numbered on its own `{h1}.{n}` (resetting on every level-1 heading) with decimal counters. A list that has no `video` type — a book saved before videos existed — still numbers video resources typed `video`: the built-in Video type is added for them (`effectiveResourceTypes(config, resources)`), and `defaultVideoResourceType(locale)` returns it on its own. They are named in the document language: `config.locale`, else `bodyText.hyphenation.locale`, else English (see [Document language](Configuration-Text#document-language)).
+When `config.resourceTypes` is unset, Postext ships three built-in defaults: **Figure**, **Table** and **Video**, each numbered on its own `{h1}.{n}` (resetting on every level-1 heading) with decimal counters. A list that has no `video` type — a book saved before videos existed — still numbers video resources typed `video`: the built-in Video type is added for them (`effectiveResourceTypes(config, resources)`), and `defaultVideoResourceType(locale)` returns it on its own. They are named in the document language: `config.locale`, else `bodyText.hyphenation.locale`, else English (see [Document language](https://postext.dev/en/docs/configuration.md#document-language)).
 
-The built-in defaults are locale-aware. The exported `defaultResourceTypes(locale = 'en')` localizes the type names, short labels, and caption prefixes to the document's locale — English yields *Figure*/*Fig.* and *Table*/*Tab.*; Spanish yields *Figura*/*Fig.* and *Tabla*/*Tabla*; French, German, Italian, Portuguese, Catalan and Dutch have theirs too (the table in [Document language](Configuration-Text#document-language) lists them). Regional tags such as `es-ES` resolve by language, and any locale without translations falls back to English. The numbering behaviour (`numberingTemplate: '{h1}.{n}'`, `resetOn: 'h1'`, decimal counters) is language-independent. Each call returns fresh objects, so you can mutate the result freely:
+The built-in defaults are locale-aware. The exported `defaultResourceTypes(locale = 'en')` localizes the type names, short labels, and caption prefixes to the document's locale — English yields *Figure*/*Fig.* and *Table*/*Tab.*; Spanish yields *Figura*/*Fig.* and *Tabla*/*Tabla*; French, German, Italian, Portuguese, Catalan and Dutch have theirs too (the table in [Document language](https://postext.dev/en/docs/configuration.md#document-language) lists them). Regional tags such as `es-ES` resolve by language, and any locale without translations falls back to English. The numbering behaviour (`numberingTemplate: '{h1}.{n}'`, `resetOn: 'h1'`, decimal counters) is language-independent. Each call returns fresh objects, so you can mutate the result freely:
 
 ```ts
 import { defaultResourceTypes } from 'postext';
@@ -39,6 +39,7 @@ interface ResourcePlacement {
   width?: number;                                // fraction (0 < width < 1) of the column or page width; default: the whole width
   align?: 'left' | 'center' | 'right';           // where a float narrower than its column sits; default 'left'
   captionSide?: boolean;                         // caption beside the figure, in the side column of a oneAndHalf layout (column floats only)
+  columns?: number;                              // a 'column' float across this many adjacent columns (since 1.18)
 }
 
 interface ResourceType {
@@ -56,6 +57,8 @@ interface ResourceType {
 
 `ResourcePlacement` is the same shape a resource sets on its own `placement`. `position` picks the kind of free slot a float may take — `auto` (the default) takes the first one after the first reference, `top` / `bottom` restrict it to that kind of band, `here` embeds the resource inline. `span` sets the float's extent: one column, the full content width, or the float-only side column of a column-and-a-half layout. `rotate` turns the resource a quarter turn and makes it a page-span float on a page of its own. `width` narrows a float to a fraction of its column (or of the page for a page-span float) — a small table in a wide column, say. `align` says where such a narrower float sits — left by default, centre or right — and where a picture narrower than its slot sits in it: a bitmap smaller than the column, or an image `layout.fitFiguresToPage` shrank. The caption and the note keep the slot's measure. (Up to postext 1.4 such a picture was always set flush left.) `captionSide` sets the caption beside the figure in the float-only side column of a column-and-a-half layout (`layout.sideColumnRole: 'floats'`), level with the figure's top (its bottom for a bottom float); it applies to column floats only, and a page without such a column keeps the caption under the figure. When neither the resource nor its type sets a placement, the built-in default is `auto` / `column`.
 
+`columns` (since postext 1.18) sets a `span: 'column'` float across that many adjacent columns on a page of several: a picture across two of a newspaper's five columns. Its measure is those columns and the gutters between them. It takes the head of a run of empty columns that start level, or the foot of the column that cites it and of the empty columns after it; as many columns as the page has, or more, make it a page-span float. It is ignored by `'page'` and `'side'` spans, by a turned resource (`rotate`) and by an inline (`here`) embed, and `captionSide` applies only to a float one column wide.
+
 | Property | Type | Description |
 | --- | --- | --- |
 | `id` | `string` | Stable identifier referenced by each resource's `typeId`. Set once when the type is created; deleting a type that resources still reference raises a **dangling type** warning. |
@@ -64,14 +67,14 @@ interface ResourceType {
 | `shortLabel` | `string` | Compact abbreviation used by the default inline reference style (e.g. `Fig. 1.7`). |
 | `numberingTemplate` | `string` | Template for the computed number. See **Template tokens** below. Common forms are `{h1}.{n}` (chapter-scoped, e.g. `2.3`) and `{n}` (a single running count). |
 | `resetOn` | `ResourceCounterReset` | `'never'` gives one document-wide running count; `'h1'`..`'h6'` reset the `{n}` counter each time a heading of that level (or any ancestor) is encountered. Set this to match the heading level that appears in the template — e.g. `{h1}.{n}` with `resetOn: 'h1'`. |
-| `counterFormat` | `ResourceCounterFormat` | How the `{n}` counter renders: decimal (`1, 2, 3`), lower/upper roman (`i, ii` / `I, II`), or lower/upper alpha (`a, b` / `A, B`). The page and list spellings are accepted as well (`'lower-roman'`, `'arabic'`…; see [Numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings)); an unknown value counts in decimal and is reported. Heading tokens (`{h1}`…) always render as decimals. |
+| `counterFormat` | `ResourceCounterFormat` | How the `{n}` counter renders: decimal (`1, 2, 3`), lower/upper roman (`i, ii` / `I, II`), or lower/upper alpha (`a, b` / `A, B`). The page and list spellings are accepted as well (`'lower-roman'`, `'arabic'`…; see [Numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings)); an unknown value counts in decimal and is reported. Heading tokens (`{h1}`…) always render as decimals. |
 | `captionPrefix` | `string` | Text prepended to the figure/table caption. The computed number follows the prefix — a caption renders as `{captionPrefix} {number}. {caption text}`, e.g. **Figure 1.7. The original plan.** A type with an empty `numberingTemplate` has no number, and its caption reads `{captionPrefix}. {caption text}`. Spaces at the end of the prefix are dropped, and a prefix that already ends in `.`, `:`, `!`, `?` or `…` (or the full-width form of one) takes no second full stop: **Pl. Lines at 0°**. |
-| `defaultPlacement` | `ResourcePlacement` (optional) | Placement used by resources of this type that do not set their own `placement`: `position`, `span`, `rotate`, `width`, `align` and `captionSide`, each resolved independently. When neither the resource nor the type sets a field, the built-in default applies: `auto` / `column`, upright, the whole width, left-aligned, caption under the figure. See [Numbering and references](#numbering-and-references) below for the resolution chain and [Document format › Resources](Document-Format#resources) for what each value does, including turned resources. |
-| `captionStyle` | `CaptionStyleConfig` (optional) | Partial [caption style](#caption-style) override for resources of this type. Only the keys you set replace the global `captionStyle`; everything else is inherited (an overridden `color` also drives the label and note colours unless those are set explicitly). Typical use: tables captioned *above* on a coloured bar while figures keep their caption below. Palette references resolve like any other colour. |
+| `defaultPlacement` | `ResourcePlacement` (optional) | Placement used by resources of this type that do not set their own `placement`: `position`, `span`, `rotate`, `width`, `align`, `captionSide` and `columns`, each resolved independently. When neither the resource nor the type sets a field, the built-in default applies: `auto` / `column`, upright, the whole width, left-aligned, caption under the figure. See [Numbering and references](https://postext.dev/en/docs/configuration.md#numbering-and-references) below for the resolution chain and [Document format › Resources](https://postext.dev/en/docs/document-format.md#resources) for what each value does, including turned resources. |
+| `captionStyle` | `CaptionStyleConfig` (optional) | Partial [caption style](https://postext.dev/en/docs/configuration.md#caption-style) override for resources of this type. Only the keys you set replace the global `captionStyle`; everything else is inherited (an overridden `color` also drives the label and note colours unless those are set explicitly). Typical use: tables captioned *above* on a coloured bar while figures keep their caption below. Palette references resolve like any other colour. |
 
 ### Template tokens
 
-`numberingTemplate` is rendered with the same engine as heading numbering (see [Headings](Configuration-Text#headings)). It recognises two kinds of token:
+`numberingTemplate` is rendered with the same engine as heading numbering (see [Headings](https://postext.dev/en/docs/configuration.md#headings)). It recognises two kinds of token:
 
 - `{n}` — the per-type counter, formatted per `counterFormat`. This is the value that increments per resource and resets according to `resetOn`.
 - `{h1}` … `{h6}` — the heading numbers in effect at the point of first reference, always rendered as decimals. `{h1}` is the current level-1 heading number, `{h2}` the level-2, and so on.
@@ -88,7 +91,7 @@ An empty template (`''`) prints no number, though the type still counts its reso
 
 ### Numbering and references
 
-The number a resource type produces is what `:ref` prints and what the caption prefix precedes. `:ref{id}` is the primary form: the first reference in reading order **incorporates** the resource, which floats to the first free slot after that reference — the bottom of the referencing column, the top or bottom of the next empty column, or a band of the next page (per its resolved placement — `position: 'auto' | 'top' | 'bottom' | 'here'` and `span: 'column' | 'page' | 'side'`, plus `rotate`, `width`, `align` and `captionSide`, resolved per resource, then the type's `defaultPlacement`, then the built-in `auto` / `column`; `'top'` / `'bottom'` restrict the search to that kind of slot). The `::resource{id}` block embed is optional and only needed for `placement.position: 'here'` — an inline, non-floating embed at an exact point in the flow. The full document-side grammar — both forms plus `:ref`'s `style` and `text` options — is documented in [Document format › Resources](Document-Format#resources), including how first-reference order drives the count.
+The number a resource type produces is what `:ref` prints and what the caption prefix precedes. `:ref{id}` is the primary form: the first reference in reading order **incorporates** the resource, which floats to the first free slot after that reference — the bottom of the referencing column, the top or bottom of the next empty column, or a band of the next page (per its resolved placement — `position: 'auto' | 'top' | 'bottom' | 'here'` and `span: 'column' | 'page' | 'side'`, plus `rotate`, `width`, `align` and `captionSide`, resolved per resource, then the type's `defaultPlacement`, then the built-in `auto` / `column`; `'top'` / `'bottom'` restrict the search to that kind of slot). The `::resource{id}` block embed is optional and only needed for `placement.position: 'here'` — an inline, non-floating embed at an exact point in the flow. The full document-side grammar — both forms plus `:ref`'s `style` and `text` options — is documented in [Document format › Resources](https://postext.dev/en/docs/document-format.md#resources), including how first-reference order drives the count.
 
 This mirrors heading numbering: just as a heading level carries a `numberingTemplate`, a resource type carries one too — but the resource counter (`{n}`) advances per first-reference rather than per heading, and `resetOn` ties it back to the heading hierarchy.
 
@@ -111,7 +114,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 `{h1}` is the running count of level-1 headings: every H1 advances it unless its heading style sets `numbered: false` — an empty `numberingTemplate` hides the heading's number, it does not stop the count. An article whose only H1 is its title therefore numbers its figures `1.1`, `1.2`… with the built-in `{h1}.{n}` types. Two ways to print Figure 1, 2…:
 
 - a type numbered `{n}` with `resetOn: 'never'` (with `resetOn: 'h1'` the count would start again at every H1);
-- a [heading style](Configuration-Styles#heading-styles) with `numbered: false` on the title, and on any other H1 that should not count: such a heading does not advance `{h1}` but leaves it as it was — empty before the first counted H1, where `{h1}.{n}` collapses to the bare counter — and never triggers `resetOn: 'h1'`, so the count runs on across it. After `# Introduction` and its Figure 1.1, the first figure under an unnumbered `# Appendix` is 1.2, not 2.1.
+- a [heading style](https://postext.dev/en/docs/configuration.md#heading-styles) with `numbered: false` on the title, and on any other H1 that should not count: such a heading does not advance `{h1}` but leaves it as it was — empty before the first counted H1, where `{h1}.{n}` collapses to the bare counter — and never triggers `resetOn: 'h1'`, so the count runs on across it. After `# Introduction` and its Figure 1.1, the first figure under an unnumbered `# Appendix` is 1.2, not 2.1.
 
 ```ts
 // Figure 1, 2, 3… in a single-article document
@@ -120,7 +123,7 @@ resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate:
 
 ## Table style
 
-The `tableStyle` property controls the typography and decoration of table resources — every table's, unless it picks a [named table style](#named-table-styles). Body and header cells are styled independently. Font family, size, and colours inherit the resolved body text when unset, so a document with no `tableStyle` renders tables with body-text typography.
+The `tableStyle` property controls the typography and decoration of table resources — every table's, unless it picks a [named table style](https://postext.dev/en/docs/configuration.md#named-table-styles). Body and header cells are styled independently. Font family, size, and colours inherit the resolved body text when unset, so a document with no `tableStyle` renders tables with body-text typography.
 
 ```ts
 const config: PostextConfig = {
@@ -149,7 +152,7 @@ const config: PostextConfig = {
 | `headerBackground` | `ColorValue` | `#f0f0f0` | Header row fill color. |
 | `bodyBackgroundEnabled` | `boolean` | `false` | Paint a fill behind body rows. |
 | `bodyBackground` | `ColorValue` | `#ffffff` | Body row fill color (only painted when enabled). |
-| `bodyAlternateBackgroundEnabled` | `boolean` | `false` | Zebra rows: fill every second body row with `bodyAlternateBackground`. See [zebra rows](#zebra-rows). |
+| `bodyAlternateBackgroundEnabled` | `boolean` | `false` | Zebra rows: fill every second body row with `bodyAlternateBackground`. See [zebra rows](https://postext.dev/en/docs/configuration.md#zebra-rows). |
 | `bodyAlternateBackground` | `ColorValue` | `#f2f2f2` | Fill of the alternate body rows (only painted when enabled). |
 | `borders` | `boolean` | `true` | Draw cell borders. |
 | `borderColor` | `ColorValue` | body text color | Border stroke color. |
@@ -160,7 +163,7 @@ const config: PostextConfig = {
 | `overflow` | `'split' \| 'clip' \| 'hide'` | `'split'` | What becomes of a table taller than the page: continue it on the following pages, keep only the rows that fit, or leave it out. See below. |
 | `continuedSuffix` | `string` | `'(cont.)'` | Appended, in italics, to the caption of every continued part of a split table, after a space; a suffix that opens with a Chinese or fullwidth character (`'（续）'`) is set solid against the caption. |
 | `continuesMarkerEnabled` | `boolean` | `true` | Set a marker under every part that continues on the next page. |
-| `continuesMarker` | `string` | `'Continued'` / `'Continúa'` | Text of that marker, set flush right under the part in the note typeface (see [caption style](#caption-style)). The default follows the document locale (see [Document language](Configuration-Text#document-language) for the eight languages). |
+| `continuesMarker` | `string` | `'Continued'` / `'Continúa'` | Text of that marker, set flush right under the part in the note typeface (see [caption style](https://postext.dev/en/docs/configuration.md#caption-style)). The default follows the document locale (see [Document language](https://postext.dev/en/docs/configuration.md#document-language) for the eight languages). |
 
 Border widths are kept fractional: a `0.5pt` rule is stroked as a hairline in the PDF and on screen rather than being rounded up to a full pixel (the floor is 0.25px).
 
@@ -179,7 +182,7 @@ const config: PostextConfig = {
 };
 ```
 
-Rows are counted from the first row after the header rows (`TableModel.headerRowCount`, or the leading rows made of header cells): that row keeps `bodyBackground` — or no fill while `bodyBackgroundEnabled` is off — the next one takes the alternate fill, and so on. The count follows the table model, not the page, so a table split across pages keeps each row's stripe on every page, and a cell merged across rows takes the stripe of its first row. Header cells keep the header fill, a cell's own `background` wins over both, and a palette-linked colour follows the palette. A [named table style](#named-table-styles) sets the two fields like any other, so one style can be striped while the document's other tables are not; in the Sandbox they are the *Zebra rows* switch and its colour, under **Body cells**.
+Rows are counted from the first row after the header rows (`TableModel.headerRowCount`, or the leading rows made of header cells): that row keeps `bodyBackground` — or no fill while `bodyBackgroundEnabled` is off — the next one takes the alternate fill, and so on. The count follows the table model, not the page, so a table split across pages keeps each row's stripe on every page, and a cell merged across rows takes the stripe of its first row. Header cells keep the header fill, a cell's own `background` wins over both, and a palette-linked colour follows the palette. A [named table style](https://postext.dev/en/docs/configuration.md#named-table-styles) sets the two fields like any other, so one style can be striped while the document's other tables are not; in the Sandbox they are the *Zebra rows* switch and its colour, under **Body cells**.
 
 In the VDT the cells of the alternate rows carry `alternate: true`, and the table layout carries `bodyAlternateBackground`. `tableCellFill(table, cell)` returns the fill a cell is painted with — its own, the header's, the alternate or the body fill — which is what the canvas, HTML and PDF backends all paint. Neighbouring fills meet without a seam: a browser at a fractional pixel ratio or a PDF viewer anti-aliases each fill on its own and would let the page show through a hairline between two cells, so the HTML and PDF backends paint `tableCellFillRects(table)` — each cell's fill with a strip across every edge it shares with a cell painted after it, which that cell then covers — and the canvas snaps its fills to device pixels.
 
@@ -224,7 +227,7 @@ A floated table that does not fit the fresh page it is offered is not squeezed o
 
 `'clip'` keeps the leading rows that fit the page and drops the rest silently (the note still closes the part); `'hide'` leaves the table out altogether. Both apply only when the table is taller than a page: a table that fits is placed whole in any mode. Inline (`placement.position: 'here'`) tables are not split.
 
-The continuation strings default per document language (`locale`, else the hyphenation locale): English `(cont.)` / `Continued`, Spanish `(cont.)` / `Continúa`, and likewise in French, German, Italian, Portuguese, Catalan and Dutch (listed under [Document language](Configuration-Text#document-language)).
+The continuation strings default per document language (`locale`, else the hyphenation locale): English `(cont.)` / `Continued`, Spanish `(cont.)` / `Continúa`, and likewise in French, German, Italian, Portuguese, Catalan and Dutch (listed under [Document language](https://postext.dev/en/docs/configuration.md#document-language)).
 
 Cell content is inline markdown, and a line break inside a cell — a newline, or `\\` as in captions and notes — starts a new paragraph. A paragraph that opens with a bullet or dash (`•`, `-`, `*`, `–`) or a number (`1.`, `1)`) followed by a space is set as a list item: the marker is painted as written, the text hangs off it by the document's `unorderedLists.gap`, wrapped lines align with the text, and two leading spaces nest a level. So a cell written as `• Ofrece elección\n• Acomoda a personas diestras y zurdas` comes out as a two-item list. A line of nothing but ordinary spaces adds nothing; a line holding a no-break space (U+00A0) is a line of the cell, as in CommonMark, so `1\n` followed by a no-break space makes the row two lines tall. A no-break space at the end of a cell's text keeps its width: `760` and a no-break space, right-aligned over `(231)`, end a space short of the edge, which brings the 0 close to the 1. The digits line up exactly only where the space is as wide as the bracket, and in most faces it is narrower. (Up to postext 1.4 both were dropped.)
 
@@ -260,11 +263,11 @@ tableGridIssues({
 //     { kind: 'missingCells', row: 0, col: 2 }]
 ```
 
-A table the document uses whose grid has such issues is reported in `doc.contentWarnings` as `raggedTableGrid` (see [Warnings in the document](Programmatic-Usage#warnings-in-the-document)).
+A table the document uses whose grid has such issues is reported in `doc.contentWarnings` as `raggedTableGrid` (see [Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document)).
 
 ## Caption style
 
-The `captionStyle` property controls resource captions (the `Figure 1 — …` line under — or above — images, SVGs, and tables). The numbered label and the description share the same typeface and size — an engine constraint — but the label can carry its own weight, italics, and color. Font family, size, and color inherit the body text when unset. The caption can sit **above** the resource (the usual convention for tables) and be set on a coloured **bar** spanning the block width; an optional smaller **note** (source line, credits — `Resource.note`) is styled through the `note` sub-object. A resource type can override any of these fields for its own resources via `ResourceType.captionStyle` (see [Resource types](#resource-types)).
+The `captionStyle` property controls resource captions (the `Figure 1 — …` line under — or above — images, SVGs, and tables). The numbered label and the description share the same typeface and size — an engine constraint — but the label can carry its own weight, italics, and color. Font family, size, and color inherit the body text when unset. The caption can sit **above** the resource (the usual convention for tables) and be set on a coloured **bar** spanning the block width; an optional smaller **note** (source line, credits — `Resource.note`) is styled through the `note` sub-object. A resource type can override any of these fields for its own resources via `ResourceType.captionStyle` (see [Resource types](https://postext.dev/en/docs/configuration.md#resource-types)).
 
 ```ts
 const config: PostextConfig = {
@@ -350,7 +353,7 @@ const recoloured = applySingleInkToSvg(svgText, '#295AA3');
 applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: never twice
 ```
 
-Single ink applies in all three backends: the PDF backend recolours the SVG bytes `resourceBytes` hands it before drawing them as vectors, and the canvas and HTML backends tint the SVG pictures they paint when you ask them to (see [Single ink on canvas and in HTML](#single-ink-on-canvas-and-in-html)), so the exported PDF matches the on-screen preview.
+Single ink applies in all three backends: the PDF backend recolours the SVG bytes `resourceBytes` hands it before drawing them as vectors, and the canvas and HTML backends tint the SVG pictures they paint when you ask them to (see [Single ink on canvas and in HTML](https://postext.dev/en/docs/configuration.md#single-ink-on-canvas-and-in-html)), so the exported PDF matches the on-screen preview.
 
 Resolver and stripper match the other sections, alongside the `DiagramStyleConfig` / `ResolvedDiagramStyleConfig` types:
 
@@ -406,11 +409,11 @@ const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
 
 `renderToHtml` takes its `singleInk` default from the resolver's own flag, so `bundleImageUrl(bundle)` needs no option.
 
-For every colour the markup pass rewrites (hex, `rgb()` and `hsl()` values, `white` and `black`; see [How single ink works](#how-single-ink-works)), the pixel mapping gives the same result, antialiased edges and gradients included. The two differ where the markup pass leaves a colour alone: named colours other than `white` and `black`, `currentColor`, shapes and text with no fill (drawn in the default black), and bitmaps embedded in the SVG are tinted on screen but keep their colour in the PDF. Give every element of a diagram an explicit hex, `rgb()` or `hsl()` colour to get identical output. When the canvas cannot read the pixels back (an `<img>` from another origin, loaded without CORS), the picture is painted untinted.
+For every colour the markup pass rewrites (hex, `rgb()` and `hsl()` values, `white` and `black`; see [How single ink works](https://postext.dev/en/docs/configuration.md#how-single-ink-works)), the pixel mapping gives the same result, antialiased edges and gradients included. The two differ where the markup pass leaves a colour alone: named colours other than `white` and `black`, `currentColor`, shapes and text with no fill (drawn in the default black), and bitmaps embedded in the SVG are tinted on screen but keep their colour in the PDF. Give every element of a diagram an explicit hex, `rgb()` or `hsl()` colour to get identical output. When the canvas cannot read the pixels back (an `<img>` from another origin, loaded without CORS), the picture is painted untinted.
 
 ## Video style
 
-The `videoStyle` property sets how [video resources](Document-Format#videos) are printed — the play mark and the QR code over the poster, and whether the poster links to the video — and what their players offer in the HTML viewer and in EPUB.
+The `videoStyle` property sets how [video resources](https://postext.dev/en/docs/document-format.md#videos) are printed — the play mark and the QR code over the poster, and whether the poster links to the video — and what their players offer in the HTML viewer and in EPUB.
 
 ```ts
 const config: PostextConfig = {
@@ -474,10 +477,13 @@ The code is encoded by the engine itself (`encodeQr(text, level)`: byte mode, UT
 | `autoplay` | `false` | YouTube, Vimeo, files | Start playing on its own, always muted, as browsers require. |
 | `muted` | `false` | YouTube, Vimeo, files | Start with the sound off. |
 | `loop` | `false` | YouTube, Vimeo, files | Play again from the start at the end. |
+| `exclusive` | `true` | Folio, HTML viewer, EPUB (where scripts run); files | Starting this video pauses the others on show, so one plays at a time. `false` lets it play alongside the others: the silent looping clips of a page, several running at once. Since postext 1.18. |
 | `preload` | `'metadata'` | files | How much the browser loads before play: `'none'`, `'metadata'` or `'auto'`. |
 | `privacy` | `true` | YouTube, Vimeo | Privacy-enhanced embeds: YouTube from `youtube-nocookie.com`, Vimeo with `dnt=1`. |
 
-An EPUB keeps only the attributes its schema knows: a file plays with <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> and <code>preload</code>, and the reading system decides the rest.
+An EPUB keeps only the attributes its schema knows: a file plays with `controls`, `autoplay`, `muted`, `loop`, `playsinline` and `preload`, plus the `data-pt-alongside` mark, and the reading system decides the rest.
+
+A video that is not exclusive carries `data-pt-alongside` in the HTML output. `coordinateVideoPlayback(root)` keeps the players under `root` (the element that holds the output of `renderToHtml`) to the rule: starting an exclusive video pauses every other one playing, and starting one that plays alongside pauses only the exclusive ones. It returns a function that stops listening. `playsAlongside(el)` and `videosToPause(started, videos, alongside)` give the same rule to a host with players of its own. In [Folio](https://postext.dev/en/docs/document-format.md#videos-on-folios-pages) a video that plays on its own and alongside the others (`autoplay` with `exclusive: false`) starts, muted, each time its page comes into view and stops when the page is turned away, several at once, and `loop` plays it again from the start. An EPUB page or chapter with videos to coordinate (two or more, one of them exclusive) links the same rule as a small script, `scripts/videos.js` (the `VIDEO_PLAYBACK_SCRIPT` export), and the package declares that document `scripted`. A reading system that runs scripts keeps the videos of that document to the rule, though not those of a facing page, which is another document; one that does not run scripts plays each video on its own terms, as the YouTube and Vimeo players always do.
 
 Resolver and stripper match the other sections, alongside the `VideoStyleConfig` / `ResolvedVideoStyleConfig` types:
 

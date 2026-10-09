@@ -2,7 +2,7 @@
 
 > How to join the Postext community and contribute to the project
 
-*Generated from [`docs/contributing-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/contributing-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/contributing), where it is also available in Spanish, Catalan, Chinese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/contributing-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/contributing-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/contributing), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -77,7 +77,7 @@ especially valuable:
   enough for real-time use on every resize.
 
 ### Sandbox and UI
-The [sandbox](Sandbox) has grown into a substantial React surface in its own right: a
+The [sandbox](https://postext.dev/en/docs/sandbox.md) has grown into a substantial React surface in its own right: a
 Resources panel with an interactive table editor and image/SVG upload, a fonts panel, and a Design
 panel whose twelve groups cover every corner of the engine. Its controls are built on Base UI
 primitives (`packages/postext-sandbox/src/ui/`) and checked with axe-core for WCAG 2.1 AA, so new
@@ -138,11 +138,11 @@ and a quick conversation upfront saves everyone time.
 
 To get your bearings before diving in:
 
-- **[Architecture](Architecture)** — how the layout pipeline is structured and where each
+- **[Architecture](https://postext.dev/en/docs/architecture.md)** — how the layout pipeline is structured and where each
   subsystem lives.
-- **[Document format](Document-Format)** — the enriched markdown grammar contributors
+- **[Document format](https://postext.dev/en/docs/document-format.md)** — the enriched markdown grammar contributors
   extend.
-- **[Sandbox](Sandbox)** — the playground where most changes are easiest to see and test.
+- **[Sandbox](https://postext.dev/en/docs/sandbox.md)** — the playground where most changes are easiest to see and test.
 
 ## The Community
 

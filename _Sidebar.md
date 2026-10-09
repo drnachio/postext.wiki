@@ -14,8 +14,10 @@
 - [[Chinese Layout|Chinese-Layout]]
 - [[Arabic Layout|Arabic-Layout]]
 - [[Japanese Layout|Japanese-Layout]]
+- [[Comics]]
 - [[Sandbox]]
 - [[Agent Skill|Agent-Skill]]
+- [[Command Line|Command-Line]]
 
 **Configuration**
 - [[Overview and index|Configuration]]
@@ -25,6 +27,7 @@
 - [[East Asian typography|Configuration-East-Asian-Typography]]
 - [[Resources|Configuration-Resources]]
 - [[Styles and parts|Configuration-Styles]]
+- [[Comics|Configuration-Comics]]
 - [[Fonts, colours, viewers|Configuration-Fonts-Colors-and-Viewers]]
 
 **Code**
