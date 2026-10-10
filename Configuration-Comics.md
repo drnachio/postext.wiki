@@ -137,4 +137,4 @@ const night = pickPanelStyle(resolved, 'night');   // a named panel style, else 
 
 ---
 
-← [Configuration: paragraph, chip, callout and heading styles, parts](Configuration-Styles) · [Configuration: units, fonts, colours, viewers and debugging](Configuration-Fonts-Colors-and-Viewers) →
+← [Configuration: paragraph, chip, code, callout and heading styles, parts](Configuration-Styles) · [Configuration: units, fonts, colours, viewers and debugging](Configuration-Fonts-Colors-and-Viewers) →

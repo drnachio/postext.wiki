@@ -1,4 +1,4 @@
-# Configuration: notes, references, contents and index
+# Configuration: notes, line numbers, references, contents and index
 
 Part of the [Configuration](Configuration) reference.
 
@@ -87,6 +87,84 @@ Resolver and stripper match the other sections:
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
 
 resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields take the Japanese vertical defaults
+```
+
+## Line numbers
+
+The `lineNumbers` property prints the number of every fifth line (or every Nth) in the margin beside it, as critical editions, anthologies of poetry, legal texts and school editions do. It counts the lines of `:::verse` poems, or every line of the text. It is off by default. Each number is painted on the baseline of its line, in a size of its own, and never moves a line: the page is laid out exactly as it would be without numbers. Since postext 1.23.
+
+```ts
+interface LineNumbersConfig {
+  enabled?: boolean;        // Off by default.
+  count?: 'verse' | 'all';  // The lines of poems, or every line of the text.
+  interval?: number;        // Print the multiples of N.
+  numberFirst?: boolean;    // Also print the first line after each restart.
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // Where the count starts again.
+  startAt?: number;         // The number of the first line after a restart.
+  position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Pages of two or more columns.
+  gap?: Dimension;          // From the text to the number; em is the number's size.
+  align?: 'auto' | 'left' | 'right';
+  fontFamily?: string;      // The body family when unset.
+  fontSize?: Dimension;     // em is the body size.
+  fontWeight?: number;      // The body weight when unset.
+  italic?: boolean;
+  color?: ColorValue;       // The body colour when unset.
+  format?: string;          // decimal, lower-roman, arabic-indic, 一…
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `false` | Print line numbers. A vertical document (`layout.writingMode: 'vertical-rl'`) gets none, and `true` there is reported as `lineNumbersUnsupported`. |
+| `count` | `'verse' \| 'all'` | `'verse'` | `'verse'` counts the lines of `:::verse` poems, each line of verse once: a turnover (the rest of a line too long for the measure, set on the next line) takes no number, and the space between stanzas is not counted. A poem in the classical Arabic layout counts one line per bayt; the second line of a staggered bayt is not counted. `'all'` counts every line of body paragraphs, list items, blockquotes and verse, in reading order: page by page, column by column, top to bottom. |
+| `interval` | `number` | `5` | Print the number of every line that is a multiple of this one (5, 10, 15…). A poem whose first line is 37 prints 40, 45… A poem's fence may set its own (`interval=N`). |
+| `numberFirst` | `boolean` | `false` | Also print the number of the first counted line after each restart. |
+| `restart` | `'document' \| 'chapter' \| 'section' \| 'page' \| 'poem'` | `'poem'` with `count: 'verse'`, `'page'` with `count: 'all'` | Where the count starts again: never (`'document'`, which runs on through the chapters of a book), at every level-1 heading (`'chapter'`), at every level-1 or level-2 heading (`'section'`), on every page (`'page'`) or at every `:::verse` poem (`'poem'`). A poem's `lineStart=N` and the `:::numbering` directive's `lines=N` restart it anywhere, in any mode. |
+| `startAt` | `number` | `1` | The number of the first line after a restart. |
+| `position` | `'outer' \| 'inner' \| 'left' \| 'right' \| 'start' \| 'end' \| 'side'` | `'outer'` | The side the numbers stand on. `'outer'` is away from the spine: the right of an odd page and the left of an even one, the other way round in a book bound on the right. `'inner'` is the spine side. `'left'` and `'right'` are the same on every page. `'start'` and `'end'` follow the document's direction: `'start'` is the right in a right-to-left book. `'side'` sets them in the side column of a `'oneAndHalf'` layout with `layout.sideColumnRole: 'floats'`, flush with the side column's edge next to the text (`gap` is not used); on a page with no side column it falls back to `'outer'`. |
+| `multiColumn` | `'each' \| 'gutter' \| 'outer-edges'` | `'outer-edges'` | Pages with two or more text columns side by side. `'outer-edges'` puts the first column's numbers on its left and the last column's on its right; the columns between them follow `'each'`. `'gutter'` puts them in the gutters: the first column's on its right, the others' on their left. `'each'` puts every column's numbers on the `position` side. |
+| `gap` | `Dimension` | `1em` | The distance from the edge of the column to the number; `em` is the number's own size. |
+| `align` | `'auto' \| 'left' \| 'right'` | `'auto'` | `'auto'` sets each number flush toward the text: right-aligned in a left margin, left-aligned in a right one. `'left'` and `'right'` align the numbers within the width of the widest number on the page. |
+| `fontFamily` | `string` | body family | Typeface of the numbers. It is loaded and embedded like any other family. |
+| `fontSize` | `Dimension` | `0.8em` | Size of the numbers; `em` is the body size. |
+| `fontWeight` | `number` | body weight | Weight of the numbers. |
+| `italic` | `boolean` | `false` | Set the numbers in italics. |
+| `color` | `ColorValue` | body colour | Colour of the numbers. A colour linked to the palette follows the palettes of parts and sections. |
+| `format` | `string` | decimal | How the numbers are written, in any of the [numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings) (`'lower-roman'`, `'arabic-indic'`, `'一'`…). Decimal numbers are written in the document's digits (`numerals`). An unknown name numbers in decimal, with an `unknownNumberFormat` warning. |
+
+```ts
+lineNumbers: {
+  enabled: true,
+  count: 'verse',
+  interval: 5,
+  restart: 'document',          // one count through the whole book
+  position: 'outer',
+  fontSize: { value: 0.75, unit: 'em' },
+  italic: true,
+}
+```
+
+What is counted, and what is not:
+
+- **Never counted**: headings, captions, tables and pictures, display formulas, design text (openers, running heads), footnotes and chapter-end notes, the contents, the entries of the index and of the bibliography, and blank pages.
+- **Boxes and prose.** The text of a callout is not counted, and under `count: 'verse'` neither is prose, unless the paragraph style it is set in says `lineNumbers: true`; a style with `lineNumbers: false` is never counted (see [Paragraph styles](https://postext.dev/en/docs/configuration.md#paragraph-styles)).
+- **One poem.** A poem's fence takes `numbered=false` (its lines are not counted), `lineStart=N` (its first line is N, and the count starts again there) and `interval=N`. `:::numbering{lines=N}` numbers the next counted line N, wherever it stands. See [Document format › `:::verse`](https://postext.dev/en/docs/document-format.md#verse) and [`:::numbering`](https://postext.dev/en/docs/document-format.md#numbering).
+
+In a book laid out chapter by chapter, `restart: 'document'` carries the count from one chapter to the next through `continuation.lineNumber`. `continuationAfter` counts the lines of verse from the text; with `count: 'all'` the count depends on the layout, so the host passes on the `lastLineNumber` of the previous chapter's document, as the Sandbox does.
+
+With `position: 'side'` the numbers share the side column with side boxes, side captions and side figures. A number that overlaps one of them is painted anyway, neither of them moves, and the build reports a `lineNumberOverlap` content warning that points at the numbered line.
+
+**Output.** The canvas, the PDF, the HTML viewer and the fixed-layout EPUB paint the numbers. In a tagged PDF they are layout artifacts and each one carries an empty `/ActualText`, so copied or extracted text runs from line to line without them. The HTML output hides them from assistive technology (`aria-hidden`), from selection and from copied text. The reflowable EPUB, whose lines are set by the reading system, keeps the numbers of verse only: a `pt-line-number` span (also `aria-hidden`) in the start margin of the stanza, beside each line that carries a number in print. In the VDT the numbers are a design slot of each page (`page.lineNumbers`, its text blocks flagged `artifact`) and a list of marks (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); the document records `lastLineNumber`.
+
+**Not supported**: line numbers in vertical text, a cross-reference that prints the number of a line, notes keyed to line numbers, and numbers for the lines of table cells, captions or code listings.
+
+In the Sandbox these settings are the **Line numbers** section of the Design panel. Resolver and stripper match the other sections; the font, the weight and the colour come from the body text:
+
+```ts
+import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
+
+resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, weight and colour follow the body
 ```
 
 ## Cross-references
@@ -191,7 +269,7 @@ const config: PostextConfig = {
 | `levels` | `TocLevelConfig[]` | level 1 | Heading levels listed, each with its entry typography: `fontFamily`, `fontSize`, `lineHeight` (defaults to the body leading, so the contents sit on the grid), `fontWeight`, `italic`, `color`, `indent` (of the whole entry), `numberWidth` / `numberGap` (the number column the title starts after; numbers are right-aligned in it, and a number wider than `numberWidth`, such as `الفصل الحادي عشر` or `Chapter 12`, widens the column of its level to the widest one), `numberFontFamily`, `numberFontSize`, `numberFontWeight`, `numberColor`, `marginTop`, `marginBottom`. Unset fields inherit the body text. The number sits on the baseline of the title's first line, whatever its face and size, on canvas, in HTML and in the PDF (up to postext 1.4 it was centred on the x-height like a list bullet, so a display face or a larger size rode above the title). A renderer of your own finds that baseline in the entry block's `bulletBaselineY`; `bulletY` is still the number's em-box midpoint, as in 1.4, so a renderer that predates the new field draws the numbers where it always did. |
 | `unnumbered` | `TocEntryStyleConfig` | — | Overrides for headings whose style has `numbered: false` (a preface): they print no number and start flush at the level's `indent`. |
 | `pageNumber` | object | level-1 face, body weight | `fontFamily`, `fontSize`, `fontWeight`, `italic`, `color` of the page label, and `width` (default `2em`): the column reserved for it at the right edge, where it is right-aligned. |
-| `leader` | object | `{ enabled: true, char: '.', gap: 0.5em }` | `char` is repeated across the gap between the title and the page number, right-aligned so the dots of consecutive entries line up (`'. '` spaces them out); `gap` is the least room kept between the title and the leader. The leader takes as many characters as fit, measured as a whole run in its face, so a face that kerns consecutive full stops apart gets fewer dots rather than dots that reach the page number. (Up to postext 1.4 the count was taken from one dot, and in such a face the leader ran from the title into the number.) A title that would leave the label no room wraps a little earlier. |
+| `leader` | object | `{ enabled: true, char: '.', gap: 0.5em }` | `char` is repeated across the gap between the title and the page number, right-aligned so the dots of consecutive entries line up (`'. '` spaces them out); `gap` is the least room kept between the title and the leader. The leader takes as many characters as fit, measured as a whole run in its face, so a face that kerns consecutive full stops apart gets fewer dots rather than dots that reach the page number. (Up to postext 1.4 the count was taken from one dot, and in such a face the leader ran from the title into the number.) A title that would leave the label no room wraps a little earlier. In a tagged PDF the dots are artifacts, left out of the extracted text. Body text sets the same leaders at its [tab stops](https://postext.dev/en/docs/configuration.md#tab-stops). |
 | `subtitle` | object | `{ enabled: false, attr: 'author' }` | A second line under the entry taken from a heading attribute (`attr`) — the chapter authors — with its own `fontFamily`, `fontSize`, `fontWeight`, `italic` (default `true`), `color` and extra `indent`. The line shares the entry's leading and never separates from its title. |
 | `parts.enabled` | `boolean` | `true` | Whether part dividers get a row. |
 | `parts.breakBefore` | `boolean` | `false` | Open a fresh page before every part row but the first, so each part's chapters are listed on a page of their own. |

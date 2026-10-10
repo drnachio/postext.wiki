@@ -75,6 +75,8 @@ Kinsoku shori (禁則処理) keeps some characters off the start of a line and o
 
 At every Japanese level no line ends with an opening bracket or quote, a currency sign stays with its number (except at `ja-loose`), and the solidus has no rule (that rule is GB/T 15834's). The two-em marks ―― and …… may open a line, as JLReq allows, but never split, and neither does 〳〵. A number keeps its sign and unit (¥1,500, ５０％), a Latin word stays whole unless it is wider than the line, and a note marker never opens a line: it stays with the character before it.
 
+Circled numbers (①–⑳, ⑴, ❶ and their kin) are set as Japanese characters: one cell, no space between them and rōmaji, and no line ends on one at `ja-very-strict` and `ja-strict`, since it numbers the text after it (`cjk.circledNumbers: 'western'` sets them as Latin letters, as up to postext 1.24). A `:book[…]` title in its 『』 keeps two of its characters on either side of a line break (`cjk.titleMinChars`).
+
 When the next character may not open a line, the composer first tries to take it in by giving up space in the line (oikomi, push-in), in the JLReq order below, and only then carries the character before it down (oidashi, push-out). `々` is never replaced by the kanji it repeats at a line start (JLReq mentions the practice; it changes the text).
 
 Picture books and first readers set in kana put a space between phrases (分かち書き, むかし むかし、 ある ところに) and break lines only there. `cjk.wordBreak: 'keep-all'` breaks them so: at a space (U+0020 or U+3000) and next to punctuation where the level allows it (after 、。」, before 「), never between two letters, kana, kanji or Latin. The rules of the level still apply at the spaces, and a phrase longer than the line is broken inside it as the level would break it. A paragraph style sets its own with `wordBreak`, for a primer quoted in a book of ordinary prose. A justified line takes the slack in its spaces first, up to half an em each, then between its characters. The reflowable EPUB writes `word-break: keep-all`. Korean, whose words (어절) are spaced, takes the same setting.
@@ -121,7 +123,7 @@ Japanese body text is justified, the last line of a paragraph set solid. A line 
 
 ## Vertical writing
 
-`layout.writingMode: 'vertical-rl'` sets the book down the page, bound on the right, its first page a left-hand page (JLReq §2.3). The page model is the Chinese one: see [Chinese layout › Vertical writing](https://postext.dev/en/docs/chinese-layout.md#vertical-writing) for tiers, right binding, figures and the outputs. Two things are worth repeating for Japanese books. Tiers are filled one after the other and are not balanced at the end of a chapter (nariyuki), and a horizontal book's columns are. And a heading style may set its own writing mode, so an index or a bibliography can be set horizontally at the back of a vertical book, as many are.
+`layout.writingMode: 'vertical-rl'` sets the book down the page, bound on the right, its first page a left-hand page (JLReq §2.3). The page model is the Chinese one: see [Chinese layout › Vertical writing](https://postext.dev/en/docs/chinese-layout.md#vertical-writing) for tiers, right binding, figures and the outputs. Two things are worth repeating for Japanese books. Tiers are filled one after the other and are not balanced at the end of a chapter (nariyuki), and a horizontal book's columns are, unless the book is set on a character grid, where columns are filled line by line too (see [Chinese layout › The character grid](https://postext.dev/en/docs/chinese-layout.md#the-character-grid)). And a heading style may set its own writing mode, so an index or a bibliography can be set horizontally at the back of a vertical book, as many are.
 
 ### Vertical forms
 
@@ -286,6 +288,20 @@ A letter's date and signature are set flush with the end of the line (地付き)
 ### Headings at the foot of an even page
 
 `headings.keepWithNext` keeps a heading from closing a column. JLReq §4.1.7 lets a heading close the last column of an even page, since its text then opens the facing page of the same spread; `headings.keepWithNextSpread: true` allows that, in left- and right-bound books alike.
+
+### Poems, haiku and tanka
+
+Write a poem in a `:::verse` block, one line of verse a line of Markdown, a blank line between stanzas. Leading spaces indent a line: an ideographic space (U+3000) or two ASCII spaces is one character at the default `indentStep`. In vertical text each line of verse is a column hanging from the head (`align` defaults to `start`), its indent counted down from the head; a line longer than the column turns over with the line-break rules of the text. `keepStanzas` keeps short stanzas on one page: three lines for a haiku, five for a tanka.
+
+```md
+:::verse{keepStanzas=5}
+田子の浦に
+　うち出でてみれば
+白妙の
+　富士の高嶺に
+雪は降りつつ
+:::
+```
 
 ## Notes
 
@@ -538,8 +554,13 @@ The showcase shelf has Natsume Sōseki's *Kokoro* (こころ, 1914) in Japanese,
 - **Index**: the separator stays `, `; Latin entries come before the kana, with no option to put them last; an invisible mark does not borrow a reading from ruby elsewhere on the line.
 - **Citations**: SIST 02 is the only Japanese style bundled; author-date citations keep ASCII punctuation; bibliographies are not sorted by reading.
 - **Tables**: cell and caption text is horizontal on every page.
+- **Line numbers** are not printed in vertical text: a vertical book that turns `lineNumbers` on gets none, with a `lineNumbersUnsupported` configuration warning. Horizontal books number their lines like any other ([Configuration › Line numbers](https://postext.dev/en/docs/configuration.md#line-numbers)).
+- **Text wrap.** In horizontal text a picture or a box can stand at one side of its column with the text beside it (see [Text wrap](https://postext.dev/en/docs/document-format.md#text-wrap)); under the character grid the room it takes is a whole number of characters, so the lines beside it keep to the grid. Vertical text sets no text beside a figure: a wrapped figure keeps its band, with a `textWrap` warning (`wrapUnsupported` for a resource type's default).
+- **Tabs.** A horizontal paragraph that holds a tab (`:tab`, or a tab character under a style with tab stops) is set line by line: broken between characters under kinsoku, but without yakumono compression or justification between characters. In vertical text there are no tab stops: a tab is a word space, and a `:tab` raises the `tabInVerticalText` content warning. A paragraph with ruby, warichu or kanbun marks also sets its tabs as word spaces. See [Tabs and tab stops](https://postext.dev/en/docs/document-format.md#tabs-and-tab-stops).
+- **Drop caps.** A horizontal paragraph can open with a drop cap of one character, set from a paragraph style or a heading level (see [Drop caps](https://postext.dev/en/docs/configuration.md#drop-caps)): its size takes the character's own height against the text's, and the composer sets the shortened lines under kinsoku as usual. Vertical text has no drop caps: a paragraph that would open with one is set without it and raises the `dropCap` content warning.
+- **Code listings.** A horizontal listing is set line by line in its code face; in a monospaced face with kanji (BIZ UDGothic), a full-width character takes two cells, so columns line up, and a tab counts it as two. In vertical text a listing follows the vertical flow, its Latin turned sideways as vertical text sets it, and takes no line numbers. See [Code listings](https://postext.dev/en/docs/configuration.md#code-listings).
 - **Fonts**: one family per style with no fallback; CFF faces embedded whole; vertical proportional metrics (`vpal`) are not used.
-- **Design text** (running heads, openers, box titles) breaks Japanese between any two characters, without kinsoku or yakumono spacing, and prints readings and marks as plain text.
+- **Design text** (running heads, openers, box titles) follows kinsoku, yakumono spacing and the space between Japanese and rōmaji, as the body does (`cjk.composeDesignText`, since postext 1.25), but is set ragged and prints readings and marks as plain text.
 
 ## Sources
 
