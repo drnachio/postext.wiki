@@ -2,11 +2,11 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-notes-references-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-notes-references-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-notes-references), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Footnotes
 
-The `footnotes` property sets where the notes cited with `[^id]` go, how they are numbered and how they look. The markup is described in [Document format](https://postext.dev/en/docs/document-format.md#footnotes).
+The `footnotes` property sets where the notes cited with `[^id]` go, how they are numbered and how they look. The markup is described in [Document format](Document-Format#footnotes).
 
 ```ts
 interface FootnotesConfig {
@@ -69,7 +69,7 @@ footnotes: {
 }
 ```
 
-**Japanese books.** A Japanese document (`locale: 'ja'`, since postext 1.16) gives the fields it leaves unset the values of JLReq §4.2. A vertical book sets its notes after the chapter (`placement: 'chapterEnd'`, 後注), numbered by chapter, with markers `（{n}）` right of the line (`markerPosition: 'right'`, digits upright by `cjk.uprightDigits`); a horizontal one sets them at the foot of the page, numbered per page, with superscript markers. Both draw the rule a third of the measure long (`separator.width: 1/3`), and notes after the chapter take `numberGap: 'em'` and a two-em hanging indent. An explicit value wins and is kept on save (`stripFootnotesDefaults` compares with the document's own defaults); Chinese, Arabic and Latin documents resolve as before. `footnoteDocumentDefaults(locale, writingMode, placement?)` returns these values. Write a marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. See [Japanese layout › Notes](https://postext.dev/en/docs/japanese-layout.md#notes).
+**Japanese books.** A Japanese document (`locale: 'ja'`, since postext 1.16) gives the fields it leaves unset the values of JLReq §4.2. A vertical book sets its notes after the chapter (`placement: 'chapterEnd'`, 後注), numbered by chapter, with markers `（{n}）` right of the line (`markerPosition: 'right'`, digits upright by `cjk.uprightDigits`); a horizontal one sets them at the foot of the page, numbered per page, with superscript markers. Both draw the rule a third of the measure long (`separator.width: 1/3`), and notes after the chapter take `numberGap: 'em'` and a two-em hanging indent. An explicit value wins and is kept on save (`stripFootnotesDefaults` compares with the document's own defaults); Chinese, Arabic and Latin documents resolve as before. `footnoteDocumentDefaults(locale, writingMode, placement?)` returns these values. Write a marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. See [Japanese layout › Notes](Japanese-Layout#notes).
 
 How the notes are laid out at the column foot:
 
@@ -131,7 +131,7 @@ interface LineNumbersConfig {
 | `fontWeight` | `number` | body weight | Weight of the numbers. |
 | `italic` | `boolean` | `false` | Set the numbers in italics. |
 | `color` | `ColorValue` | body colour | Colour of the numbers. A colour linked to the palette follows the palettes of parts and sections. |
-| `format` | `string` | decimal | How the numbers are written, in any of the [numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings) (`'lower-roman'`, `'arabic-indic'`, `'一'`…). Decimal numbers are written in the document's digits (`numerals`). An unknown name numbers in decimal, with an `unknownNumberFormat` warning. |
+| `format` | `string` | decimal | How the numbers are written, in any of the [numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings) (`'lower-roman'`, `'arabic-indic'`, `'一'`…). Decimal numbers are written in the document's digits (`numerals`). An unknown name numbers in decimal, with an `unknownNumberFormat` warning. |
 
 ```ts
 lineNumbers: {
@@ -148,8 +148,8 @@ lineNumbers: {
 What is counted, and what is not:
 
 - **Never counted**: headings, captions, tables and pictures, display formulas, design text (openers, running heads), footnotes and chapter-end notes, the contents, the entries of the index and of the bibliography, and blank pages.
-- **Boxes and prose.** The text of a callout is not counted, and under `count: 'verse'` neither is prose, unless the paragraph style it is set in says `lineNumbers: true`; a style with `lineNumbers: false` is never counted (see [Paragraph styles](https://postext.dev/en/docs/configuration.md#paragraph-styles)).
-- **One poem.** A poem's fence takes `numbered=false` (its lines are not counted), `lineStart=N` (its first line is N, and the count starts again there) and `interval=N`. `:::numbering{lines=N}` numbers the next counted line N, wherever it stands. See [Document format › `:::verse`](https://postext.dev/en/docs/document-format.md#verse) and [`:::numbering`](https://postext.dev/en/docs/document-format.md#numbering).
+- **Boxes and prose.** The text of a callout is not counted, and under `count: 'verse'` neither is prose, unless the paragraph style it is set in says `lineNumbers: true`; a style with `lineNumbers: false` is never counted (see [Paragraph styles](Configuration-Styles#paragraph-styles)).
+- **One poem.** A poem's fence takes `numbered=false` (its lines are not counted), `lineStart=N` (its first line is N, and the count starts again there) and `interval=N`. `:::numbering{lines=N}` numbers the next counted line N, wherever it stands. See [Document format › `:::verse`](Document-Format#verse) and [`:::numbering`](Document-Format#numbering).
 
 In a book laid out chapter by chapter, `restart: 'document'` carries the count from one chapter to the next through `continuation.lineNumber`. `continuationAfter` counts the lines of verse from the text; with `count: 'all'` the count depends on the layout, so the host passes on the `lastLineNumber` of the previous chapter's document, as the Sandbox does.
 
@@ -169,7 +169,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Cross-references
 
-The `crossRefs` property sets the words a [cross-reference](https://postext.dev/en/docs/document-format.md#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, and so on for French, German, Italian, Portuguese, Catalan and Dutch.
+The `crossRefs` property sets the words a [cross-reference](Document-Format#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, and so on for French, German, Italian, Portuguese, Catalan and Dutch.
 
 ```ts
 interface CrossRefsConfig {
@@ -191,7 +191,7 @@ References take the colour, weight and slant of every reference (`bodyText.refer
 
 ## Citations
 
-The `citations` property chooses the citation style and how citations and the bibliography look. The markup is described in [Citations and bibliography](https://postext.dev/en/docs/document-format.md#citations-and-bibliography); the style is applied by the `postext-citeproc` package.
+The `citations` property chooses the citation style and how citations and the bibliography look. The markup is described in [Citations and bibliography](Document-Format#citations-and-bibliography); the style is applied by the `postext-citeproc` package.
 
 ```ts
 interface CitationsConfig {
@@ -222,7 +222,7 @@ interface CitationsConfig {
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `style` | `string` | `'apa'` | A bundled style id (see [Styles](https://postext.dev/en/docs/document-format.md#styles)) or `'custom'`. The style decides what citations and entries say: names, dates, order, punctuation, and whether citations are notes. |
+| `style` | `string` | `'apa'` | A bundled style id (see [Styles](Document-Format#styles)) or `'custom'`. The style decides what citations and entries say: names, dates, order, punctuation, and whether citations are notes. |
 | `customStyle` | `string` | — | A whole CSL style, the XML of a `.csl` file, used when `style` is `'custom'`. The Sandbox loads it from a file. |
 | `locale` | `string` | document language | The CSL locale the style writes its words in (`en-US`, `es-ES`, `zh-CN`, `zh-TW`, `ja-JP`…). A Japanese document reads as `ja-JP`: narrative citations join two authors with と and shorten more with ほか. |
 | `link` | `boolean` | `true` | A citation links to its entry in the bibliography (PDF link, HTML anchor, Sandbox click). |
@@ -245,7 +245,7 @@ interface CitationsConfig {
 
 ## Table of contents
 
-The `toc` property configures what a `:::toc` directive prints (see [Document format](https://postext.dev/en/docs/document-format.md#toc)). The contents are assembled from the document's **outline** — every heading with its number and page label, every `:::part` — so they follow the chapters: rename one, move it to another part, change its authors, and the entries change with it. An entry is the heading's number in a column of its own, the title, a leader and the page label at the right edge, then an optional subtitle line; a part is a row designed by `parts.design`.
+The `toc` property configures what a `:::toc` directive prints (see [Document format](Document-Format#toc)). The contents are assembled from the document's **outline** — every heading with its number and page label, every `:::part` — so they follow the chapters: rename one, move it to another part, change its authors, and the entries change with it. An entry is the heading's number in a column of its own, the title, a leader and the page label at the right edge, then an optional subtitle line; a part is a row designed by `parts.design`.
 
 ```ts
 const config: PostextConfig = {
@@ -269,7 +269,7 @@ const config: PostextConfig = {
 | `levels` | `TocLevelConfig[]` | level 1 | Heading levels listed, each with its entry typography: `fontFamily`, `fontSize`, `lineHeight` (defaults to the body leading, so the contents sit on the grid), `fontWeight`, `italic`, `color`, `indent` (of the whole entry), `numberWidth` / `numberGap` (the number column the title starts after; numbers are right-aligned in it, and a number wider than `numberWidth`, such as `الفصل الحادي عشر` or `Chapter 12`, widens the column of its level to the widest one), `numberFontFamily`, `numberFontSize`, `numberFontWeight`, `numberColor`, `marginTop`, `marginBottom`. Unset fields inherit the body text. The number sits on the baseline of the title's first line, whatever its face and size, on canvas, in HTML and in the PDF (up to postext 1.4 it was centred on the x-height like a list bullet, so a display face or a larger size rode above the title). A renderer of your own finds that baseline in the entry block's `bulletBaselineY`; `bulletY` is still the number's em-box midpoint, as in 1.4, so a renderer that predates the new field draws the numbers where it always did. |
 | `unnumbered` | `TocEntryStyleConfig` | — | Overrides for headings whose style has `numbered: false` (a preface): they print no number and start flush at the level's `indent`. |
 | `pageNumber` | object | level-1 face, body weight | `fontFamily`, `fontSize`, `fontWeight`, `italic`, `color` of the page label, and `width` (default `2em`): the column reserved for it at the right edge, where it is right-aligned. |
-| `leader` | object | `{ enabled: true, char: '.', gap: 0.5em }` | `char` is repeated across the gap between the title and the page number, right-aligned so the dots of consecutive entries line up (`'. '` spaces them out); `gap` is the least room kept between the title and the leader. The leader takes as many characters as fit, measured as a whole run in its face, so a face that kerns consecutive full stops apart gets fewer dots rather than dots that reach the page number. (Up to postext 1.4 the count was taken from one dot, and in such a face the leader ran from the title into the number.) A title that would leave the label no room wraps a little earlier. In a tagged PDF the dots are artifacts, left out of the extracted text. Body text sets the same leaders at its [tab stops](https://postext.dev/en/docs/configuration.md#tab-stops). |
+| `leader` | object | `{ enabled: true, char: '.', gap: 0.5em }` | `char` is repeated across the gap between the title and the page number, right-aligned so the dots of consecutive entries line up (`'. '` spaces them out); `gap` is the least room kept between the title and the leader. The leader takes as many characters as fit, measured as a whole run in its face, so a face that kerns consecutive full stops apart gets fewer dots rather than dots that reach the page number. (Up to postext 1.4 the count was taken from one dot, and in such a face the leader ran from the title into the number.) A title that would leave the label no room wraps a little earlier. In a tagged PDF the dots are artifacts, left out of the extracted text. Body text sets the same leaders at its [tab stops](Configuration-Text#tab-stops). |
 | `subtitle` | object | `{ enabled: false, attr: 'author' }` | A second line under the entry taken from a heading attribute (`attr`) — the chapter authors — with its own `fontFamily`, `fontSize`, `fontWeight`, `italic` (default `true`), `color` and extra `indent`. The line shares the entry's leading and never separates from its title. |
 | `parts.enabled` | `boolean` | `true` | Whether part dividers get a row. |
 | `parts.breakBefore` | `boolean` | `false` | Open a fresh page before every part row but the first, so each part's chapters are listed on a page of their own. |
@@ -280,7 +280,7 @@ The page labels are the ones the document prints. `buildDocument()` lays a docum
 
 ## Back-of-book index
 
-The `index` property configures what a `:::index` directive prints (see [Document format](https://postext.dev/en/docs/document-format.md#back-of-book-index)): the terms marked with `:index[…]` and `:index{term="…"}` in the text, sorted, grouped by first letter (by pinyin initial or stroke count in Chinese, by gojūon row in Japanese, see `groupBy`), each with the pages it falls on. An entry is its term, a separator and its page numbers; its sub-entries follow, one indent step per level, and wrapped lines hang by `turnoverIndent` so they never line up with a sub-entry.
+The `index` property configures what a `:::index` directive prints (see [Document format](Document-Format#back-of-book-index)): the terms marked with `:index[…]` and `:index{term="…"}` in the text, sorted, grouped by first letter (by pinyin initial or stroke count in Chinese, by gojūon row in Japanese, see `groupBy`), each with the pages it falls on. An entry is its term, a separator and its page numbers; its sub-entries follow, one indent step per level, and wrapped lines hang by `turnoverIndent` so they never line up with a sub-entry.
 
 ```ts
 const config: PostextConfig = {

@@ -2,7 +2,7 @@
 
 > How Postext sets Arabic: text direction and the bidirectional algorithm, right-bound books, joined words that are never cut or spaced, kashida justification, vowel marks, emphasis, digits and numeral styles, ordinal words, footnotes, classical verse, contents, index, citations and fonts
 
-*Generated from [`docs/arabic-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/arabic-layout-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/arabic-layout), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/arabic-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/arabic-layout-en.mdx) (updated 2026-10-04). Read it on [postext.dev](https://postext.dev/en/docs/arabic-layout), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -10,7 +10,7 @@ This page explains how Postext lays out Arabic. Arabic is read from right to lef
 
 **An Arabic book runs from right to left, from its letters to its spreads, and its words are joined strokes that cannot be cut.**
 
-Postext sets Modern Standard Arabic and Classical Arabic from the same Markdown and configuration as any other language. One setting, the document language, turns the whole book around: the lines start on the right, the first column is the right one, the book is bound on the right edge and its spreads read from right to left, while Latin words and numbers inside a line keep reading from left to right. Words are measured and painted whole, shaped by the font, and a justified line is stretched at its spaces and by elongating the joins between letters (kashida), never by spacing the letters apart. This page explains what the engine does and which settings control it. The [configuration reference](https://postext.dev/en/docs/configuration.md#text-direction) lists every key with its default, and the [document format](https://postext.dev/en/docs/document-format.md#text-direction-in-the-markup) describes the markup.
+Postext sets Modern Standard Arabic and Classical Arabic from the same Markdown and configuration as any other language. One setting, the document language, turns the whole book around: the lines start on the right, the first column is the right one, the book is bound on the right edge and its spreads read from right to left, while Latin words and numbers inside a line keep reading from left to right. Words are measured and painted whole, shaped by the font, and a justified line is stretched at its spaces and by elongating the joins between letters (kashida), never by spacing the letters apart. This page explains what the engine does and which settings control it. The [configuration reference](Configuration-Text#text-direction) lists every key with its default, and the [document format](Document-Format#text-direction-in-the-markup) describes the markup.
 
 The rules follow the W3C *Arabic & Persian Layout Requirements* ([alreq](https://www.w3.org/TR/alreq/)) and the Unicode Bidirectional Algorithm ([UAX #9](https://www.unicode.org/reports/tr9/)), and, for the book conventions, the printed books of Cairo, Beirut and the Būlāq press. The sources are listed at the end.
 
@@ -37,7 +37,7 @@ const config: PostextConfig = {
 - **the index order**, alphabetical (hijāʾī), with the article ال ignored;
 - **the language tag** in the HTML (`lang="ar" dir="rtl"`), on the canvas and in the PDF (`/Lang`), so the font's language forms apply.
 
-The Sandbox does this in one step: pick العربية under **Design › Writing system** and press **Arabic defaults › Review…** (see [In the Sandbox](https://postext.dev/en/docs/arabic-layout.md#in-the-sandbox)).
+The Sandbox does this in one step: pick العربية under **Design › Writing system** and press **Arabic defaults › Review…** (see [In the Sandbox](#in-the-sandbox)).
 
 ## Direction and the bidirectional algorithm
 
@@ -69,7 +69,7 @@ A block set against the document's direction keeps its own start side: its first
 
 ### Numbers
 
-A number reads from left to right in every digit system, its most significant digit on the left: ١٤٤٥ and 1445 alike. European digits after Arabic letters are read as Arabic numbers (rule W2), so `سنة 1835م` and `سنة ١٨٣٥م` order the same way. Two numbers joined by a solidus, as in a volume and page or a sūra and verse (`١٣/٩٠`), stay one run; a range written with a hyphen (`١٢-١٥`) reads from right to left, 12 on the right, as Arabic readers expect. The percent sign ٪ (U+066A) is typed after the number and displays on its left. The text the author types is never rewritten: only the numbers the engine generates take the document's digits ([Digits](https://postext.dev/en/docs/arabic-layout.md#digits-and-numeral-styles)).
+A number reads from left to right in every digit system, its most significant digit on the left: ١٤٤٥ and 1445 alike. European digits after Arabic letters are read as Arabic numbers (rule W2), so `سنة 1835م` and `سنة ١٨٣٥م` order the same way. Two numbers joined by a solidus, as in a volume and page or a sūra and verse (`١٣/٩٠`), stay one run; a range written with a hyphen (`١٢-١٥`) reads from right to left, 12 on the right, as Arabic readers expect. The percent sign ٪ (U+066A) is typed after the number and displays on its left. The text the author types is never rewritten: only the numbers the engine generates take the document's digits ([Digits](#digits-and-numeral-styles)).
 
 ### Brackets and quotation marks
 
@@ -86,7 +86,7 @@ An Arabic book is bound on its right edge. Its first page is a left-hand page, i
 >
 > *Page 2 on the right, page 3 on the left; column 1 on the right of each page.*
 
-- **Binding.** `page.binding: 'auto'` is the right edge for a right-to-left document. Page 1 is still odd and still the recto, so `breakBefore.parity`, `:::pagebreak{parity="odd"}` and page counts keep their meaning; the recto is the left page of the spread, and a chapter that opens on a recto opens on a left page. With `margins.mirror`, the inner margin of odd pages is on their right. The PDF asks viewers for right-to-left spreads (`/Direction /R2L`, `/PageLayout /TwoPageRight`), the Sandbox shows the spreads as 3 | 2 and its HTML viewer runs the pages right to left. See [Binding](https://postext.dev/en/docs/configuration.md#binding).
+- **Binding.** `page.binding: 'auto'` is the right edge for a right-to-left document. Page 1 is still odd and still the recto, so `breakBefore.parity`, `:::pagebreak{parity="odd"}` and page counts keep their meaning; the recto is the left page of the spread, and a chapter that opens on a recto opens on a left page. With `margins.mirror`, the inner margin of odd pages is on their right. The PDF asks viewers for right-to-left spreads (`/Direction /R2L`, `/PageLayout /TwoPageRight`), the Sandbox shows the spreads as 3 | 2 and its HTML viewer runs the pages right to left. See [Binding](Configuration-Page-and-Layout#binding).
 - **Columns.** In a two-column page the first column is the right one; a column rule, a side column and the gutter follow. A top float spans from the right, footnotes sit at the foot of each column with their separator rule on the right.
 - **Running heads and folios** stay on the sheet: the header and footer slots are physical, and their `left` and `right` are the sheet's sides, as in any book. Set them for the right edge: the chapter title on the left (odd) page, the book title on the right (even) page, the folio in the outer corner (the left of odd pages) or centred, as most Arabic books do.
 
@@ -115,7 +115,7 @@ Three rules follow from the joins, and hold for every word that holds an Arabic-
 - **No letter-spacing.** Spacing joined letters apart breaks the joins. A style's `letterSpacing` and the tracking of justification skip Arabic words; the build reports a body or heading style that sets letter-spacing on Arabic text (`joiningScriptLetterSpacing`).
 - **No cuts.** A word wider than the line is never cut between its letters. It overflows the measure, the line is marked (`VDTLine.wordOverflow`) and the build reports it (`unbreakableWordOverflow`). This happens in narrow table cells and side columns; widen them or rewrite the text.
 
-A style change inside a word, such as a coloured letter or a bold vowel mark (`كتا**ب**`), does not break the word in two: it is measured and shaped whole, and the styled part is painted over it. The PDF and the HTML colour the exact letters; the canvas estimates where the letter falls inside the shaped word, and a colour may reach its neighbour by a hair. A design text never cuts an Arabic word while wrapping or truncating, and a drop cap, in a design text or opening a paragraph, is not drawn when the first letter joins the next one: such a paragraph raises a `dropCap` warning (see [Drop caps](https://postext.dev/en/docs/configuration.md#drop-caps)). A letter that does not join the next (ا, د, ر, و) and a Hebrew letter are set as initials on the right, the lines shortened on that side.
+A style change inside a word, such as a coloured letter or a bold vowel mark (`كتا**ب**`), does not break the word in two: it is measured and shaped whole, and the styled part is painted over it. The PDF and the HTML colour the exact letters; the canvas estimates where the letter falls inside the shaped word, and a colour may reach its neighbour by a hair. A design text never cuts an Arabic word while wrapping or truncating, and a drop cap, in a design text or opening a paragraph, is not drawn when the first letter joins the next one: such a paragraph raises a `dropCap` warning (see [Drop caps](Configuration-Text#drop-caps)). A letter that does not join the next (ا, د, ر, و) and a Hebrew letter are set as initials on the right, the lines shortened on that side.
 
 ## Justification and kashida
 
@@ -123,7 +123,7 @@ Arabic books are justified. A line is not stretched by spacing its letters; it i
 
 `bodyText.kashida` is `'auto'` in an Arabic-script document and `'none'` in any other. Each justified line but a paragraph's last first opens its word spaces up to a quarter of their width, then takes the rest of its slack in kashidas, one tatweel at a time at the best joins first; what is left, less than a tatweel, goes back to the spaces. Knuth–Plass counts each word's possible elongation as stretch, so it chooses the breaks knowing that a line of Arabic words can widen there. Latin words, digits, headings, ragged lines and a paragraph's last line never take a kashida.
 
-Where a kashida may go follows the rules of [raqim-kashida](https://github.com/aliftype/raqim-kashida): only between two letters that join, never after a letter that does not join onward (ا د ذ ر ز و ة), never at the end of a word, never inside lām-alif. `kashidaPatterns` picks the rule set: `'naskh'` for the classical Naskh rules, `'simple'` for the priorities of simple modern faces, `'nastaliq'` for Nastaʿlīq, and `'auto'` reads the body face (no kashida at all in a Ruqʿa face such as Aref Ruqaa, whose style forbids it). `kashidaPerWord` (1 by default) and `kashidaMaxLength` (0.6 em) limit how much one word stretches; a word that holds a tatweel the author typed is lengthened there. The inserted tatweels are painted but left out of the plain text, the source map and the text copied from the PDF. [Kashida in Arabic text](https://postext.dev/en/docs/justification.md#kashida-in-arabic-text) has the details of the rule sets.
+Where a kashida may go follows the rules of [raqim-kashida](https://github.com/aliftype/raqim-kashida): only between two letters that join, never after a letter that does not join onward (ا د ذ ر ز و ة), never at the end of a word, never inside lām-alif. `kashidaPatterns` picks the rule set: `'naskh'` for the classical Naskh rules, `'simple'` for the priorities of simple modern faces, `'nastaliq'` for Nastaʿlīq, and `'auto'` reads the body face (no kashida at all in a Ruqʿa face such as Aref Ruqaa, whose style forbids it). `kashidaPerWord` (1 by default) and `kashidaMaxLength` (0.6 em) limit how much one word stretches; a word that holds a tatweel the author typed is lengthened there. The inserted tatweels are painted but left out of the plain text, the source map and the text copied from the PDF. [Kashida in Arabic text](Hyphenation-and-Justification#kashida-in-arabic-text) has the details of the rule sets.
 
 ```ts
 bodyText: {
@@ -165,7 +165,7 @@ Arabic is written with three sets of digits, chosen by region:
 | The Maghreb: Morocco, Algeria, Tunisia, Libya, Mauritania (`ar-MA`, `ar-DZ`, `ar-TN`…) | 0 1 2 3 4 5 6 7 8 9 (European) | `'latn'` |
 | Persian, Pashto, Urdu of India (`fa`, `ps`, `ur-IN`) | ۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ (Persian forms) | `'arabext'` |
 
-The top-level `numerals` sets the digits of every number the engine writes: folios and the page numbers of the contents and the index, list and footnote numbers, heading and chapter counters, figure numbers and the references to them, `{totalPages}`. `'auto'` takes the region's digits from `locale` (`ar` without a region, and `ar-AE`, are Mashriqi, as Arabic books there print them); a tag can name its own (`ar-MA-u-nu-arab`). Numbers the author types are never changed, and are read in any system: a list item `٣.` starts at 3, and `{startAt=٥}` is 5. See [Document digits](https://postext.dev/en/docs/configuration.md#document-digits).
+The top-level `numerals` sets the digits of every number the engine writes: folios and the page numbers of the contents and the index, list and footnote numbers, heading and chapter counters, figure numbers and the references to them, `{totalPages}`. `'auto'` takes the region's digits from `locale` (`ar` without a region, and `ar-AE`, are Mashriqi, as Arabic books there print them); a tag can name its own (`ar-MA-u-nu-arab`). Numbers the author types are never changed, and are read in any system: a list item `٣.` starts at 3, and `{startAt=٥}` is 5. See [Document digits](Configuration-Text#document-digits).
 
 A format named in the configuration prints as named, so a book can mix systems. The Arabic numeral styles:
 
@@ -215,7 +215,7 @@ headings: {
 },
 ```
 
-That prints الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة and, at 1001, الليلة الحادية بعد الألف; `'الفصل {1:ordinal}'` prints الفصل الأول, الفصل الحادي عشر. Ordinals are written up to 9 999 and cardinals up to 99 999; past them the number prints in digits. The design placeholders `{numberWords}` and `{numberOrdinalWords}` give the masculine forms. See [Spelled-out numbers](https://postext.dev/en/docs/configuration.md#spelled-out-numbers).
+That prints الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة and, at 1001, الليلة الحادية بعد الألف; `'الفصل {1:ordinal}'` prints الفصل الأول, الفصل الحادي عشر. Ordinals are written up to 9 999 and cardinals up to 99 999; past them the number prints in digits. The design placeholders `{numberWords}` and `{numberOrdinalWords}` give the masculine forms. See [Spelled-out numbers](Configuration-Text#spelled-out-numbers).
 
 ## Footnotes
 
@@ -229,7 +229,7 @@ footnotes: {
 }
 ```
 
-`markerTemplate` writes the marker in the text and the number that opens the note alike, in the document's digits. A note's number depends on the page it lands on, so a book numbered by page is laid out, numbered where its notes fell and laid out again. Place the marker before a following punctuation mark, as Arabic books do: the `[^id]` goes right after the word, before the comma or full stop. See [Footnotes](https://postext.dev/en/docs/configuration.md#footnotes).
+`markerTemplate` writes the marker in the text and the number that opens the note alike, in the document's digits. A note's number depends on the page it lands on, so a book numbered by page is laid out, numbered where its notes fell and laid out again. Place the marker before a following punctuation mark, as Arabic books do: the `[^id]` goes right after the word, before the comma or full stop. See [Footnotes](Configuration-Notes-and-References#footnotes).
 
 ## Classical verse
 
@@ -256,11 +256,11 @@ Write the poem in a `:::verse` block, one bayt a line, its hemistichs separated 
 - **An overlong hemistich** first tightens its spaces; if it still does not fit, its bayt is set staggered: the ṣadr flush right on its own line, the ʿajuz flush left on the next.
 - **Keeping together.** A bayt is never split between columns or pages, a poem follows the paragraphs' orphan and widow rules, and the line that introduces it («فأنشد يقول:») stays with its first bayts.
 - **Type.** The poem takes the body's face and size; `style` names a paragraph style, which is how a vocalised poem gets the leading its marks need. A poem in Latin transliteration in an English book is set the same way, its ṣadr on the left.
-- **Line numbers.** With `lineNumbers` on, a poem counts one number per bayt, printed in the margin beside it; the ʿajuz of a staggered bayt, on a line of its own, takes no number. `position: 'start'` puts the numbers on the right of every page of an Arabic book. See [Configuration › Line numbers](https://postext.dev/en/docs/configuration.md#line-numbers).
+- **Line numbers.** With `lineNumbers` on, a poem counts one number per bayt, printed in the margin beside it; the ʿajuz of a staggered bayt, on a line of its own, takes no number. `position: 'start'` puts the numbers on the right of every page of an Arabic book. See [Configuration › Line numbers](Configuration-Notes-and-References#line-numbers).
 
-The plain text keeps the poem as written, one bayt per line, and leaves out the kashidas and the ornament. See [`:::verse`](https://postext.dev/en/docs/document-format.md#verse) in the document format.
+The plain text keeps the poem as written, one bayt per line, and leaves out the kashidas and the ornament. See [`:::verse`](Document-Format#verse) in the document format.
 
-**Free verse and Latin poems.** A poem whose lines carry no `||` — modern free verse, or a Latin poem quoted in an Arabic book (`:::verse{dir=ltr lang=en}`) — is set line by line instead: each source line a line of verse, blank lines between stanzas, leading spaces an indent measured from the poem's own start side, overlong lines turned over with a hanging indent. See [`:::verse` › Line by line](https://postext.dev/en/docs/document-format.md#line-by-line).
+**Free verse and Latin poems.** A poem whose lines carry no `||` — modern free verse, or a Latin poem quoted in an Arabic book (`:::verse{dir=ltr lang=en}`) — is set line by line instead: each source line a line of verse, blank lines between stanzas, leading spaces an indent measured from the poem's own start side, overlong lines turned over with a hanging indent. See [`:::verse` › Line by line](Document-Format#line-by-line).
 
 ## Contents and index
 
@@ -274,11 +274,11 @@ The plain text keeps the poem as written, one bayt per line, and leaves out the 
 
 A contents row is set right to left: the number and title on the right, the leader, the page number on the left. A Latin title in an Arabic book keeps its page number on the left, and its own words read left to right.
 
-**Tab stops.** Tab stops in body text work the same way (see [Tabs and tab stops](https://postext.dev/en/docs/document-format.md#tabs-and-tab-stops)): a stop's position is measured from the right edge of the measure, an `end` stop sits at the left, and a leader runs between the parts in visual order. A price list or a list of contents typed as paragraphs, `الفصل الأول :tab 12` under a style whose stop is `{ position: 'end', align: 'end', leader: '.' }`, sets the title on the right and the number on the left, behind dots.
+**Tab stops.** Tab stops in body text work the same way (see [Tabs and tab stops](Document-Format#tabs-and-tab-stops)): a stop's position is measured from the right edge of the measure, an `end` stop sits at the left, and a leader runs between the parts in visual order. A price list or a list of contents typed as paragraphs, `الفصل الأول :tab 12` under a style whose stop is `{ position: 'end', align: 'end', leader: '.' }`, sets the title on the right and the number on the left, behind dots.
 
-**Index.** A back-of-book index of an Arabic book sorts its entries in alphabetical (hijāʾī) order and groups them under their first letter. It ignores the definite article: البصرة files under ب, between بدر and بغداد, and prints as written (`index.ignoreArticle`, on by default when the index language is Arabic; الله keeps its article). It also ignores the vowel marks and the tatweel, files أ إ آ ٱ under ا, and sorts ة with ه and ى with ي. The page numbers are joined with the Arabic comma (، ) and a cross-reference reads انظر or انظر أيضًا. An entry with its own `sort` key keeps that key's article. See [Back-of-book index](https://postext.dev/en/docs/configuration.md#back-of-book-index).
+**Index.** A back-of-book index of an Arabic book sorts its entries in alphabetical (hijāʾī) order and groups them under their first letter. It ignores the definite article: البصرة files under ب, between بدر and بغداد, and prints as written (`index.ignoreArticle`, on by default when the index language is Arabic; الله keeps its article). It also ignores the vowel marks and the tatweel, files أ إ آ ٱ under ا, and sorts ة with ه and ى with ي. The page numbers are joined with the Arabic comma (، ) and a cross-reference reads انظر or انظر أيضًا. An entry with its own `sort` key keeps that key's article. See [Back-of-book index](Configuration-Notes-and-References#back-of-book-index).
 
-**Citations.** A bibliography in an Arabic book takes the Arabic terms of the citation style language (CSL `ar` locale: ص for a page, مج for a volume, و between two authors, وآخرون for et al.) and the document's digits in numbered markers: `[٢، ص ١٢]`. The bibliography's title is المراجع. Commas and semicolons written into a CSL style stay as the style has them. See [Citations](https://postext.dev/en/docs/configuration.md#citations).
+**Citations.** A bibliography in an Arabic book takes the Arabic terms of the citation style language (CSL `ar` locale: ص for a page, مج for a volume, و between two authors, وآخرون for et al.) and the document's digits in numbered markers: `[٢، ص ١٢]`. The bibliography's title is المراجع. Commas and semicolons written into a CSL style stay as the style has them. See [Citations](Configuration-Notes-and-References#citations).
 
 ## Fonts
 
@@ -294,7 +294,7 @@ Postext sets each style in one family and does not fall back to another for a mi
 
 Markazi Text and Noto Kufi Arabic serve modern books (text and headings), and El Messiri modern display. At one nominal size a Naskh face looks smaller than a Latin one: Arabic book text is commonly 13–15 pt where Latin text would be 10–11 pt.
 
-- **In the browser and the Sandbox**, Google Fonts and Fontsource serve each family as a file per subset: `latin`, `latin-ext` and `arabic`. The browser loads the `arabic` file only once a character needs it, and a layout measured before it arrives is measured in a fallback face. The Sandbox loads it before the first layout; a host checks it with a sample that holds an Arabic letter (`document.fonts.load('16px Amiri', 'ب')`). The PDF font provider must hand `renderToPdf` the `arabic` file for Arabic text; the provider in [Browser font provider](https://postext.dev/en/docs/configuration.md#browser-font-provider-fontsource--woff2) picks the slice by code point.
+- **In the browser and the Sandbox**, Google Fonts and Fontsource serve each family as a file per subset: `latin`, `latin-ext` and `arabic`. The browser loads the `arabic` file only once a character needs it, and a layout measured before it arrives is measured in a fallback face. The Sandbox loads it before the first layout; a host checks it with a sample that holds an Arabic letter (`document.fonts.load('16px Amiri', 'ب')`). The PDF font provider must hand `renderToPdf` the `arabic` file for Arabic text; the provider in [Browser font provider](Programmatic-Usage#browser-font-provider-fontsource--woff2) picks the slice by code point.
 - **In a bundle**, ship the faces whole or subset to the book's characters, keeping the OpenType layout tables (`GSUB`, `GPOS`): the joining forms, ligatures, mark positions and the mirrored brackets live there. A subset without them prints isolated letters.
 - **Missing glyphs** print as the font's empty box; `renderToPdf` reports them per face (`missingGlyph`), and the Sandbox lists them in the Checks panel.
 - **Latin inside Arabic text** is set in the same family. Amiri carries its own Latin; with a Naskh face whose Latin is poor, set long Latin passages in a paragraph style with a Latin face.
@@ -303,7 +303,7 @@ Markazi Text and Noto Kufi Arabic serve modern books (text and headings), and El
 
 Under **Design › Writing system**, the Document language select offers العربية, العربية (مصر) and العربية (المغرب), and **Text direction** and **Digits** show what *Auto* resolves to. **Arabic defaults › Review…** lists what setting the book up for Arabic changes before applying it, with a choice of faces (*Classical*, Amiri; *Modern*, Noto Naskh Arabic with Noto Kufi Arabic headings): the direction and the binding back to *Auto*, running heads and folios in a face with Arabic letters, a leading of 1.75 em, justified text, the region's digits, شكل and جدول numbered by chapter, captions set شكل ١-١: العنوان, chapters numbered الفصل الأول, lists numbered ١- أ- (١) and notes numbered on every page. Every font picker lists the Arabic families first.
 
-The editor gives each line the direction of its first letter: a line of Arabic runs from the right, and the caret and the arrow keys follow the visual order, while the markup inside it (`{…}` attributes, `[^id]`, a `:ref[…]`, maths, link targets) stays left to right. See [Sandbox](https://postext.dev/en/docs/sandbox.md#design-panel).
+The editor gives each line the direction of its first letter: a line of Arabic runs from the right, and the caret and the arrow keys follow the visual order, while the markup inside it (`{…}` attributes, `[^id]`, a `:ref[…]`, maths, link targets) stays left to right. See [Sandbox](Sandbox#design-panel).
 
 ## Two complete configurations
 
@@ -409,7 +409,7 @@ The chapters start with `:::numbering{format="abjad" startAt=1}` before the intr
 - **Index**: ة is filed under ه, and names are not sorted past ابن or أبو; there are no rhyme or root indexes.
 - **Verse**: no run-in verse inside prose, no strophic forms with a centred refrain beyond single centred lines; a hemistich wider than the measure wraps from the start side, without a hanging indent.
 - **Kashida**: the text copied from the HTML output still holds the inserted tatweels, and kashidas on neighbouring lines are not kept from stacking up one above the other.
-- **Code listings** read left to right in a right-to-left book: each line is set from the box's far side, as an English quotation is, its line numbers in the gutter on its left, its copied text in logical order. See [Code listings](https://postext.dev/en/docs/configuration.md#code-listings).
+- **Code listings** read left to right in a right-to-left book: each line is set from the box's far side, as an English quotation is, its line numbers in the gutter on its left, its copied text in logical order. See [Code listings](Configuration-Styles#code-listings).
 
 ## Sources
 

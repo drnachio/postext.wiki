@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -10,7 +10,7 @@ This page explains how Postext works inside, and it is written for programmers. 
 
 If you have ever worked with React, you already understand the core trick. React builds a virtual DOM in memory, diffs it, and only then touches the real browser DOM. Postext does the same thing — but instead of UI components, it builds a tree of **pages, columns, text blocks, and bounding boxes**. The entire geometry of a multi-page, multi-column document, computed before a single pixel is rendered. Every paragraph, heading, image, footnote, and pull quote placed at exact coordinates, respecting centuries-old typographic rules that CSS simply cannot express.
 
-All of this is possible thanks to [`@chenglou/pretext`](https://github.com/chenglou/pretext), a DOM-free text measurement library that is 300–600x faster than browser layout reflow. For the story behind the project (a decade of failed attempts, the bottleneck that blocked them all, and the library that finally removed it), see the [Introduction](https://postext.dev/en/docs/introduction.md).
+All of this is possible thanks to [`@chenglou/pretext`](https://github.com/chenglou/pretext), a DOM-free text measurement library that is 300–600x faster than browser layout reflow. For the story behind the project (a decade of failed attempts, the bottleneck that blocked them all, and the library that finally removed it), see the [Introduction](Introduction).
 
 ## The Core Idea
 
@@ -36,7 +36,7 @@ has gone fuzzy.
 | **Line** | A measured line of text within a block, produced by Pretext. Each line has a bounding box and a baseline position. |
 | **Bounding Box** | {  `x, y, width, height`  } in pixels, relative to the page origin. Every node in the VDT carries one. |
 | **Resource** | A non-text element connected to the prose by id: a bitmap, an SVG, a table or a video (`Resource`, with `kind: 'bitmap' \| 'svg' \| 'table' \| 'video'`). Resources are numbered per type (Figure 1, Table 2.1…) at first reference and floated to a band at the top or bottom of a page near that reference. |
-| **Note** | A footnote or a chapter-end note, written in the markdown as a `[^id]` marker and a `[^id]:` definition (see [Footnotes](https://postext.dev/en/docs/document-format.md#footnotes)). Margin notes, and the `PostextNote` list the content model accepts, are not implemented: the engine does not read `notes`. |
+| **Note** | A footnote or a chapter-end note, written in the markdown as a `[^id]` marker and a `[^id]:` definition (see [Footnotes](Document-Format#footnotes)). Margin notes, and the `PostextNote` list the content model accepts, are not implemented: the engine does not read `notes`. |
 | **Baseline Grid** | The vertical lattice derived from the body line height (e.g. 24px for 16px/1.5). Every body-text baseline should land on a multiple of it, keeping lines aligned across columns and facing pages. |
 | **Badness** | How far a justified line's inter-word spaces deviate from their natural width — the squared adjustment ratio, saturating at 10000. The base cost in Knuth-Plass line breaking. |
 | **Demerits** | The total cost of a candidate line break in Knuth-Plass: badness plus penalties (hyphenation, widow/orphan/runt, fitness-class mismatch). The algorithm picks the break set with the lowest total demerits. |
@@ -101,7 +101,7 @@ interface Resource {
 ```
 
 **Resources** carry the visual data: captions, alt text, and a kind-specific payload. Binary payloads (bitmaps, SVGs) live *out-of-band* — the resource only stores a `fileId`, and the renderer resolves it at draw time (the sandbox keeps the bytes in IndexedDB). Table resources are the exception: their `TableModel` (a grid of cells with spans and alignment) travels inline, because it is structured data, not bytes.
-**Notes** are written in the markdown: a `[^id]` marker where the note is cited and a `[^id]:` definition, a paragraph of its own anywhere in the chapter. The engine numbers the notes in the order they are first cited and sets each one at the foot of the column that holds the line citing it, under a short rule, or after the chapter's last block with `footnotes.placement: 'chapterEnd'` (see [Footnotes](https://postext.dev/en/docs/document-format.md#footnotes) and [Configuration → Footnotes](https://postext.dev/en/docs/configuration.md#footnotes)). The content model still accepts a `notes` array, but no stage of the pipeline reads it.
+**Notes** are written in the markdown: a `[^id]` marker where the note is cited and a `[^id]:` definition, a paragraph of its own anywhere in the chapter. The engine numbers the notes in the order they are first cited and sets each one at the foot of the column that holds the line citing it, under a short rule, or after the chapter's last block with `footnotes.placement: 'chapterEnd'` (see [Footnotes](Document-Format#footnotes) and [Configuration → Footnotes](Configuration-Notes-and-References#footnotes)). The content model still accepts a `notes` array, but no stage of the pipeline reads it.
 
 This separation is an opinionated design choice, and it matters more than it looks. The markdown owns the *reading order* and *semantic structure* — what comes first, what is a heading, where a footnote is cited and what it says. The resources array owns the *visual data* — image dimensions, caption text, table cells. By keeping them apart, the same markdown can be laid out in completely different ways just by changing the configuration. A two-column academic layout and a single-column blog post can share the same source content. And the engine can make placement decisions — like deferring an image to the next column because it does not fit here — without ever touching your source content.
 
@@ -142,15 +142,15 @@ Resources are connected to the prose by id, and **referencing one is enough to i
 
 ### Configuration
 
-Every aspect of the layout pipeline is controlled by `PostextConfig`. The full survey of sections (page, layout, body text, headings, lists, math, headers and footers…) lives on the [Configuration](https://postext.dev/en/docs/configuration.md) page; the ones most relevant to this document are:
+Every aspect of the layout pipeline is controlled by `PostextConfig`. The full survey of sections (page, layout, body text, headings, lists, math, headers and footers…) lives on the [Configuration](Configuration) page; the ones most relevant to this document are:
 
 | Config | Controls | Used in |
 | --- | --- | --- |
-| `bodyText` / `headings` | Per-field widow/orphan/runt penalties, keep-together rules, justification limits, hyphenation — see [Configuration → Body Text](https://postext.dev/en/docs/configuration.md#body-text) | Pass 2, Pass 5 |
-| `tableStyle` | Cell typography, borders, corner radius, header/body fills for `kind: 'table'` resources, plus the named variants of `tableStyles` a table picks with `table.styleId` — see [Configuration → Table style](https://postext.dev/en/docs/configuration.md#table-style) | Pass 4 |
-| `captionStyle` | Typography of resource captions: the numbered label and the description text — see [Configuration → Caption style](https://postext.dev/en/docs/configuration.md#caption-style) | Pass 4 |
-| `diagramStyle` | `singleInk` + `inkColor` — recolors SVG diagrams to luminance-mapped tints of one ink, so figures reproduce faithfully when printing with a single spot colour — see [Configuration → Diagram style](https://postext.dev/en/docs/configuration.md#diagram-style) | Backends |
-| `resourceTypes` | Typed resource numbering: templates, counter formats, reset scopes, default float placement — see [Configuration → Resource types](https://postext.dev/en/docs/configuration.md#resource-types) | Pass 1, Pass 4 |
+| `bodyText` / `headings` | Per-field widow/orphan/runt penalties, keep-together rules, justification limits, hyphenation — see [Configuration → Body Text](Configuration-Text#body-text) | Pass 2, Pass 5 |
+| `tableStyle` | Cell typography, borders, corner radius, header/body fills for `kind: 'table'` resources, plus the named variants of `tableStyles` a table picks with `table.styleId` — see [Configuration → Table style](Configuration-Resources#table-style) | Pass 4 |
+| `captionStyle` | Typography of resource captions: the numbered label and the description text — see [Configuration → Caption style](Configuration-Resources#caption-style) | Pass 4 |
+| `diagramStyle` | `singleInk` + `inkColor` — recolors SVG diagrams to luminance-mapped tints of one ink, so figures reproduce faithfully when printing with a single spot colour — see [Configuration → Diagram style](Configuration-Resources#diagram-style) | Backends |
+| `resourceTypes` | Typed resource numbering: templates, counter formats, reset scopes, default float placement — see [Configuration → Resource types](Configuration-Resources#resource-types) | Pass 1, Pass 4 |
 | `TypographyConfig`, `ColumnConfig`, `ResourcePlacementConfig`, `ReferenceConfig`, `PostextSectionOverride` | **Legacy.** Declared in `types.ts` but never wired into the pipeline; their responsibilities were absorbed by the sections above. Kept for reference only. | — |
 
 ### Parsing Strategy
@@ -317,7 +317,7 @@ The key difference from a game engine is that a game renders each frame once and
 
 The module splits cleanly by responsibility: `plain.ts` measures plain runs, `rich.ts` measures mixed bold/italic/math spans, `font.ts` builds font strings and owns cache lifecycle, and `canvas.ts` wraps the raw canvas text-width primitives. One lifecycle detail matters in practice: glyph widths measured against a fallback font must not outlive the real font's arrival. `canvas.ts` keeps its widths per font string and a measurement generation; `evictFontFamilies` (called when a build finds that a family's faces changed, by `watchFonts`, `prepareFonts` and `loadBundleFonts`) drops the widths of those families and clears Pretext's cache, and a `MeasurementCache` filled under an older generation drops its blocks in those families at its next lookup. `clearMeasurementCache()` does the same for every family. The faces themselves are loaded before layout by `fonts/prepare.ts` (`prepareFonts`), and `fonts/faces.ts` reads back the faces a laid-out document used, for the `fontFallback` warnings.
 
-Chinese, Japanese and Korean paragraphs take another route through the same module. A paragraph with more CJK characters than word spaces goes to the **CJK composer** (`cjkCompose.ts`). It cuts the text into units (a character, a run of Latin text, a two-em dash or ellipsis, an atomic box such as a chip or a note marker), measures each unit once, and fills the lines first-fit under the line-start and line-end rules of `cjkClasses.ts`: a line takes in a mark that may not open the next line by giving up punctuation blank (`cjkPunctuation.ts`) before it carries a character down. A justified line is then spread between its characters. The output is ordinary `VDTLine`s whose segments carry what the renderers need to paint them exactly as measured: `tracking` (pixels after each character, already in the segment's width), `inkOffset` for a mark that gave up blank, `hangs`, the Han–Latin spaces as `autospace` segments, and the marks, ruby readings and warichu rows of Chinese annotations. In a Japanese document the same composer follows JLReq: the kinsoku classes of the Japanese levels are read from the edge characters of each unit at break time, the punctuation blanks are compressed and given back in the JLReq order, furigana are laid out by `rubyJis.ts` (1:2:1 spacing, overhang onto kana, jukugo words), and kanbun marks widen the unit of their character. The cost is linear in the paragraph's length: chapter 1 of 紅樓夢 (6,949 characters) is set by measuring 1,298 characters, each distinct character once, where measuring prefixes of the paragraph took 636,948. See [Chinese layout](https://postext.dev/en/docs/chinese-layout.md).
+Chinese, Japanese and Korean paragraphs take another route through the same module. A paragraph with more CJK characters than word spaces goes to the **CJK composer** (`cjkCompose.ts`). It cuts the text into units (a character, a run of Latin text, a two-em dash or ellipsis, an atomic box such as a chip or a note marker), measures each unit once, and fills the lines first-fit under the line-start and line-end rules of `cjkClasses.ts`: a line takes in a mark that may not open the next line by giving up punctuation blank (`cjkPunctuation.ts`) before it carries a character down. A justified line is then spread between its characters. The output is ordinary `VDTLine`s whose segments carry what the renderers need to paint them exactly as measured: `tracking` (pixels after each character, already in the segment's width), `inkOffset` for a mark that gave up blank, `hangs`, the Han–Latin spaces as `autospace` segments, and the marks, ruby readings and warichu rows of Chinese annotations. In a Japanese document the same composer follows JLReq: the kinsoku classes of the Japanese levels are read from the edge characters of each unit at break time, the punctuation blanks are compressed and given back in the JLReq order, furigana are laid out by `rubyJis.ts` (1:2:1 spacing, overhang onto kana, jukugo words), and kanbun marks widen the unit of their character. The cost is linear in the paragraph's length: chapter 1 of 紅樓夢 (6,949 characters) is set by measuring 1,298 characters, each distinct character once, where measuring prefixes of the paragraph took 636,948. See [Chinese layout](Chinese-Layout).
 
 Underneath, this is where Pretext earns its keep. The `prepare()` call is the expensive part — it analyzes the text using the canvas font engine and caches the result. But the `layout()` call? Pure arithmetic, nearly free. That split is everything. Once text is prepared, the engine can re-layout at different widths — trying column configurations, testing what happens if a paragraph gains a hyphen — all with negligible cost. Prepare once, layout as many times as you need.
 
@@ -404,7 +404,7 @@ These penalties sit alongside the usual demerits — badness (squared adjustment
 
 A fourth soft pressure, `slackWeight`, weights a squared "unused column space" cost so the algorithm prefers break sets that fill columns tightly. Together these demerits make Pass 5 a *line-breaking* refinement: most widow/orphan/runt cases are resolved inside the Knuth-Plass solver, not by letter-spacing tweaks after the fact.
 
-All of this is tunable on `BodyTextConfig` — see [Configuration → Orphans, widows, runts, and keep-together rules](https://postext.dev/en/docs/configuration.md#orphans-widows-runts-and-keep-together-rules). Setting any `*Penalty` to `0` effectively disables that rule.
+All of this is tunable on `BodyTextConfig` — see [Configuration → Orphans, widows, runts, and keep-together rules](Configuration-Text#orphans-widows-runts-and-keep-together-rules). Setting any `*Penalty` to `0` effectively disables that rule.
 
 #### Structural keep-together rules
 
@@ -426,7 +426,7 @@ These corrections are invisible when done well (a reader should never notice the
 ### Pass 6: Column Balancing
 
 - **Input:** VDT with refined typography
-- **Action:** Equalize column heights on each page by moving blocks between columns to minimize the height difference (on by default; `headings.balancing.enabled: false` turns it off, see [Configuration → Column balancing](https://postext.dev/en/docs/configuration.md#column-balancing))
+- **Action:** Equalize column heights on each page by moving blocks between columns to minimize the height difference (on by default; `headings.balancing.enabled: false` turns it off, see [Configuration → Column balancing](Configuration-Text#column-balancing))
 - **Constraint:** Must not violate widow/orphan rules established in Pass 5
 - **Output:** Blocks may have moved between columns, marked `dirty`
 
@@ -439,7 +439,7 @@ The algorithm computes the total content height for all blocks on a page, divide
 - **Input:** VDT with balanced columns
 - **Action:** Snap baselines to the baseline grid by distributing spacing adjustments around headings, images, and other grid-breaking elements
 - **Output:** Adjusted spacing values; baselines aligned across columns
-- **See:** [Vertical Rhythm System](https://postext.dev/en/docs/architecture.md#vertical-rhythm-system) for the full algorithm
+- **See:** [Vertical Rhythm System](#vertical-rhythm-system) for the full algorithm
 
 ### Convergence Loop
 
@@ -556,7 +556,7 @@ Because binary resource payloads live out-of-band, each backend resolves `fileId
 
 All four shipping backends consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser.
 
-**Where layout runs:** The engine measures text on a canvas, so it runs wherever it is given one. In a browser the pipeline runs either on the main thread (`buildDocument`) or inside a dedicated Web Worker (`createLayoutWorker` from `postext/worker`) — the worker path is the recommended integration for UI-driven apps because it keeps measurement and the convergence loop off the main thread, supports last-wins cancellation via `AbortSignal`, and owns its own measurement cache and math raster cache so successive rebuilds stay cheap. See [Configuration → Running layout in a Web Worker](https://postext.dev/en/docs/configuration.md#running-layout-in-a-web-worker) for the full integration pattern. Outside a browser, the [command line](https://postext.dev/en/docs/command-line.md) runs the same pipeline with Skia standing in for the browser's canvas, so a book breaks into the same pages in a terminal, a script or a build server.
+**Where layout runs:** The engine measures text on a canvas, so it runs wherever it is given one. In a browser the pipeline runs either on the main thread (`buildDocument`) or inside a dedicated Web Worker (`createLayoutWorker` from `postext/worker`) — the worker path is the recommended integration for UI-driven apps because it keeps measurement and the convergence loop off the main thread, supports last-wins cancellation via `AbortSignal`, and owns its own measurement cache and math raster cache so successive rebuilds stay cheap. See [Configuration → Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker) for the full integration pattern. Outside a browser, the [command line](Command-Line) runs the same pipeline with Skia standing in for the browser's canvas, so a book breaks into the same pages in a terminal, a script or a build server.
 
 ## Performance Strategy
 
@@ -648,7 +648,7 @@ taking on responsibilities that belong elsewhere would be the fastest way to nev
 - **CSS column-count wrapper.** Postext replaces CSS multi-column layout; it does not wrap it. It computes precise positioned geometry from scratch, because the browser's column layout algorithm lacks control over resource placement, widow/orphan prevention, and cross-column typographic rules. Those are the whole point.
 - **Responsive breakpoint management.** Postext computes layout at a given page size. The consumer decides when to re-layout (on viewport resize, on orientation change). Postext does not manage breakpoints, media queries, or responsive design decisions. That is your job.
 - **Real-time collaborative editing.** Postext is a stateless layout computation — content in, geometry out — not a collaborative document system with conflict resolution, operational transforms, or multi-user awareness.
-- **Font files.** The `postext` package loads fonts; it does not carry them. `prepareFonts` loads every face a configuration and its text ask for before the first build, and a face the font set could not give is listed in the document's warnings as `fontFallback`. The files themselves come from the host: an `@font-face` rule on the page, or a `resolve` function that says where each face lives. See [Configuration → Loading fonts before layout](https://postext.dev/en/docs/configuration.md#loading-fonts-before-layout).
+- **Font files.** The `postext` package loads fonts; it does not carry them. `prepareFonts` loads every face a configuration and its text ask for before the first build, and a face the font set could not give is listed in the document's warnings as `fontFallback`. The files themselves come from the host: an `@font-face` rule on the page, or a `resolve` function that says where each face lives. See [Configuration → Loading fonts before layout](Programmatic-Usage#loading-fonts-before-layout).
 
 ## Appendix: Relationship to Existing Types
 
@@ -667,4 +667,4 @@ Here is how the main types defined in `packages/postext/src/types.ts` map to the
 
 ### Where the VDT Types Live
 
-The VDT types (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox`, and friends) live in `packages/postext/src/vdt.ts`, alongside the factory helpers (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) and `computePageTextExtent`. There is no separate backend interface module — the rendering entry points described in [Backend Interface](https://postext.dev/en/docs/architecture.md#backend-interface) are exported directly from `postext` (canvas, HTML) and `postext-pdf` (PDF).
+The VDT types (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox`, and friends) live in `packages/postext/src/vdt.ts`, alongside the factory helpers (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) and `computePageTextExtent`. There is no separate backend interface module — the rendering entry points described in [Backend Interface](#backend-interface) are exported directly from `postext` (canvas, HTML) and `postext-pdf` (PDF).

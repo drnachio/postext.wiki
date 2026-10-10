@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Units and colors
 
@@ -33,7 +33,7 @@ interface ColorValue {
 }
 ```
 
-The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](https://postext.dev/en/docs/configuration.md#colours-authored-in-cmyk)).
+The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](#colours-authored-in-cmyk)).
 
 Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
 
@@ -191,7 +191,7 @@ Any `ColorValue` in the configuration can carry an optional `paletteId` field po
 1. `applyPaletteToConfig(config)` — resolves every `ColorValue` in the raw user config that carries a `paletteId`. Useful when you want to inspect what the engine will actually see.
 2. `applyPaletteToResolvedConfig(resolved, palette)` — runs *after* defaults are resolved and rewrites the palette-linked defaults (heading color, bold/italic body color, `:ref` color, list colors, the colours of the default designs) to match the active palette.
 
-Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](https://postext.dev/en/docs/configuration.md#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
+Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](Configuration-Styles#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
 
 You rarely need to call these yourself, but both are exported so you can inspect or reuse them:
 
@@ -264,7 +264,7 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined when everything matches the defaults
 ```
 
-See [Integrating the HTML viewer](https://postext.dev/en/docs/configuration.md#integrating-the-html-viewer) below for an end-to-end example.
+See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer) below for an end-to-end example.
 
 ## PDF generation (config)
 
@@ -293,7 +293,7 @@ interface PdfGenerationConfig {
 | --- | --- | --- | --- |
 | `outlines` | `boolean` | `true` | Emit PDF outlines (bookmarks) from the heading hierarchy so readers can jump directly to any heading from the sidebar of a PDF viewer. Turn off for documents where the heading tree is meaningless (e.g. single-page posters). |
 | `forceColorSpace` | `boolean` | `false` | When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources. |
-| `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](https://postext.dev/en/docs/configuration.md#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says. |
+| `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says. |
 | `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number a `Lbl`, its title and page a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element. Turn off only for print masters where the extra structure is unwanted. |
 
 ```ts
@@ -321,7 +321,7 @@ const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
 // => undefined when everything matches the defaults
 ```
 
-See [Generating PDFs](https://postext.dev/en/docs/configuration.md#generating-pdfs) below for the end-to-end export recipe.
+See [Generating PDFs](Programmatic-Usage#generating-pdfs) below for the end-to-end export recipe.
 
 ## Print production (config)
 
@@ -353,14 +353,14 @@ interface CustomOutputProfile {
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `standard` | `'none' \| 'pdfx1a' \| 'pdfx4'` | `'none'` | The PDF/X flavour of the file. `'pdfx1a'` writes PDF/X-1a:2003: CMYK and grey only, no transparency, accepted by every printer. `'pdfx4'` writes PDF/X-4: transparency and colour management kept, for current workflows. Either one separates every colour through the output profile, whatever `pdfGeneration.colorSpace` says. |
-| `outputProfile` | `string` | `'fogra39'` | The printing condition CMYK is separated for: an id of the [profile catalogue](https://postext.dev/en/docs/configuration.md#output-profiles), or `'custom'` for `customProfile`. An id the catalogue lacks, or `'custom'` without a file, falls back to the default and gets a configuration warning. |
+| `outputProfile` | `string` | `'fogra39'` | The printing condition CMYK is separated for: an id of the [profile catalogue](#output-profiles), or `'custom'` for `customProfile`. An id the catalogue lacks, or `'custom'` without a file, falls back to the default and gets a configuration warning. |
 | `customProfile` | `CustomOutputProfile` | none | A CMYK output profile you supply, the one your printer gives you (ECI's `PSOcoated_v3.icc`, for instance). Its bytes are stored out of band like a font; `renderToPdf` takes them as its `outputProfile` option. `registryName` is written as the output intent's condition identifier. |
 | `renderingIntent` | `'relative' \| 'perceptual'` | `'relative'` | Relative colorimetric keeps the colours the press can print exact and clips the rest to the nearest printable one; perceptual compresses the whole range so out-of-gamut colours keep their relations. |
 | `blackPointCompensation` | `boolean` | `true` | With the relative intent, map the screen's black onto the darkest black the press prints, so the darkest tones keep their detail instead of filling in. |
 | `convertImages` | `boolean` | `true` | Separate RGB pictures into CMYK with the profile. PDF/X-1a always does. In PDF/X-4, `false` keeps them RGB, tagged sRGB through the pages' `/DefaultRGB`, for the printer's RIP to convert. CMYK and grey JPEGs are always embedded as they are. |
 | `inkLimit` | `number` | the profile's | The highest total of C+M+Y+K, in percent, the preflight accepts. Defaults to the limit the profile separates to (300 % for most offset conditions, 230 % for IFRA26 newsprint). |
-| `black` | `PrintBlackConfig` | see [Black](https://postext.dev/en/docs/configuration.md#black) | K-only greys, overprint and rich black. |
-| `preflight` | `PrintPreflightConfig` | see [Preflight](https://postext.dev/en/docs/configuration.md#preflight) | What the preflight checks and its thresholds. |
+| `black` | `PrintBlackConfig` | see [Black](#black) | K-only greys, overprint and rich black. |
+| `preflight` | `PrintPreflightConfig` | see [Preflight](#preflight) | What the preflight checks and its thresholds. |
 
 ```ts
 print: {
@@ -572,7 +572,7 @@ interface FolioConfig {
 | `paper.textureStrength` | `number` | `1` | How strongly the texture shows in the light, 0–2. |
 | `paper.shade` | `ColorValue` | the stock's | The colour of the paper before printing (white, natural, cream). The pages are printed on it. |
 | `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. After bible paper, newsprint shows it most: its ink soaks into the sheet. |
-| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](https://postext.dev/en/docs/document-format.md#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
+| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](Document-Format#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
 | `binding.cover` | `FolioCoverSource` | `'case'` | The covers. `'case'` draws a case round the pages. `'pages'` takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn. |
 | `binding.coverMaterial` | `FolioCoverMaterial` | `'auto'` | `'auto'` is cloth on a hardcover and card (`'paper'`) on the other bindings. |
 | `binding.coverColor` | `ColorValue` | dark blue (`#2c3e57`) | The colour of the cover material. |
@@ -630,7 +630,7 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](https://postext.dev/en/docs/configuration.md#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](https://postext.dev/en/docs/document-format.md#paper) for a run of pages on another stock.
+In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](Document-Format#paper) for a run of pages on another stock.
 
 ## Debug
 
@@ -638,11 +638,11 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `cursorSync` | `SyncIndicatorConfig` | Caret mirrored into the rendered layout — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
-| `selectionSync` | `SyncIndicatorConfig` | Source selection highlighted on the page — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
-| `looseLineHighlight` | `LooseLineHighlightConfig` | Overlay on loose justified lines — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
-| `pageNegative` | `{ enabled: boolean }` | High-contrast negative of the page — see [Visual overlays](https://postext.dev/en/docs/configuration.md#visual-overlays). |
-| `warnings` | `WarningsToggleConfig` | One boolean per kind of authoring warning shown in the editor — see [Warnings](https://postext.dev/en/docs/configuration.md#warnings). |
+| `cursorSync` | `SyncIndicatorConfig` | Caret mirrored into the rendered layout — see [Visual overlays](#visual-overlays). |
+| `selectionSync` | `SyncIndicatorConfig` | Source selection highlighted on the page — see [Visual overlays](#visual-overlays). |
+| `looseLineHighlight` | `LooseLineHighlightConfig` | Overlay on loose justified lines — see [Visual overlays](#visual-overlays). |
+| `pageNegative` | `{ enabled: boolean }` | High-contrast negative of the page — see [Visual overlays](#visual-overlays). |
+| `warnings` | `WarningsToggleConfig` | One boolean per kind of authoring warning shown in the editor — see [Warnings](#warnings). |
 
 ### Visual overlays
 
@@ -696,7 +696,7 @@ for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
 
 `debug.warnings` controls which authoring issues appear in the Sandbox's **Checks** panel (edited in **Design → Advanced → Warnings**). Each key is an independent boolean toggle; set one to `false` to silence that specific warning without disabling the others.
 
-These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document).
+These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](Programmatic-Usage#warnings-in-the-document).
 
 ```ts
 interface WarningsToggleConfig {
@@ -731,21 +731,21 @@ debug: {
 }
 ```
 
-Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](https://postext.dev/en/docs/configuration.md#configuration-warnings) below).
+Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](#configuration-warnings) below).
 
 ### Configuration warnings
 
 Eight mistakes in the configuration itself are never silent, and no toggle hides them. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
 
-- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](https://postext.dev/en/docs/configuration.md#numbering-format-spellings). It numbers in decimal.
-- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](https://postext.dev/en/docs/configuration.md#one-family-per-fontfamily)).
-- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](https://postext.dev/en/docs/configuration.md#layout-types)).
-- **Column count out of range** — a `'multiple'` layout's `columnCount` (the document's, or a heading style's own `layout`) that is not a whole number from 3 to 8. The page is cut into the nearest count that is (3 for a value that is not a number), and `used` names it (`columnCountClamped`; see the [`'multiple'` layout](https://postext.dev/en/docs/configuration.md#layout-types)).
-- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](https://postext.dev/en/docs/configuration.md#character-grid)).
+- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings). It numbers in decimal.
+- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](Configuration-Text#one-family-per-fontfamily)).
+- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](Configuration-Page-and-Layout#layout-types)).
+- **Column count out of range** — a `'multiple'` layout's `columnCount` (the document's, or a heading style's own `layout`) that is not a whole number from 3 to 8. The page is cut into the nearest count that is (3 for a value that is not a number), and `used` names it (`columnCountClamped`; see the [`'multiple'` layout](Configuration-Page-and-Layout#layout-types)).
+- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](Configuration-East-Asian-Typography#character-grid)).
 - **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). A tab stop is checked the same way (a `leaders` for `leader`). The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
-- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](https://postext.dev/en/docs/comics.md#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close.
-- **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](https://postext.dev/en/docs/configuration.md#line-numbers)).
-- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](https://postext.dev/en/docs/document-format.md#text-wrap)). A `wrap` that names no side is an unknown setting value.
+- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](Comics#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close.
+- **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](Configuration-Notes-and-References#line-numbers)).
+- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](Document-Format#text-wrap)). A `wrap` that names no side is an unknown setting value.
 
 The Sandbox lists them in the **Checks** panel with the path of the setting. In code, `buildDocument` puts them on the document as `configWarnings` (absent when the configuration is clean), and `collectConfigWarnings(config)` returns them without laying anything out:
 
@@ -763,7 +763,7 @@ collectConfigWarnings(config); // the same list
 
 Every nested partial configuration is checked too: heading styles, the lists inside parts, `htmlViewer.overrides`, design elements.
 
-`formatWarning` (see [Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
+`formatWarning` (see [Warnings in the document](Programmatic-Usage#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
 
 ---
 

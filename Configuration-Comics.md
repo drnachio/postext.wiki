@@ -2,11 +2,11 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Comics
 
-The `comics` property configures comic pages (`:::page`), strips (`:::strip`) and spreads: the frame and the gutters the panels are cut from, the panel styles, the lettering, the balloon styles and the cast. Only documents with comics read it; a document without them lays out exactly as before, and a document with comics and no `comics` section takes the defaults of its language. The markup and the way pages are lettered are explained in [Comics](https://postext.dev/en/docs/comics.md).
+The `comics` property configures comic pages (`:::page`), strips (`:::strip`) and spreads: the frame and the gutters the panels are cut from, the panel styles, the lettering, the balloon styles and the cast. Only documents with comics read it; a document without them lays out exactly as before, and a document with comics and no `comics` section takes the defaults of its language. The markup and the way pages are lettered are explained in [Comics](Comics).
 
 ```ts
 const config: PostextConfig = {
@@ -34,7 +34,7 @@ const config: PostextConfig = {
 | `panelStyles` | `NamedPanelStyleConfig[]` | `[]` | Named panel styles, picked with `:::page{style=…}` or `::panel{style=…}`. Each has an `id`, an optional `name` (editor UIs only) and the fields of a panel style; unset fields follow `panel`. |
 | `lettering` | `LetteringConfig` | see below | The face, size and house rules of every balloon of the book. |
 | `balloonStyles` | `BalloonStyleConfig[]` | the nine built-in styles | Balloon styles by kind. The built-in ones are always there; an entry with one of their ids changes it, an entry with a new id adds a style laid over `speech`. |
-| `cast` | `ComicCastMember[]` | `[]` | The characters (see [Cast](https://postext.dev/en/docs/configuration.md#cast)). |
+| `cast` | `ComicCastMember[]` | `[]` | The characters (see [Cast](#cast)). |
 | `runningHeads` | `boolean` | `false` | Print the running heads and folios on comic pages. Off, a comic page is all panels and its number still counts. |
 | `viewerLeaf` | `ComicViewerLeafConfig` | unset | For hosts whose pages are not leaves: lays comic pages out on a print leaf (`width`, `height`, `margins`) scaled to `fitWidth` px (and at most `fitHeight` px tall) at the top of the page. The Sandbox's HTML viewer sets it; it is never saved with a document. |
 
@@ -64,7 +64,7 @@ const config: PostextConfig = {
 | `color` | `ColorValue` | black | Text colour. |
 | `bold`, `italic` | `boolean` | `false` | Set all the lettering bold or italic. Chinese, Japanese and Arabic lettering is never slanted. |
 | `letterSpacing` | `Dimension` | `0` | Extra room between letters; `em` is relative to the text size. Never applied to Arabic. |
-| `writingMode` | `'auto' \| 'horizontal' \| 'vertical'` | `'auto'` | `'auto'` letters Japanese and Traditional Chinese, and any document set in vertical writing, in vertical columns, and everything else horizontally. A script line's `vertical` or `horizontal` flag sets that line otherwise (see [Comics › Lettering](https://postext.dev/en/docs/comics.md#lettering)). |
+| `writingMode` | `'auto' \| 'horizontal' \| 'vertical'` | `'auto'` | `'auto'` letters Japanese and Traditional Chinese, and any document set in vertical writing, in vertical columns, and everything else horizontally. A script line's `vertical` or `horizontal` flag sets that line otherwise (see [Comics › Lettering](Comics#lettering)). |
 | `textTransform` | `'none' \| 'uppercase'` | `'none'` | All capitals, the classic look of American and European lettering. Scripts without case are left as they are. |
 | `dropFinalStop` | `'auto' \| boolean` | `'auto'` | Leave out the full stop that ends a balloon (`。` in manga). `'auto'`: in Japanese and Chinese only. |
 | `doubleDash` | `boolean` | `false` | Letter an em dash as `--`, a habit of American lettering. |
@@ -74,7 +74,7 @@ const config: PostextConfig = {
 
 ### Balloon styles
 
-Each entry of `comics.balloonStyles` is laid over the built-in style of the same id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), or over `speech` for a new id. The defaults below are those of `speech`; the [Comics page](https://postext.dev/en/docs/comics.md#balloon-styles) lists what each built-in style changes. Lengths in `em` are relative to the balloon's text size.
+Each entry of `comics.balloonStyles` is laid over the built-in style of the same id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), or over `speech` for a new id. The defaults below are those of `speech`; the [Comics page](Comics#balloon-styles) lists what each built-in style changes. Lengths in `em` are relative to the balloon's text size.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |

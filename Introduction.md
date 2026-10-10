@@ -2,7 +2,7 @@
 
 > What Postext is, why it exists, and the problem it solves
 
-*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -152,7 +152,7 @@ The process has three stages:
    or bottom band near its first reference, the way a print typesetter places figures. The content
    stays purely semantic: it describes *what* to present, not *how*; layout decisions are never
    hardcoded into the source. The Resources section of the
-   [Document format](https://postext.dev/en/docs/document-format.md) doc covers the full syntax.
+   [Document format](Document-Format) doc covers the full syntax.
 
 2. **The engine makes the decisions.** Postext parses the content, calls Pretext for pixel-perfect
    text measurement without touching the DOM, and then runs a multi-pass layout pipeline: balancing
@@ -176,12 +176,12 @@ The process has three stages:
 > *Content in, geometry out — then rendered to the target format.*
 
 For a detailed look at the engine internals — the Virtual Document Tree, the multi-pass pipeline,
-and the convergence loop — see the [Architecture](https://postext.dev/en/docs/architecture.md) document. For a complete
+and the convergence loop — see the [Architecture](Architecture) document. For a complete
 reference of every configuration option — from page geometry to table, caption, and diagram
-styling — see the [Configuration](https://postext.dev/en/docs/configuration.md) page. And to try everything live — a
+styling — see the [Configuration](Configuration) page. And to try everything live — a
 chapter text editor, a Resources panel with a table editor and image/SVG upload, a Design panel
 that browses every setting in editorial terms, and live canvas, HTML, and PDF previews — open
-the [Sandbox](https://postext.dev/en/docs/sandbox.md).
+the [Sandbox](Sandbox).
 
 ## Acknowledgments
 

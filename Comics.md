@@ -2,7 +2,7 @@
 
 > How Postext sets comics and manga from Markdown: comic pages cut by a split tree, panel pictures cropped around their safe area, lettering generated from a script (speech, thought, whisper, shout, radio, captions, sound effects), balloon styles, speaker anchors on the pictures, strips in the text, two-page spreads, right-to-left reading and vertical lettering, translations, and the canvas, PDF, HTML and EPUB outputs
 
-*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -12,7 +12,7 @@ This page explains how to make a comic with Postext. The pictures are the panels
 
 A comic in Postext is a set of pictures and a script. The pictures are ordinary bitmap or SVG resources, drawn with no lettering on them. The script lives in the chapter's Markdown: a `:::page` block cuts a page into panels, gives each panel its picture and lists, line by line, the balloons, captions and sound effects of that panel. Postext lays out the panels, crops each picture to its cell without cutting into what matters, sets the text in the book's lettering face at one size, draws a balloon around it, points the tail at the speaker and places the balloons in reading order where they cover no face. A translation is another Markdown file with the same panels and other words; Postext letters it again from scratch, in columns for Japanese and from right to left for Arabic.
 
-Comics are opt-in: a document without `:::page` or `:::strip` lays out exactly as before. The settings live in the [`comics` section of the configuration](https://postext.dev/en/docs/configuration.md#comics), and the markup is summed up in [Document format › Comics](https://postext.dev/en/docs/document-format.md#comics).
+Comics are opt-in: a document without `:::page` or `:::strip` lays out exactly as before. The settings live in the [`comics` section of the configuration](Configuration-Comics#comics), and the markup is summed up in [Document format › Comics](Document-Format#comics).
 
 ## Comic pages
 
@@ -42,12 +42,12 @@ The attributes of the opening line:
 
 | Attribute | Effect |
 | --- | --- |
-| `split="…"` | How the frame is cut into cells (see [Splitting the page](https://postext.dev/en/docs/comics.md#splitting-the-page)). Unset, the panels are stacked in tiers of equal height. |
+| `split="…"` | How the frame is cut into cells (see [Splitting the page](#splitting-the-page)). Unset, the panels are stacked in tiers of equal height. |
 | `gutter=4mm`, `gutter="4mm 2mm"` | The room between tiers, and between panels side by side when a second value is given. A bare number is in millimetres. Unset: `comics.gutter` (4 mm and 2 mm). |
 | `style=…` | A named panel style for every panel of the page (`comics.panelStyles`). |
 | `bleed` | Every panel that touches the frame runs out to the trim and into the bleed. |
-| `direction=rtl`, `dir=ltr` | The reading direction of this page, whatever the configuration says (see [Reading direction](https://postext.dev/en/docs/comics.md#reading-direction)). |
-| `spread` | Lay the page across two facing pages (see [Spreads](https://postext.dev/en/docs/comics.md#spreads)). |
+| `direction=rtl`, `dir=ltr` | The reading direction of this page, whatever the configuration says (see [Reading direction](#reading-direction)). |
+| `spread` | Lay the page across two facing pages (see [Spreads](#spreads)). |
 
 ## Splitting the page
 
@@ -123,17 +123,17 @@ A `::panel{…}` line starts a panel; its script runs to the next `::panel` line
 | `style=…` | A named panel style for this panel. |
 | `border=none`, `border=0.5mm` | No border, or a border of that width. |
 | `bg=#1b1b2f` | The panel background: a colour, a palette id, or `none`. |
-| `bleed`, `bleed="top start"`, `bleed=false` | See [Bleed](https://postext.dev/en/docs/comics.md#bleed). |
-| `pad="…"` | See [Padding and insets](https://postext.dev/en/docs/comics.md#padding-and-insets). |
+| `bleed`, `bleed="top start"`, `bleed=false` | See [Bleed](#bleed). |
+| `pad="…"` | See [Padding and insets](#padding-and-insets). |
 | `inset="x y w h"` | Lay this panel over the previous one instead of giving it a cell. |
-| `pop=<id>` | A cut-out drawn over the border (see [Pop-out art](https://postext.dev/en/docs/comics.md#pop-out-art)). |
-| `mirror`, `mirror=false` | Flip this panel's picture, or keep it as drawn when the page mirrors its pictures (see [Reading direction](https://postext.dev/en/docs/comics.md#reading-direction)). |
+| `pop=<id>` | A cut-out drawn over the border (see [Pop-out art](#pop-out-art)). |
+| `mirror`, `mirror=false` | Flip this panel's picture, or keep it as drawn when the page mirrors its pictures (see [Reading direction](#reading-direction)). |
 | `alt="…"` | The panel's text alternative, for the tagged PDF, HTML and EPUB. Unset: the resource's `altText`. |
 | `id=…` | An id for the panel, which the HTML and EPUB outputs use as an anchor. |
 
 ### Cropping the picture to its cell
 
-Panel art is drawn with no regard to the shape of the cell it ends up in: a page can be split again, a splitter dragged, a translation can need a taller tier. The picture's **safe area** (`Resource.safeArea`, see [Document format › Safe area](https://postext.dev/en/docs/document-format.md#safe-area)) says what must stay in view, and the crop is computed for each cell:
+Panel art is drawn with no regard to the shape of the cell it ends up in: a page can be split again, a splitter dragged, a translation can need a taller tier. The picture's **safe area** (`Resource.safeArea`, see [Document format › Safe area](Document-Format#safe-area)) says what must stay in view, and the crop is computed for each cell:
 
 1. With `fit=cover` the visible window has the cell's proportions and is as large as the picture allows.
 2. It is placed so that the safe area is inside it. Where that leaves room, the window is centred on `focus` when the panel sets one; otherwise the margins outside the safe area are cut in proportion to their sizes, so a subject left of centre stays left of centre.
@@ -143,7 +143,7 @@ A picture without a safe area is cropped around its centre, or around `focus`. A
 
 ### Panel styles
 
-The look of a panel comes from `comics.panel` (a 1 pt black border, a white ground, `cover`), from a named style in `comics.panelStyles` that a page or panel picks with `style=`, and from the panel's own `border` and `bg`. A border can be `solid`, `none`, or `rough`: a hand-drawn line that wobbles a little, the same on every build, since its wobble is seeded from the panel. See [Configuration › Comics](https://postext.dev/en/docs/configuration.md#comics) for every field.
+The look of a panel comes from `comics.panel` (a 1 pt black border, a white ground, `cover`), from a named style in `comics.panelStyles` that a page or panel picks with `style=`, and from the panel's own `border` and `bg`. A border can be `solid`, `none`, or `rough`: a hand-drawn line that wobbles a little, the same on every build, since its wobble is seeded from the panel. See [Configuration › Comics](Configuration-Comics#comics) for every field.
 
 ### Pop-out art
 
@@ -162,7 +162,7 @@ Under each `::panel` line comes the panel's script, one balloon per line:
 key{attributes}: text
 ```
 
-The **key** is a speaker id (letters, digits, `_`, `.` and `-`), the same in every translation; it matches the anchors of the pictures and the [cast](https://postext.dev/en/docs/comics.md#the-cast). Three keys are reserved: `caption` (a narration box), `sfx` (a sound effect, with no balloon) and `note` (an editor's note). The colon may be the full-width `：` a Chinese or Japanese input method types. The text is inline Markdown: `*emphasis*` and `**strong**` print in bold italic, the convention of lettering (bold alone in scripts without italics), `:tcy[12]` sets digits across a vertical column, `:ruby` sets its reading at half size over its base (beside it in a column), and `:ltr` / `:rtl` keep a run in its own direction inside a balloon of the other. A line indented by two spaces or a tab continues the balloon above (joined by a space, with none between two Chinese or Japanese characters); a backslash at the end of a line breaks the balloon's text there. Blank lines are ignored, and a line that is not a script line is lettered as a caption and reported as `comicStrayText`.
+The **key** is a speaker id (letters, digits, `_`, `.` and `-`), the same in every translation; it matches the anchors of the pictures and the [cast](#the-cast). Three keys are reserved: `caption` (a narration box), `sfx` (a sound effect, with no balloon) and `note` (an editor's note). The colon may be the full-width `：` a Chinese or Japanese input method types. The text is inline Markdown: `*emphasis*` and `**strong**` print in bold italic, the convention of lettering (bold alone in scripts without italics), `:tcy[12]` sets digits across a vertical column, `:ruby` sets its reading at half size over its base (beside it in a column), and `:ltr` / `:rtl` keep a run in its own direction inside a balloon of the other. A line indented by two spaces or a tab continues the balloon above (joined by a space, with none between two Chinese or Japanese characters); a backslash at the end of a line breaks the balloon's text there. Blank lines are ignored, and a line that is not a script line is lettered as a caption and reported as `comicStrayText`.
 
 ```md
 ::panel{art=lh-radio}
@@ -204,7 +204,7 @@ The lettering follows the habits of comic lettering rather than those of a text 
 
 ### Tails
 
-A speech balloon's tail points at its speaker's mouth, a thought balloon's bubbles at the head (see [Speakers and anchors](https://postext.dev/en/docs/comics.md#speakers-and-anchors)). It leaves the outline facing the speaker, bends a little and stops short of the mouth. When the speaker's anchor is cropped out of the panel, or the picture marks no anchor for that speaker, the tail points off the panel, toward the anchor or toward the nearest border, and ends on the border. Such a balloon sits by the border its voice comes from, with a short tail: a tail drawn across the whole panel reads as an arrow, so the balloon moves rather than the tail growing. `to="x% y%"` aims a tail at another point of the picture, and `tail=start` (or `top`, `bottom`, `end`) at a speaker off that side. Captions, notes and sound effects have no tail.
+A speech balloon's tail points at its speaker's mouth, a thought balloon's bubbles at the head (see [Speakers and anchors](#speakers-and-anchors)). It leaves the outline facing the speaker, bends a little and stops short of the mouth. When the speaker's anchor is cropped out of the panel, or the picture marks no anchor for that speaker, the tail points off the panel, toward the anchor or toward the nearest border, and ends on the border. Such a balloon sits by the border its voice comes from, with a short tail: a tail drawn across the whole panel reads as an arrow, so the balloon moves rather than the tail growing. `to="x% y%"` aims a tail at another point of the picture, and `tail=start` (or `top`, `bottom`, `end`) at a speaker off that side. Captions, notes and sound effects have no tail.
 
 ### Joined balloons
 
@@ -282,7 +282,7 @@ ghost{eerie}: Leave this house…
 caption{at=bottom-end}: Three streets away.
 ```
 
-The outlines are `oval` (a superellipse fitted to the lines, `roundness` 2.2), `rounded`, `rectangle`, `cloud` (scallops counted from the perimeter), `burst` (`burstPoints` spikes, `burstDepth` deep), `wavy`, `electric` and `none`. `dash` draws a dashed outline, `double` a double one, and `wobble` (0–1) shakes it by hand, always the same way for the same balloon. The tails are `curved`, `wedge`, `bubbles`, `zigzag` and `none`. Every field, with its default, is in [Configuration › Comics](https://postext.dev/en/docs/configuration.md#comics).
+The outlines are `oval` (a superellipse fitted to the lines, `roundness` 2.2), `rounded`, `rectangle`, `cloud` (scallops counted from the perimeter), `burst` (`burstPoints` spikes, `burstDepth` deep), `wavy`, `electric` and `none`. `dash` draws a dashed outline, `double` a double one, and `wobble` (0–1) shakes it by hand, always the same way for the same balloon. The tails are `curved`, `wedge`, `bubbles`, `zigzag` and `none`. Every field, with its default, is in [Configuration › Comics](Configuration-Comics#comics).
 
 The renderers draw a balloon the way letterers ink one: all the outlines of a group are stroked first at twice their width, then filled, then the text is set. Two joined bodies and their tail therefore come out as one shape with no line between them.
 
@@ -312,7 +312,7 @@ const arrive: Resource = {
 
 Because anchors are fractions of the picture, they move with the crop: the engine maps each one through the panel's crop and mirror onto the page, so a splitter drag, another split or a translation never takes a tail off its speaker. An anchor that the crop leaves outside the panel makes the tail point off the panel toward it. The safe area protects anchors from that: an anchor outside it is reported as `comicAnchorOutsideSafeArea`, an authoring hint, since a crop may cut it off. A speaker key that no picture of the page marks and no cast entry names is reported as `comicUnknownSpeaker`, which usually catches a misspelt id; pages whose pictures mark no anchors at all report nothing, so a comic can be lettered without anchors.
 
-Anchors and avoid zones belong to the picture and are the same in every language. In the Sandbox they are marked in the picture editor of the [Resources panel](https://postext.dev/en/docs/sandbox.md#resources-panel): the **Safe area & lettering** field opens a dialog with three modes, Safe area, Speakers and Avoid zones. A click on the picture adds a speaker there; its mouth, head and face are dragged into place and its id typed beside it; a drag on an empty part of the picture draws an avoid zone. Every mark can be moved with the arrow keys (Shift for bigger steps) and removed with Delete, and the dialog keeps its own undo.
+Anchors and avoid zones belong to the picture and are the same in every language. In the Sandbox they are marked in the picture editor of the [Resources panel](Sandbox#resources-panel): the **Safe area & lettering** field opens a dialog with three modes, Safe area, Speakers and Avoid zones. A click on the picture adds a speaker there; its mouth, head and face are dragged into place and its id typed beside it; a drag on an empty part of the picture draws an avoid zone. Every mark can be moved with the arrow keys (Shift for bigger steps) and removed with Delete, and the dialog keeps its own undo.
 
 ## Strips
 
@@ -382,7 +382,7 @@ A Western comic is read from left to right: the first panel of a tier is at the 
 - `'auto'` (the default): the direction of the edition's language. Right to left in a right-to-left document, so an Arabic edition mirrors its pages; in a vertical document; and in Japanese and Traditional Chinese (`ja`, `zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`), so a Japanese edition of a Western comic reads right to left, as manga do. In any other language, Simplified Chinese and Korean included (manhua and manhwa are read left to right today), it is the direction the art was drawn for, `comics.artDirection` (`'ltr'` by default): a manga, with `artDirection: 'rtl'`, reads right to left in any language.
 - `'ltr'` or `'rtl'` forces one direction for the whole book, and a page's `direction` attribute forces it for that page.
 
-The binding follows the comics. With `page.binding: 'auto'`, a book whose `comics` section reads right to left is bound on the right: page 1 stands alone on the left of the spine, spreads read `[3 | 2]`, viewers turn the pages leftward, the PDF asks for right-to-left page order and the EPUB declares a right-to-left page progression. The `comics` section decides for the whole book, so a chapter without comic pages is bound like the others; a page's own `direction` does not move the spine. A document whose comic pages read the defaults, with no `comics` section, keeps the binding of its text (`comics: {}` is enough to bind it as its comics read). `page.binding: 'left'` or `'right'` still wins. See [Binding](https://postext.dev/en/docs/configuration.md#binding).
+The binding follows the comics. With `page.binding: 'auto'`, a book whose `comics` section reads right to left is bound on the right: page 1 stands alone on the left of the spine, spreads read `[3 | 2]`, viewers turn the pages leftward, the PDF asks for right-to-left page order and the EPUB declares a right-to-left page progression. The `comics` section decides for the whole book, so a chapter without comic pages is bound like the others; a page's own `direction` does not move the spine. A document whose comic pages read the defaults, with no `comics` section, keeps the binding of its text (`comics: {}` is enough to bind it as its comics read). `page.binding: 'left'` or `'right'` still wins. See [Binding](Configuration-Page-and-Layout#binding).
 
 The same source gives both page layouts. A right-to-left page lays out the panels of each tier from the right, so panel 1 sits at the top right; slants mirror with them, and so do the logical sides of `bleed`, `pad` and the corner keywords (a caption at `top-start` sits at the top right). Tiers stay in their order from top to bottom, and the reading order of the script does not change. The lettering mirrors its rules too: the first balloon of a panel leans to the right, and the next one may sit higher only further to the left.
 
@@ -421,7 +421,7 @@ A strip's caption is painted with the text, as a figure's is. In a tagged PDF it
 
 ## Editing comics in the Sandbox
 
-In the canvas, the HTML pages and the Folio's select mode, a comic page can be edited with the pointer, and every edit is written back into the chapter's Markdown (the [Sandbox guide](https://postext.dev/en/docs/sandbox.md#editing-comics) has the details):
+In the canvas, the HTML pages and the Folio's select mode, a comic page can be edited with the pointer, and every edit is written back into the chapter's Markdown (the [Sandbox guide](Sandbox#editing-comics) has the details):
 
 - **Splitters.** Over a gutter the pointer turns into a resize cursor. Dragging it moves the split line; on release the new percentage is written into the page's `split` value (the attribute is added when the page has none), and the page is laid out again. Shift snaps to steps of 5 %, Alt moves only the nearer end, slanting the line, and no cell gets narrower than 5 %. While dragging, a panel whose picture would be letterboxed is marked. Each splitter is also a focusable separator: the arrow keys move it by 1 % (5 % with Shift), Enter writes the position, Escape puts it back.
 - **Panels.** A small toolbar over a panel splits it with a horizontal or a vertical line, adding an empty `::panel` for the new cell after it, or merges it with the next panel: the split line goes, and the merged panel keeps the first panel's picture and both scripts.
@@ -429,7 +429,7 @@ In the canvas, the HTML pages and the Folio's select mode, a comic page can be e
 - **Tails.** Dragging a tail's tip writes `to="x% y%"`, the point the tail aims at, into the line; a double click on the tip removes it, and the tail points at its speaker again. From a focused balloon, T moves to its tail, whose target the arrow keys move.
 - **Keyboard.** A focused panel splits with H (a horizontal line) or V (a vertical line) and merges with the next panel with M.
 - **Strips.** Every tool works on `:::strip` blocks too, in a column, floated or across the page, narrower than their measure or under a caption, and writes into the strip's own fence.
-- **Pictures.** The safe area, the speakers and the avoid zones of a picture are marked in the Resources panel (see [Speakers and anchors](https://postext.dev/en/docs/comics.md#speakers-and-anchors)).
+- **Pictures.** The safe area, the speakers and the avoid zones of a picture are marked in the Resources panel (see [Speakers and anchors](#speakers-and-anchors)).
 - **Settings.** The Design panel has a **Comics** group: reading direction, frame and gutters, the default panel and the panel styles, the lettering, and the balloon styles, each with a preview.
 - **Editor.** The text editor colours `:::page`, `::panel` and script lines, and the Checks panel lists the comic warnings at their lines.
 
@@ -439,7 +439,7 @@ Every warning names the line or attribute it concerns, and the Sandbox's Checks 
 
 | Warning | Cause | Fix |
 | --- | --- | --- |
-| Unreadable panel split `comicSplitSyntax` | A `split` value cannot be read whole: a stray character, an unclosed `[`, `/` and `\|` mixed in one list, or a bracketed list on its parent's axis. The readable part is used; a value with nothing readable gives one panel. | Correct the value against the [grammar](https://postext.dev/en/docs/comics.md#splitting-the-page): one kind of separator per list, and brackets to change axis. |
+| Unreadable panel split `comicSplitSyntax` | A `split` value cannot be read whole: a stray character, an unclosed `[`, `/` and `\|` mixed in one list, or a bracketed list on its parent's axis. The readable part is used; a value with nothing readable gives one panel. | Correct the value against the [grammar](#splitting-the-page): one kind of separator per list, and brackets to change axis. |
 | Panel sizes past 100 % `comicSplitOverflow` | The sizes of one list add up to more than 100 %. They are scaled down, each `*` keeping 5 %. | Lower the sizes, or replace one of them with `*`. |
 | Panels and cells do not match `comicPanelCount` | The page has more `::panel` lines than its split has cells (the extra panels are left out), or fewer (the last cells stay empty). | Add or remove cells in the split, or panels in the script. An empty `::panel` line gives an empty cell on purpose. |
 | Text outside a script line `comicStrayText` | Text before the first `::panel` line, or a line with no `key:` that does not continue the line above. It is lettered as a caption. | Start the line with a key (`caption:`, `maya:`), or indent it by two spaces to continue the balloon above. |
@@ -450,7 +450,7 @@ Every warning names the line or attribute it concerns, and the Sandbox's Checks 
 | Balloon does not fit `comicBalloonOverflow` | After every fallback a balloon still covers a face, another balloon, an avoid zone or a mouth, or runs out of its panel (a crossing asked for with `break` or an `at=` pin does not count). The warning names the panel and what is covered. While a balloon is dragged in the Sandbox, a face or avoid zone it would cover, or a border it would run past, shows before the drop. | Shorten the line or split it in two, give the panel more room, pin the balloon with `at=`, or let it cross the border with `break`. The text is never made smaller. |
 | Speaker with no point `comicUnknownSpeaker` | A speaker key that no picture of the page marks with an anchor and no cast entry names, most often a misspelt key. Its tails point off the panel. Raised only on pages whose pictures mark anchors; information only. | Correct the key, mark the speaker on the picture, or add a `comics.cast` entry for a speaker who is never shown. |
 
-The warnings come back in the document's `contentWarnings` with the source range of the line or attribute they concern (see [Configuration › Warnings in the document](https://postext.dev/en/docs/configuration.md#warnings-in-the-document)).
+The warnings come back in the document's `contentWarnings` with the source range of the line or attribute they concern (see [Configuration › Warnings in the document](Programmatic-Usage#warnings-in-the-document)).
 
 A comics setting that takes one of a few words and holds another, such as `shape: 'ovl'` in a balloon style or `readingDirection: 'rlt'`, is read as its default and listed in the Checks panel as **Unknown setting value** (`unknownConfigValue`), with the value the engine used and the word it is closest to. The settings checked are `readingDirection`, `artDirection`, a panel style's `borderStyle` and `fit`, the lettering's `writingMode`, `textTransform`, `dropFinalStop` and `joinSameSpeaker`, and a balloon style's `shape`, `tail`, `target`, `position`, `align` and `textTransform`.
 

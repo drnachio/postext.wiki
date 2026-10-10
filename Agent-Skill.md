@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -89,7 +89,7 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
     what to ask in the brief (script, region, direction, binding), how to
     measure a grid of characters, how to read vertical PDFs, InDesign ruby
     and warichu, Word's East Asian layout and right-to-left EPUBs, and how to
-    cut CJK fonts to the book (see [Chinese layout](https://postext.dev/en/docs/chinese-layout.md));
+    cut CJK fonts to the book (see [Chinese layout](Chinese-Layout));
   - Japanese books, vertical bunko and tankōbon novels bound on the right or
     horizontal technical books: the locale that switches on the Japanese
     rules (`ja`, never a Chinese tag), what to ask (direction, grid,
@@ -97,21 +97,21 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
     area in characters and lines, furigana and bōten markup, Aozora Bunko
     texts converted with `aozora.py`, scans of public-domain editions from
     the National Diet Library, and Japanese fonts cut with their kana and
-    vertical forms (see [Japanese layout](https://postext.dev/en/docs/japanese-layout.md));
+    vertical forms (see [Japanese layout](Japanese-Layout));
   - Arabic books, modern or classical and vocalised, set right to left and
     bound on the right: the locale that turns the book, what to ask (region
     and digits, vocalisation, verse, contents at the end), how to measure a
     mirrored page, how to read Arabic from PDFs, Word and Wikisource, poems
     as `:::verse`, notes «(١)» per page, and Arabic fonts cut with their
-    joining tables (see [Arabic layout](https://postext.dev/en/docs/arabic-layout.md));
+    joining tables (see [Arabic layout](Arabic-Layout));
   - comics, manga and newspaper strips: the split that cuts a page into
     panels, the panel pictures with their speaker anchors and safe areas, one
     script per language that the engine letters (balloons, captions, sound
     effects), right-to-left manga and Arabic editions, and how to port from
     text-free art plus translations, from lettered scans or from a script
-    with generated art (see [Comics](https://postext.dev/en/docs/comics.md));
+    with generated art (see [Comics](Comics));
   - the printed object: how to read the paper, binding, covers and spine of
-    the source and set them as the `folio` settings that the [Folio viewer](https://postext.dev/en/docs/sandbox.md#folio-tab)
+    the source and set them as the `folio` settings that the [Folio viewer](Sandbox#folio-tab)
     shows, checked by the linter.
 - **Scripts** (Python and Node), described in the next section.
 
@@ -206,7 +206,7 @@ newer); `@napi-rs/canvas` is a prebuilt canvas that lets it paint the book's
 pages straight to JPEG. Optional tools: `ocrmypdf` for scans, ImageMagick, and veraPDF for
 PDF/UA checks.
 
-The work loop runs on the [command line](https://postext.dev/en/docs/command-line.md), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks.
+The work loop runs on the [command line](Command-Line), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks.
 
 ## Using it
 
@@ -247,11 +247,11 @@ The agent follows the workflow:
 Open the result in the [Sandbox](https://postext.dev/en/sandbox.md): **Books → New → Open a .postext file…**.
 The import takes the chapters and wording of the sandbox's language. To work
 on a folder of projects in a local copy of Postext, set
-`POSTEXT_PRIVATE_PRESETS_DIR` (see [Sandbox](https://postext.dev/en/docs/sandbox.md)).
+`POSTEXT_PRIVATE_PRESETS_DIR` (see [Sandbox](Sandbox)).
 
 ### Loading the result from code
 
-The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](https://postext.dev/en/docs/configuration.md#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
+The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](Programmatic-Usage#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
 
 ## What to expect
 

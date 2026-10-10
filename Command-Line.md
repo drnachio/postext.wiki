@@ -2,7 +2,7 @@
 
 > One self-contained executable for macOS, Linux and Windows that turns a .postext book, a book folder or loose Markdown into PDF, HTML, EPUB, page images and Word, packs bundles and checks books, with JSON output for scripts and agents
 
-*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Chinese, Arabic and Japanese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -101,7 +101,7 @@ postext image my-book.postext --page 1 -o cover.png
 Every command that reads a book takes any of these:
 
 - **A `.postext` file**: the bundle the Sandbox exports and opens (see
-  [Bundles](https://postext.dev/en/docs/configuration.md#bundles-postext-files)).
+  [Bundles](Programmatic-Usage#bundles-postext-files)).
 - **A book folder**: an unpacked bundle, with its `preset.json`, its chapters,
   resources and fonts. The agent skill delivers this, and `postext unpack`
   writes one.
@@ -152,8 +152,8 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 The PDF follows the book's own settings (see
-[PDF generation](https://postext.dev/en/docs/configuration.md#pdf-generation-config) and
-[Print production](https://postext.dev/en/docs/configuration.md#print-production-config)); these options
+[PDF generation](Configuration-Fonts-Colors-and-Viewers#pdf-generation-config) and
+[Print production](Configuration-Fonts-Colors-and-Viewers#print-production-config)); these options
 change them for one run:
 
 - `--pdfx none|x1a|x4`: the PDF/X standard for a printer.
@@ -189,7 +189,7 @@ postext epub book.postext --layout reflowable --cover cover.jpg
 
 `--layout fixed` (the default) keeps every page as printed, with selectable
 text; `--layout reflowable` lets the reading system set the text again for its
-screen (see [EPUB books](https://postext.dev/en/docs/configuration.md#epub-books-postext-epub)). The
+screen (see [EPUB books](Programmatic-Usage#epub-books-postext-epub)). The
 cover is the book's thumbnail unless `--cover` gives a picture. The package
 metadata (title, authors, language, identifier) comes from the first chapter's
 front matter, as in the Sandbox.
@@ -366,7 +366,7 @@ agents.
   `images --pages`. To work on a book over many changes, keep
   `postext build --watch` running and read its outputs.
 
-The [agent skill](https://postext.dev/en/docs/skill.md) uses the command line to render the pages it
+The [agent skill](Agent-Skill) uses the command line to render the pages it
 is working on and to check a port.
 
 ## How it is made
