@@ -83,6 +83,7 @@ The reference is split into nine pages. Each group below is one page, followed b
 - [HTML viewer](Configuration-Fonts-Colors-and-Viewers#html-viewer) — target column width and line-breaking for the HTML backend.
 - [PDF generation (config)](Configuration-Fonts-Colors-and-Viewers#pdf-generation-config) — outlines, accessible (tagged) output, forced colour space for the PDF backend.
 - [Print production (config)](Configuration-Fonts-Colors-and-Viewers#print-production-config) — `print`: PDF/X-1a and PDF/X-4, the ICC output profiles, black (K-only greys, overprint, rich black), colours authored in CMYK, the preflight and the print preview.
+- [Contrast check (config)](Configuration-Fonts-Colors-and-Viewers#contrast-check-config) — `contrast`: text against its ground at WCAG AA or AAA, on screen and on the paper of the output profile, and reversed text too fine for the press.
 - [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config) — paper stock, binding, surface and light of the 3D book viewer.
 - [Debug](Configuration-Fonts-Colors-and-Viewers#debug) — visual overlays and authoring warnings for the editor.
 

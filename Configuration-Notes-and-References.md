@@ -22,6 +22,7 @@ interface FootnotesConfig {
   lineHeight?: Dimension;     // Note leading; em is the note size.
   color?: ColorValue;         // Note colour; the body colour when unset.
   textAlign?: TextAlign;      // The body alignment when unset.
+  wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
@@ -51,6 +52,7 @@ interface FootnotesConfig {
 | `lineHeight` | `Dimension` | `1.25em` | Leading of the note text; `em` is the note size. The notes are off the baseline grid: they stack up from the foot of the column, and the text above them stays on the grid. |
 | `color` | `ColorValue` | body colour | Colour of the note text. |
 | `textAlign` | `TextAlign` | body alignment | Alignment of the note text. |
+| `wordBreak` | `'normal' \| 'keep-all'` | `cjk.wordBreak` | Where the notes break between Chinese, Japanese and Korean characters, apart from the body (see [`cjk.wordBreak`](Configuration-East-Asian-Typography#east-asian-typography)). `'keep-all'` keeps a run of such characters whole: the readings an English note quotes (`看月光`) no longer need a word joiner between every two characters, while the poems of the page go on breaking between any two. `'normal'` does the reverse under a document that sets `'keep-all'`. Notes at the foot of the column, at the end of the chapter and beside a spread take it. Since postext 1.28. |
 | `hangingIndent` | `Dimension` | `0` | Indent of a note's second and later lines, so they align past its number. |
 | `spaceBetween` | `Dimension` | `0` | Space between two notes. |
 | `spaceAbove` | `Dimension` | `0.5em` | Space between the last line of text and the rule; `em` is the body size. With `'chapterEnd'` and `chapterEndAlign: 'text'`, `spaceAbove` + `spaceBelowRule` is the space between the text and the first note. |
@@ -177,6 +179,7 @@ interface CrossRefsConfig {
   section?: string;  // Around any other heading's number: "section {n}".
   page?: string;     // Around a page number: "p. {n}".
   defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
+  breakLabels?: boolean; // A label of words breaks at its spaces.
 }
 ```
 
@@ -186,6 +189,7 @@ interface CrossRefsConfig {
 | `section` | `string` | by language | A reference to a heading of level 2 to 6: `"section {n}"`, `"§ {n}"`. |
 | `page` | `string` | by language | A page reference (`style=page`): `"p. {n}"`, `"page {n}"`. |
 | `defaultStyle` | `'default' \| 'number' \| 'title' \| 'page'` | `'default'` | What a `:ref` to a heading or an anchor prints without `style=`. `'default'`: a numbered heading by its word and number, an unnumbered one by its title, an anchor by its text. A reference that sets `style` keeps it, and references to figures and tables are not affected. |
+| `breakLabels` | `boolean` | `true` | Let a line break at the spaces of a reference whose label is words: the text of a `[words]{#id}` anchor, the title of a heading or a box, a `text="…"` override (on a reference to a figure or a table too). The label's spaces then stretch and shrink with the line, and the reference stays one link; its words are not hyphenated. A number, a Roman numeral or a single letter inside such a label keeps to the word before it (`Fig. 1a`, `plate IV`). A label with a number or a page (*section 3.2*, *p. 112*, *Fig. 1.7*, *Theorem 2*) never breaks, even when its template holds an ordinary space. `false` sets every label as one word no line breaks inside, as up to postext 1.27. A configuration stored before `configVersion` 12 whose text holds a reference reads with `false`, so its lines stay where they were (see [Bundles written by postext 1.4 or earlier](Programmatic-Usage#bundles-written-by-postext-14-or-earlier)). |
 
 References take the colour, weight and slant of every reference (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
 
@@ -203,6 +207,7 @@ interface CitationsConfig {
   collapseRanges?: boolean;
   notes?: 'footnote' | 'warichu';
   numbering?: 'book' | 'chapter';
+  hyphenateNames?: boolean; // false: the cited authors' names are never divided
   bibliography?: {
     title?: string;        // unset: the document language's word; '' or ' ': none
     scope?: 'book' | 'chapter';
@@ -230,6 +235,7 @@ interface CitationsConfig {
 | `collapseRanges` | `boolean` | `true` | Consecutive numbers as a range: `1–3` in a marker of its own, `[2]–[4]` in IEEE's. `false` keeps them apart. |
 | `notes` | `'footnote' \| 'warichu'` | `'footnote'` | Where a note style sets its citations: footnotes (placed and numbered as `footnotes` says), or two-row notes inside the line (夹注). |
 | `numbering` | `'book' \| 'chapter'` | `'book'` | Citations through the book, or each chapter on its own (each document, and each level-1 heading after a citation): a numbered style numbers each chapter from 1 and a work cited in two chapters takes each chapter's number; a note style writes a work in full at its first citation in each chapter. Meant with `bibliography.scope: 'chapter'`, whose lists then take the chapter's numbers. |
+| `hyphenateNames` | `boolean` | `true` | Let the dictionary divide the names of the cited authors. `false` keeps whole the family name of every person in the references (authors, editors, translators) and every name given as one string, wherever it stands with its capital: in a citation, in the running text and in the list, so no line ends on `(Lup-`. A double name is read part by part, and an author called Baker does not keep the word `baker` whole. See [Words kept whole](Configuration-Text#words-kept-whole). |
 | `bibliography.title` | `string` | by language | Title above the list, a bold paragraph. Blank: none. A heading of your own goes above `:::bibliography`. |
 | `bibliography.scope` | `'book' \| 'chapter'` | `'book'` | One list of every work the book cites, or one per chapter with the works it cites. In a document of several chapters each H1 starts a new chapter list; with `auto` a chapter that places no `:::bibliography` gets its list at its end. |
 | `bibliography.auto` | `boolean` | `true` | Set the list after the text (the last chapter, for a book-wide list) when no `:::bibliography` places it. |
@@ -314,6 +320,7 @@ const config: PostextConfig = {
 | `groups.enabled` | `boolean` | `true` | Print a head above each group of entries (`A`, `B`…, or the stroke count, `0–9` for numbers, `Symbols` for the rest; `数字` / `數字` and `符号` / `符號` in Chinese). |
 | `groups.fontFamily`, `fontSize`, `fontWeight`, `italic`, `color` | — | the entries', weight `700` | The letter head's face. It is set on the entries' line pitch. |
 | `groups.marginTop` | `Dimension` | one line of the index | Space above each group, with or without a head; none above the first group, whose distance from the heading is the heading's, and none at the top of a column. |
+| `groups.splitMinEntries` | `number` | `2` | When a column or a page ends inside a group, the fewest entries of the group left at the foot of the column and the fewest carried to the head of the next. With `2` no entry stands alone under its head at a column's foot and none opens a column alone before the next group: a group of two or three entries moves whole, and one of four or more is divided only where two stay and two go. An entry is one entry block (a main entry or a sub-entry, with the head and the page-less entries set above it); a group taller than a column is divided where it must be. The level cut of a closing band follows the rule too, so a last group that cannot be shared can leave the columns uneven by its lines. `1` lets a column end between any two entries, as up to postext 1.27. Since postext 1.28; documents stored earlier that print an index keep `1` (`pinLegacyIndexGroupSplit`). |
 | `groups.symbolsLabel`, `numbersLabel` | `string` | by language; `'0–9'`, `'数字'` / `'數字'` in Chinese | The heads of the entries that start with a symbol and with a digit. |
 
 The page numbers come from the book's outline, as the contents' do: `computeOutline()` and `contentOutline()` list the index marks of a text as entries of kind `'indexMark'` (with `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` and `index`), and `outlineFromDoc()` gives each the page it landed on, which the build records in `doc.indexMarks` (`{ sourceStart, pageIndex }` per mark). `buildDocument()` lays a document that prints its own index out again until the numbers settle; a host laying out a book chapter by chapter hands the chapter holding `:::index` the whole book's outline as `PostextContent.outline`. `tocOutline()` and `indexOutline()` split an outline into what the contents and the index read, so a host can key each chapter to the part it prints: the Sandbox lays the index chapter out again only when a mark moves, and the contents chapter only when a heading does. `contentOutline()` also says whether a text prints an index (`hasIndex`).

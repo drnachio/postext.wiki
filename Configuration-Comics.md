@@ -63,7 +63,7 @@ const config: PostextConfig = {
 | `lineHeight` | `number` | `1.15` | Distance between lines, a multiple of the size. Left at the default, vertical, Chinese and Japanese balloons take 1.5 and Arabic ones 1.45. |
 | `color` | `ColorValue` | black | Text colour. |
 | `bold`, `italic` | `boolean` | `false` | Set all the lettering bold or italic. Chinese, Japanese and Arabic lettering is never slanted. |
-| `letterSpacing` | `Dimension` | `0` | Extra room between letters; `em` is relative to the text size. Never applied to Arabic. |
+| `letterSpacing` | `Dimension` | `0` | Extra room between letters; `em` is relative to the text size. Never applied to Arabic. It does not change the glyphs: ligatures stay. |
 | `writingMode` | `'auto' \| 'horizontal' \| 'vertical'` | `'auto'` | `'auto'` letters Japanese and Traditional Chinese, and any document set in vertical writing, in vertical columns, and everything else horizontally. A script line's `vertical` or `horizontal` flag sets that line otherwise (see [Comics › Lettering](Comics#lettering)). |
 | `textTransform` | `'none' \| 'uppercase'` | `'none'` | All capitals, the classic look of American and European lettering. Scripts without case are left as they are. |
 | `dropFinalStop` | `'auto' \| boolean` | `'auto'` | Leave out the full stop that ends a balloon (`。` in manga). `'auto'`: in Japanese and Chinese only. |
@@ -71,6 +71,7 @@ const config: PostextConfig = {
 | `inset` | `Dimension` | `1.5mm` | Room kept between a balloon and its panel's border. A caption butted to the border ignores it. |
 | `joinSameSpeaker` | `'butt' \| 'connector' \| 'none'` | `'butt'` | Two balloons in a row from the same speaker: bodies merged into one outline, linked by a narrow neck, or kept apart. A script line asks for its own with `join` or `join=false`. |
 | `maxColumnChars` | `number` | `8` | Vertical lettering: the most characters in one column of a balloon. Sound effects break after five. |
+| `strictPlacement` | `boolean` | `true` | A balloon reshaped to fit its panel does not part a Chinese word to do so: each word its new lines cut, which its preferred shape leaves whole, costs more than a balloon read out of order, so the placement moves the balloon or changes the order first. Japanese lettering, broken by phrases, is not touched. `false` letters as postext 1.27 did; a document stored before 1.28 that holds a comic is read with it. |
 
 ### Balloon styles
 
