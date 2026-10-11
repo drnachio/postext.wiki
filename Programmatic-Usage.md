@@ -211,6 +211,8 @@ Individual strippers are also available, one per resolver: `stripPageDefaults`, 
 
 Some defaults depend on the rest of the configuration: column balancing is off on a character grid and in vertical text, and the footnotes, the captions and the index follow the document language. `stripConfigDefaults` compares each value with the default of the configuration it is given, so `headings.balancing.enabled: true` stays where balancing is off by default, and `false` is dropped there. A stripper called on its own takes that context as arguments: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)`.
 
+A value that says "nothing" is kept wherever nothing is not the default. A heading style takes the document's header and footer when it sets none, so a style that empties them (`footer: { elements: [] }` on a cover) keeps the empty slot, and its `margins`, `layout` and `bodyStyle` are kept even when they are empty. A heading level set back to its default under headings-wide values that differ keeps the value. `calloutStyles: []` and `chipStyles: []` stay empty lists: left out, the built-in style would come back. In every case `resolveAllConfig(stripConfigDefaults(config))` resolves like `resolveAllConfig(config)`.
+
 ### Parsing
 
 The engine exposes its markdown tokenizer and frontmatter reader. Use them to inspect a document before building it, or to feed other tooling with the same block structure Postext sees:
@@ -1294,6 +1296,7 @@ bundle.files;      // Map<path, Uint8Array>: every file of the bundle
 | `fonts` | One entry per face: `{ family, weight, style, format, file, bytes }`. |
 | `files` | Every file in the archive, keyed by its path. |
 | `thumbnail`, `canvasScope` | The cover picture's path, and how the bundle asks to be viewed: the manifest's `view`, with the served language's `localized[…].view` over it. |
+| `start` | Where the book starts, for a bundle that holds part of a longer one: the manifest's `start`, or the `localized[…].start` of the served language. Absent for a book that starts at its beginning. |
 | `warnings` | Non-fatal problems: an unsupported font file, a missing print master. |
 
 A payload's **`fileId` is its path inside the bundle**. `resource.svg.fileId`, `resource.bitmap.fileId` and every `customFonts` variant's `fileId` can be looked up directly in `bundle.files`. `openBundle` throws when the bytes are not a zip, when there is no valid `preset.json` (at the root or under one top-level folder), or when a file the manifest names is missing.
@@ -1383,6 +1386,22 @@ const docs = buildBundle(bundle, { metadata: { author: 'A. Author' } });
 docs[3].metadata.title;   // the first chapter's `title:`
 ```
 
+**Where the book starts.** A bundle may hold part of a longer publication: pages 58 to 61 of an issue, chapter 4 of a textbook. Its `start` says what comes before it, in the terms of `buildDocument`'s `continuation`: the pages before the first one (`pageIndexOffset`, which decides the side page 1 falls on, and with it the mirrored margins and the odd and even running heads), the page numbering in effect (`pageNumbering`), the heading counters (`headings`), the open part (`part`) and the resource, statement, footnote and line counters. `createBundle` writes it as `preset.json`'s `start`, `openBundle` returns it as `bundle.start`, and `buildBundle` lays the first chapter out with it, as `buildDocument({ markdown, continuation: start }, config)` would, and chains the chapters after it from there; `{bookTotalPages}` counts the pages before the book too. A manifest without `start` reads as before, and a reader that does not know the field ignores it. `bookPageCount` is not part of it: the reader counts the pages. In a bundle with several languages, `localized[…].start` gives one edition a start of its own.
+
+```ts
+const { bytes } = await createBundle({
+  name: 'Field notes, chapter 4',
+  markdown,
+  config,
+  // Page 58, an even page, in chapter 4.
+  start: { pageIndexOffset: 57, pageNumbering: { startAt: 58 }, headings: { h1: 3 } },
+});
+const bundle = await openBundle(bytes);
+bundle.start;                 // { pageIndexOffset: 57, pageNumbering: { startAt: 58 }, headings: { h1: 3, h2: 0, … } }
+const [doc] = buildBundle(bundle);
+doc.pages[0].pageLabel;       // '58'
+```
+
 ### Live example: open a bundle
 
 The pen loads a two-chapter sample book (`lantern.postext`, with its own typeface, an SVG figure and a table) from the repository. It registers the bundle's fonts and pictures, lays the book out with `buildBundle` and paints every page. *Make the PDF* renders the same documents with `postext-pdf`, embedding the bundle's fonts. Choose a `.postext` file of your own, exported from the Sandbox for example, to see it the same way.
@@ -1422,6 +1441,7 @@ const { bytes, manifest, warnings } = await createBundle({
 | `files` | The payloads by `fileId` (an object or a `Map`): the pictures the resources reference and the font files the `config.customFonts` variants reference. Values may be a `Uint8Array`, an `ArrayBuffer`, a `Blob` or a string (SVG markup). |
 | `thumbnail` | `{ data, mime }`: a cover picture (PNG, JPEG, WebP, GIF or SVG). |
 | `canvasScope` | `'book'` asks viewers to lay the whole book out as one canvas. |
+| `start` | Where the book starts, for a bundle that holds part of a longer one: the `continuation` a single document would be built with. Written as the manifest's `start`. |
 | `mtime` | The modification date written on every file of the archive (a `Date`, a timestamp or a date string). Left out, it is the time of the call, so two calls with the same input give different bytes. Pass a fixed date and the same input gives the same bytes, which you can hash or compare. A zip keeps a date and time with no time zone, in two-second steps, from 1980 to 2099, and the date is written in the machine's local time. For bytes that match on every machine, build the date from local fields, such as `new Date(1980, 0, 1)`: a timestamp or a string ending in `Z` names an instant, which falls on a different local time in each time zone (`'1980-01-01T00:00:00Z'` is still 1979 west of UTC). A date outside those years, in local time, throws. |
 | `localized` | More languages of the same book, by locale tag: `{ es: { chapters?, config?, resources? } }`. The inputs above are then the content of `locale`, which is required. See [Bilingual bundles](#bilingual-bundles). |
 
