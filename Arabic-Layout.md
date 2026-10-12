@@ -35,7 +35,7 @@ const config: PostextConfig = {
 - **bold emphasis** instead of italics, upright blockquotes;
 - **the built-in words**: شكل and جدول for figures and tables, numbered by chapter (شكل ٢-٣), الفصل and ص in cross-references, المراجع over the bibliography, انظر and انظر أيضًا in the index, (تابع) after a continued table caption;
 - **the index order**, alphabetical (hijāʾī), with the article ال ignored;
-- **the language tag** in the HTML (`lang="ar" dir="rtl"`), on the canvas and in the PDF (`/Lang`), so the font's language forms apply.
+- **the language tag** in the HTML (`lang="ar" dir="rtl"`) and in the PDF (`/Lang`), so the font's language forms apply. With [`bodyText.shapingLanguage: 'document'`](Configuration-Text#body-text) the canvas and the contexts the layout measures with take it too, on a page in any language and in a layout worker; by default they take the language of the page that hosts the layout.
 
 The Sandbox does this in one step: pick العربية under **Design › Writing system** and press **Arabic defaults › Review…** (see [In the Sandbox](#in-the-sandbox)).
 
@@ -73,7 +73,7 @@ A number reads from left to right in every digit system, its most significant di
 
 ### Brackets and quotation marks
 
-Parentheses, square brackets, braces and guillemets are mirrored in right-to-left runs: `(` typed before an Arabic word opens it on its right. Type them in logical order, the opening one first, as you would in English; the canvas, the HTML and the PDF draw the mirrored glyph (the font's `rtlm` feature, or the mirrored code point). « » open and close an Arabic quotation in the same way.
+Parentheses, square brackets, braces and guillemets are mirrored in right-to-left runs: `(` typed before an Arabic word opens it on its right. Type them in logical order, the opening one first, as you would in English; the canvas, the HTML and the PDF draw the mirrored glyph (the font's `rtlm` feature, or the mirrored code point). « » open and close an Arabic quotation in the same way. The text behind the glyphs stays the text you typed. A mirrored bracket is drawn with the glyph of the opposite bracket, and the PDF marks each bracket whose glyph the font already reads as the other one, so `(Brill, 2017)` in a note numbered `(١)` is copied, searched and read aloud with both brackets as written.
 
 The ornate parentheses of Qurʾān quotations, ﴿ (U+FD3F) and ﴾ (U+FD3E), are not mirrored: since Unicode 14 ﴿ is the opening one and ﴾ the closing one, and their glyphs are drawn for right-to-left text. Type ﴿ first: `﴿بسم الله الرحمن الرحيم﴾` prints with ﴿ on the right. They are not paired brackets either, so in a left-to-right paragraph (an Arabic verse quoted in an English book) the brackets next to a Latin word take the paragraph's direction: ﴿ lands on the left of the verse and the pair reads reversed, as it does in a browser. Set the quotation as a right-to-left isolate, `:rtl[﴿بسم الله الرحمن الرحيم﴾]`, and both brackets go with the verse, ﴿ on its right.
 
