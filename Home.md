@@ -39,6 +39,7 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 - [[Comics]] — comic pages, manga and newspaper strips: panels, lettering and reading direction.
 - [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
 - [[Command Line|Command-Line]] — `postext`, one executable for macOS, Linux and Windows: PDF, HTML, EPUB, page images, Word, bundles and checks, with JSON output for scripts and agents.
+- [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 36 WebMCP tools (look at the pages, change any setting, edit the text, add resources, run the checks, export) and the call for each one, with real arguments and answers.
 
 ## Using it from code
 
@@ -58,4 +59,4 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese, Japanese and Arabic layout, Comics, Agent Skill, Command Line, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese, Japanese and Arabic layout, Comics, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

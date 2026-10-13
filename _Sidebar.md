@@ -18,6 +18,7 @@
 - [[Sandbox]]
 - [[Agent Skill|Agent-Skill]]
 - [[Command Line|Command-Line]]
+- [[WebMCP]]
 
 **Configuration**
 - [[Overview and index|Configuration]]
