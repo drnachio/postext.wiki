@@ -2,7 +2,7 @@
 
 > One self-contained executable for macOS, Linux and Windows that turns a .postext book, a book folder or loose Markdown into PDF, HTML, EPUB, page images and Word, packs bundles and checks books, with JSON output for scripts and agents
 
-*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -101,7 +101,7 @@ postext image my-book.postext --page 1 -o cover.png
 Every command that reads a book takes any of these:
 
 - **A `.postext` file**: the bundle the Sandbox exports and opens (see
-  [Bundles](Programmatic-Usage#bundles-postext-files)).
+  [Bundles](Programmatic-Usage-Bundles#bundles-postext-files)).
 - **A book folder**: an unpacked bundle, with its `preset.json`, its chapters,
   resources and fonts. The agent skill delivers this, and `postext unpack`
   writes one.
@@ -189,7 +189,7 @@ postext epub book.postext --layout reflowable --cover cover.jpg
 
 `--layout fixed` (the default) keeps every page as printed, with selectable
 text; `--layout reflowable` lets the reading system set the text again for its
-screen (see [EPUB books](Programmatic-Usage#epub-books-postext-epub)). The
+screen (see [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub)). The
 cover is the book's thumbnail unless `--cover` gives a picture. The package
 metadata (title, authors, language, identifier) comes from the first chapter's
 front matter, as in the Sandbox.
@@ -273,6 +273,11 @@ on its ground (`contrast`), once per pair of colours, with the ratio on screen
 and, for print, on the paper of the output profile. Each problem names the
 chapter file, the line and the page. The exit code is 3 when an error is found, or any warning
 with `--strict`.
+
+It also reports design texts of the configuration that hold the book's text
+instead of placeholders (`contentInConfig`), once per heading style, running
+head or part design, with the path of each text: move that text into the
+Markdown, or list a title or a publisher's name in `checks.contentInConfig.allow`.
 
 ### build and --watch
 
@@ -394,7 +399,7 @@ The command line is the `postext-cli` package of the
 [repository](https://github.com/drnachio/postext/tree/main/packages/postext-cli).
 [Bun](https://bun.sh) compiles it, with the engine and its writers, into one
 executable per system, and [Skia](https://skia.org) (through `@napi-rs/canvas`)
-measures and paints the text, as the browser's canvas does in the Sandbox. On
+measures and paints the text, as the browser's canvas does in the Sandbox. An SVG picture that holds a raster image (a PNG or JPEG embedded as a data URI, as `pdftocairo -svg` writes artwork cut from a PDF) is drawn by [resvg](https://github.com/linebender/resvg) instead, because Skia's SVG renderer leaves such images out. On
 every release the executables are built, run on Linux, Alpine, macOS and
 Windows, and attached to the GitHub Release; npm receives `postext-cli` and
 one `postext-cli-<system>` package per executable.
@@ -419,11 +424,14 @@ executable to `packages/postext-cli/bin/`.
 - **Fonts** come from the book, your folders, the executable, Google Fonts or
   Fontsource (for a family Google Fonts does not have), never from the fonts
   installed on the computer, so a book comes out the same on every machine.
-- **The language of the text** is the host's by default in a browser and the
-  document's own with `bodyText.shapingLanguage: 'document'`. Skia's canvas
-  takes a language and shapes without it, so the command line measures the forms
-  of each font's default language and always lays its books out with
-  `shapingLanguage: 'host'`, whatever the configuration says; its PDF and its
-  pictures paint those same forms. A book whose face has forms for a language (a
-  Catalan `l·l`, a Turkish `fi`, the digits of a Chinese face in an English
-  book) is set in the default forms here.
+- **The language of the text** is the document's own in a browser
+  (`bodyText.shapingLanguage: 'document'`, the default since postext 1.30).
+  Skia's canvas takes a language and shapes without it, so the command line
+  measures the forms of each font's default language and always lays its books
+  out with `shapingLanguage: 'host'`, whatever the configuration says; its PDF
+  and its pictures paint those same forms. A book whose face has forms for a
+  language (a Catalan `l·l`, a Turkish `fi`, the digits of a Chinese face in an
+  English book) is set in the default forms here. What `'document'` measures
+  otherwise (the parts of a word broken at a line end, a right-to-left word, a
+  design text) is measured here as `'host'` measures it, so a line can break at
+  another word than in the Sandbox.

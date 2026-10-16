@@ -8,57 +8,57 @@ What Postext does today (`postext` 1.16), area by area, with a link to the page 
 
 - Page size presets and custom sizes, mirrored margins, a page-wide baseline grid, crop marks and bleed. → [Page](Configuration-Page-and-Layout#page), [Cut lines](Configuration-Page-and-Layout#cut-lines)
 - Single, double and column-and-a-half layouts, with a column rule and a configurable gutter. In column-and-a-half, the side column can hold figures, tables and boxes (`sideColumnRole: 'floats'`), with side captions set level with their figure. → [Layout types](Configuration-Page-and-Layout#layout-types)
-- `:::columns` changes the column count part-way down a page; `:::pagebreak` forces a break with parity control; `:::space` adds explicit vertical space; `:::paper` gives one leaf its own paper. → [Directives](Document-Format#directives)
+- `:::columns` changes the column count part-way down a page; `:::pagebreak` forces a break with parity control; `:::space` adds explicit vertical space; `:::paper` gives one leaf its own paper. → [Directives](Document-Format-Directives#directives)
 - Left- and right-bound books (`page.binding`), with the PDF asking viewers for right-to-left spreads. → [Binding](Configuration-Page-and-Layout#binding)
 - Vertical writing (`layout.writingMode: 'vertical-rl'`) for Chinese and Japanese books. → [Vertical writing](Configuration-Page-and-Layout#vertical-writing)
 
 ## Running heads, folios and page numbering
 
-- Header and footer designs made of text, rule, box and image elements, different on odd and even pages, with placeholders for the page number, chapter number and title, part title and document metadata. → [Headers & footers](Configuration-Page-and-Layout#headers--footers)
+- Header and footer designs made of text, rule, box and image elements, different on odd and even pages, with placeholders for the page number, chapter number and title, part title and document metadata. → [Headers & footers](Configuration-Headers-and-Footers#headers--footers)
 - Page numbering in arabic, roman, letters, Chinese, Arabic-Indic and other styles, numbering resets with `:::numbering`, and PDF page labels that match the printed folios. → [Numbering](Configuration-Page-and-Layout#numbering)
-- Parity-aware breaks before headings (`odd`, `even`, `always-odd`, …), with blank pages where needed. → [Break before](Configuration-Text#break-before)
+- Parity-aware breaks before headings (`odd`, `even`, `always-odd`, …), with blank pages where needed. → [Break before](Configuration-Headings#break-before)
 
 ## Text and justification
 
 - Knuth-Plass line breaking over the whole paragraph, with word-spacing bounds and loose-line debugging. → [[Hyphenation and Justification|Hyphenation-and-Justification]]
-- TeX-pattern hyphenation in English, Spanish, French, German, Italian, Portuguese, Catalan (with the IEC rule for *l·l*) and Dutch; overlong words are divided by syllable, then by character. → [Hyphenation](Configuration-Text#hyphenation)
-- Orphan, widow and runt control, and keep-together rules (a heading with its first lines, a colon with the list it introduces). → [Orphans, widows, runts, and keep-together rules](Configuration-Text#orphans-widows-runts-and-keep-together-rules)
-- Column balancing: columns on a page end level, closing pages of a chapter are evened out, and a chapter laid out alone gives the same pages as inside the whole book. → [Column balancing](Configuration-Text#column-balancing)
-- Inline formatting: bold, italic, small capitals, subscripts and superscripts, links, inline colour swatches and inline chips (`:chip[…]{style=…}`). → [Inline formatting](Document-Format#inline-formatting)
-- LaTeX maths, inline and display, drawn as SVG through MathJax in every output. → [Math](Configuration-Text#math), [Mathematical formulas](Document-Format#mathematical-formulas)
+- TeX-pattern hyphenation in English, Spanish, French, German, Italian, Portuguese, Catalan (with the IEC rule for *l·l*) and Dutch; overlong words are divided by syllable, then by character. → [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation)
+- Orphan, widow and runt control, and keep-together rules (a heading with its first lines, a colon with the list it introduces). → [Orphans, widows, runts, and keep-together rules](Configuration-Widows-Orphans-and-Balancing#orphans-widows-runts-and-keep-together-rules)
+- Column balancing: columns on a page end level, closing pages of a chapter are evened out, and a chapter laid out alone gives the same pages as inside the whole book. → [Column balancing](Configuration-Widows-Orphans-and-Balancing#column-balancing)
+- Inline formatting: bold, italic, small capitals, subscripts and superscripts, links, inline colour swatches and inline chips (`:chip[…]{style=…}`). → [Inline formatting](Document-Format-Inline-Formatting#inline-formatting)
+- LaTeX maths, inline and display, drawn as SVG through MathJax in every output. → [Math](Configuration-Lists-and-Maths#math), [Mathematical formulas](Document-Format-Inline-Formatting#mathematical-formulas)
 - Custom fonts (woff2, woff, ttf, otf) beside Google Fonts, with missing-font warnings. → [Custom fonts](Configuration-Fonts-Colors-and-Viewers#custom-fonts)
 - A colour palette that re-inks the whole document from one place. → [Color Palette](Configuration-Fonts-Colors-and-Viewers#color-palette)
 
 ## Headings, styles and parts
 
-- Heading levels with numbering templates, spans (column or page), opener designs and drop caps. → [Headings](Configuration-Text#headings)
+- Heading levels with numbering templates, spans (column or page), opener designs and drop caps. → [Headings](Configuration-Headings#headings)
 - Named heading styles (`{style="front-matter"}`, appendices, hidden headings) that change running heads, page geometry, body type and palette for a whole section. → [Heading styles](Configuration-Styles#heading-styles), [Heading attributes](Document-Format#heading-attributes)
 - `:::part` divider pages with their own design, and part palettes that recolour every chapter in the part. → [Parts](Configuration-Styles#parts)
 - Named paragraph styles for bibliographies, glossaries, notes and hanging-indent entries (`:::paragraphs{style=…}`). → [Paragraph styles](Configuration-Styles#paragraph-styles)
-- `:::verse` blocks for poetry, including Arabic verse set as two hemistichs. → [`:::verse`](Document-Format#verse)
+- `:::verse` blocks for poetry, including Arabic verse set as two hemistichs. → [`:::verse`](Document-Format-Directives#verse)
 
 ## Figures, tables and boxes
 
-- Bitmaps, SVGs, tables and videos declared once beside the text and called with `:ref{id=…}`. The first reference floats the resource to the first free band after it (column, page or side column); floats of one numbering sequence never overtake each other. → [Resources](Document-Format#resources), [Placement](Document-Format#placement)
-- Pictures with a safe area: a photo may be cropped down to the region that must stay in view, or grow back to the whole picture, so it fills a short column or keeps an inline embed inside its column. → [Safe area](Document-Format#safe-area)
-- Videos (YouTube, Vimeo or your own MP4/WebM file), placed, captioned and numbered like pictures (Video 1.1). Print shows the poster frame with a play mark and a QR code that opens the video, and the PDF links the poster; the HTML viewer and EPUB play the video with the player options of the book's video style (no download button, loop, muted…). → [Videos](Document-Format#videos), [Video style](Configuration-Resources#video-style)
+- Bitmaps, SVGs, tables and videos declared once beside the text and called with `:ref{id=…}`. The first reference floats the resource to the first free band after it (column, page or side column); floats of one numbering sequence never overtake each other. → [Resources](Document-Format-Resources#resources), [Placement](Document-Format-Resources#placement)
+- Pictures with a safe area: a photo may be cropped down to the region that must stay in view, or grow back to the whole picture, so it fills a short column or keeps an inline embed inside its column. → [Safe area](Document-Format-Resources#safe-area)
+- Videos (YouTube, Vimeo or your own MP4/WebM file), placed, captioned and numbered like pictures (Video 1.1). Print shows the poster frame with a play mark and a QR code that opens the video, and the PDF links the poster; the HTML viewer and EPUB play the video with the player options of the book's video style (no download button, loop, muted…). → [Videos](Document-Format-Resources#videos), [Video style](Configuration-Resources#video-style)
 - Typed numbering (Figure, Table and your own types), localised for the document language, with reference and caption templates. → [Resource types](Configuration-Resources#resource-types)
 - Tables: their own typography, named table styles, zebra rows, rounded frames, cell fills, cell images, in-cell lists, rotated tables, and tables that split between rows across pages with repeated headers and a *(cont.)* caption. → [Table style](Configuration-Resources#table-style), [Tables taller than the page](Configuration-Resources#tables-taller-than-the-page)
 - Captions with their own style, side captions, notes and source lines. → [Caption style](Configuration-Resources#caption-style)
 - Single-ink diagrams: SVGs recoloured to tints of one ink for spot-colour printing. → [Diagram style](Configuration-Resources#diagram-style)
-- `:::callout` boxes with named styles (fill, frame, title, icon marker column, their own type). Boxes nest, float to the top or bottom of a page, sit in the side column, and split across columns and pages. → [Callout styles](Configuration-Styles#callout-styles)
+- `:::callout` boxes with named styles (fill, frame, title, icon marker column, their own type). Boxes nest, float to the top or bottom of a page, sit in the side column, and split across columns and pages. → [Callout styles](Configuration-Callout-Boxes#callout-styles)
 
 ## Notes, references and apparatus
 
-- Footnotes (`[^id]`) at the foot of the citing column, or gathered at the end of the chapter; numbered per chapter, through the book, per page or per column, in decimal, roman or circled numbers (①). → [Footnotes](Document-Format#footnotes), [Footnotes config](Configuration-Notes-and-References#footnotes)
-- Cross-references to headings, figures, tables and anchors (`{#id}`), clickable in the PDF. → [Cross-references and anchors](Document-Format#cross-references-and-anchors)
-- Citations in Pandoc syntax (`[@garcia2020, p. 33]`) formatted in a CSL style (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) with a generated bibliography; BibTeX input. Needs `postext-citeproc`. → [Citations and bibliography](Document-Format#citations-and-bibliography), [Citations config](Configuration-Notes-and-References#citations)
+- Footnotes (`[^id]`) at the foot of the citing column, or gathered at the end of the chapter; numbered per chapter, through the book, per page or per column, in decimal, roman or circled numbers (①). → [Footnotes](Document-Format-Notes-and-References#footnotes), [Footnotes config](Configuration-Notes-and-References#footnotes)
+- Cross-references to headings, figures, tables and anchors (`{#id}`), clickable in the PDF. → [Cross-references and anchors](Document-Format-Notes-and-References#cross-references-and-anchors)
+- Citations in Pandoc syntax (`[@garcia2020, p. 33]`) formatted in a CSL style (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) with a generated bibliography; BibTeX input. Needs `postext-citeproc`. → [Citations and bibliography](Document-Format-Notes-and-References#citations-and-bibliography), [Citations config](Configuration-Notes-and-References#citations)
 - A table of contents (`:::toc`) fed by the book's outline, with leaders and page labels. → [Table of contents](Configuration-Notes-and-References#table-of-contents)
-- A back-of-book index from `:index[…]` marks, with sub-entries, sort keys, principal pages in bold and several indexes per book. → [Back-of-book index](Document-Format#back-of-book-index)
+- A back-of-book index from `:index[…]` marks, with sub-entries, sort keys, principal pages in bold and several indexes per book. → [Back-of-book index](Document-Format-Notes-and-References#back-of-book-index)
 
 ## Languages and scripts
 
-- A document language (`locale`) that drives hyphenation, built-in strings, numerals, text direction and the language tagged in the PDF. → [Document language](Configuration-Text#document-language), [Languages and scripts](Configuration-Text#languages-and-scripts)
+- A document language (`locale`) that drives hyphenation, built-in strings, numerals, text direction and the language tagged in the PDF. → [Document language](Configuration-Hyphenation-and-Language#document-language), [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts)
 - Chinese (Simplified, Traditional, Hong Kong): line breaking, punctuation widths and hanging punctuation, Han–Latin spacing, the character grid, emphasis dots, proper-name and book-title marks, ruby (pinyin, zhuyin) and warichu, horizontal or vertical. → [[Chinese Layout|Chinese-Layout]], [East Asian typography](Configuration-East-Asian-Typography)
 - Arabic (Modern Standard and Classical): the bidirectional algorithm, shaping through HarfBuzz in the PDF, kashida justification, vowel marks, Arabic-Indic digits and number words, right-bound books and classical verse. → [[Arabic Layout|Arabic-Layout]]
 - Japanese, vertical and horizontal, by JLReq and JIS X 4051: kinsoku, yakumono spacing with paragraph-start brackets, vertical forms and tate-chū-yoko, furigana (jukugo ruby, 1:2:1), sesame emphasis marks and side lines, kanbun kunten, Japanese counters (第一章), 行取り headings and 字下げ blocks, notes, a gojūon index with readings, SIST 02 citations and Aozora Bunko sources. → [[Japanese Layout|Japanese-Layout]]
@@ -66,17 +66,17 @@ What Postext does today (`postext` 1.16), area by area, with a link to the page 
 ## Output
 
 - **Canvas**: any page as a bitmap, for previews and thumbnails. → [Rendering a page to a bitmap](Programmatic-Usage#rendering-a-page-to-a-bitmap)
-- **HTML**: absolutely positioned markup, with an index so a viewer patches only the blocks that changed. → [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer)
-- **PDF** (`postext-pdf`): outlines, clickable links, embedded fonts with kerning, vector SVG figures and PDF print masters, RGB, CMYK or grayscale, crop marks, and tagged PDF/UA-1 output checked with veraPDF. Runs on a worker for long books. → [Generating PDFs](Programmatic-Usage#generating-pdfs)
-- **EPUB 3** (`postext-epub`): a fixed-layout book that keeps every printed page with real text, or a reflowable book in semantic XHTML styled from the same configuration; checked with EPUBCheck. → [EPUB books](Programmatic-Usage#epub-books-postext-epub)
-- **Folio** (`postext-folio`): the book in 3D, with leaves that curl and cast shadows, turned by hand or by key; paper stocks, lighting and binding are configurable. → [A 3D book](Programmatic-Usage#a-3d-book-postext-folio), [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config)
+- **HTML**: absolutely positioned markup, with an index so a viewer patches only the blocks that changed. → [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer)
+- **PDF** (`postext-pdf`): outlines, clickable links, embedded fonts with kerning, vector SVG figures and PDF print masters, RGB, CMYK or grayscale, crop marks, and tagged PDF/UA-1 output checked with veraPDF. Runs on a worker for long books. → [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs)
+- **EPUB 3** (`postext-epub`): a fixed-layout book that keeps every printed page with real text, or a reflowable book in semantic XHTML styled from the same configuration; checked with EPUBCheck. → [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub)
+- **Folio** (`postext-folio`): the book in 3D, with leaves that curl and cast shadows, turned by hand or by key; paper stocks, lighting and binding are configurable. → [A 3D book](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio), [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config)
 - **Web Worker**: `postext/worker` runs layout off the main thread with last-wins cancellation, also loaded straight from esm.sh. → [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker)
 - **React**: `postext/react` shows a document's pages in a component. → [React](Programmatic-Usage#react)
 
 ## Books and bundles
 
-- A book is a list of chapters. Each chapter is laid out as a continuation of the one before (page numbers, parity, counters, the open part), or the whole book is built at once. → [Books and chapters](Sandbox#books-and-chapters)
-- `.postext` bundles carry a book's chapters, configuration, resources, fonts and its pagination, so an imported book opens already laid out. `postext/bundle` creates, opens and builds them from code. → [Bundles](Programmatic-Usage#bundles-postext-files)
+- A book is a list of chapters. Each chapter is laid out as a continuation of the one before (page numbers, parity, counters, the open part), or the whole book is built at once. → [Books and chapters](Sandbox-Books-Word-and-Saving#books-and-chapters)
+- `.postext` bundles carry a book's chapters, configuration, resources, fonts and its pagination, so an imported book opens already laid out. `postext/bundle` creates, opens and builds them from code. → [Bundles](Programmatic-Usage-Bundles#bundles-postext-files)
 - Warnings for the document and the configuration (overflowing boxes, missing fonts, unknown placeholders, table grid problems…). → [Warnings in the document](Programmatic-Usage#warnings-in-the-document), [Configuration warnings](Configuration-Fonts-Colors-and-Viewers#configuration-warnings)
 
 ## Tools around the engine

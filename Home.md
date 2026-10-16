@@ -7,7 +7,7 @@ Postext is a browser-native layout engine that brings the rules of print typeset
 It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement.
 
 - **Repository:** [drnachio/postext](https://github.com/drnachio/postext)
-- **Website, docs, Sandbox and Cookbook:** [postext.dev](https://postext.dev), in English, Spanish, Catalan, Chinese and Arabic
+- **Website, docs, Sandbox and Cookbook:** [postext.dev](https://postext.dev), in English, Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic
 - **npm:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc), [`postext-cli`](https://www.npmjs.com/package/postext-cli)
 - **Command line:** one self-contained executable per system, on every [release](https://github.com/drnachio/postext/releases/latest) (see [[Command Line|Command-Line]])
 - **License:** MIT
@@ -19,37 +19,50 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 - [[Introduction]] — what Postext is and the problem it solves.
 - [[Features]] — everything it does today, with links to the details.
 - [[Getting Started|Getting-Started]] — install, first layout, PDF, EPUB, 3D book, worker.
-- [[Sandbox]] — the in-browser editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox).
+- [[Sandbox]] — the in-browser editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox), with pages on its [Design and Checks panels](Sandbox-Design-and-Checks-Panels), [previews](Sandbox-Previews), [books, Word files and saving](Sandbox-Books-Word-and-Saving) and [embedding](Sandbox-Agents-Embedding-and-Presets).
 - [[Cookbook and Showcase|Cookbook-and-Showcase]] — complete examples and the showcase books.
 
 ## Writing and configuring
 
-- [[Document Format|Document-Format]] — the markdown Postext reads: directives, resources, footnotes, citations, index marks.
+- [[Document Format|Document-Format]] — the markdown Postext reads, in five pages:
+  the basics ·
+  [directives](Document-Format-Directives) ·
+  [inline formatting and formulas](Document-Format-Inline-Formatting) ·
+  [notes and references](Document-Format-Notes-and-References) ·
+  [pictures, tables and videos](Document-Format-Resources)
 - [[Configuration]] — every setting, split into:
   [page and layout](Configuration-Page-and-Layout) ·
-  [text](Configuration-Text) ·
+  [headers and footers](Configuration-Headers-and-Footers) ·
+  [body text](Configuration-Text) ·
+  [hyphenation and language](Configuration-Hyphenation-and-Language) ·
+  [headings](Configuration-Headings) ·
+  [widows, orphans and balancing](Configuration-Widows-Orphans-and-Balancing) ·
+  [lists and maths](Configuration-Lists-and-Maths) ·
   [notes and references](Configuration-Notes-and-References) ·
   [East Asian typography](Configuration-East-Asian-Typography) ·
   [resources](Configuration-Resources) ·
   [styles](Configuration-Styles) ·
+  [callout boxes](Configuration-Callout-Boxes) ·
   [comics](Configuration-Comics) ·
+  [composed pages](Configuration-Composed-Pages) ·
   [fonts, colours and viewers](Configuration-Fonts-Colors-and-Viewers)
 - [[Hyphenation and Justification|Hyphenation-and-Justification]] — Knuth-Plass line breaking and hyphenation.
 - [[Chinese Layout|Chinese-Layout]], [[Japanese Layout|Japanese-Layout]] and [[Arabic Layout|Arabic-Layout]] — guides to books in those scripts.
 - [[Comics]] — comic pages, manga and newspaper strips: panels, lettering and reading direction.
+- [[Composed Pages|Composed-Pages]] — pages built from a template of frames and slots, and spreads of two facing pages.
 - [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
 - [[Command Line|Command-Line]] — `postext`, one executable for macOS, Linux and Windows: PDF, HTML, EPUB, page images, Word, bundles and checks, with JSON output for scripts and agents.
 - [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 36 WebMCP tools (look at the pages, change any setting, edit the text, add resources, run the checks, export) and the call for each one, with real arguments and answers.
 
 ## Using it from code
 
-- [[Programmatic Usage|Programmatic-Usage]] — workers, HTML viewer, PDF, Folio, EPUB and `.postext` bundles.
+- [[Programmatic Usage|Programmatic-Usage]] — `buildDocument`, warnings, fonts and workers; then [PDF files](Programmatic-Usage-PDF), [the HTML viewer, Folio and EPUB](Programmatic-Usage-HTML-Folio-and-EPUB) and [`.postext` bundles](Programmatic-Usage-Bundles).
 - [[API Reference|API-Reference]] — the public entry points of every package.
 - [[Packages]] — what each package does and how they are released.
 
 ## Internals and contributing
 
-- [[Architecture]] — the Virtual Document Tree, the layout passes and the convergence loop.
+- [[Architecture]] — the Virtual Document Tree and the convergence loop; [the layout pipeline](Architecture-Layout-Pipeline) has its own page.
 - [[Project Structure|Project-Structure]] — the monorepo map.
 - [[Development Setup|Development-Setup]] — build, test, release.
 - [[Contributing]] — how to help.
@@ -59,4 +72,4 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration, Document Format, Justification, Sandbox, Chinese, Japanese and Arabic layout, Comics, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese and Arabic layout, Comics, Composed Pages, Sandbox and its pages, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

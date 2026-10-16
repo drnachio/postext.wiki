@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -111,7 +111,7 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
     text-free art plus translations, from lettered scans or from a script
     with generated art (see [Comics](Comics));
   - the printed object: how to read the paper, binding, covers and spine of
-    the source and set them as the `folio` settings that the [Folio viewer](Sandbox#folio-tab)
+    the source and set them as the `folio` settings that the [Folio viewer](Sandbox-Previews#folio-tab)
     shows, checked by the linter.
 - **Scripts** (Python and Node), described in the next section.
 
@@ -130,7 +130,7 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
 | `index_marks.py` | Rebuilds a printed back-of-book index as `:index` marks: reads the index pages of the PDF, finds each term on its page and marks the same words in the chapters |
 | `comic_panels.py` | Measures comic pages: finds the panels by the paper between them, writes the `split` expression (left to right or right to left, slanted gutters included), the gutters and the frame, cuts one picture per panel and prints the `:::page` skeletons; lays a grid over the pictures to read speaker anchors and safe areas, and draws them back to check them |
 | `fonts.py`, `images.py`, `convert_assets.py` | Instance, subset, scale and split fonts (a Chinese or Japanese face cut to the book's characters keeps its vertical forms and metrics, an Arabic one its joining forms and tatweel); convert images to sRGB, trim and join them; turn `.ai`/`.pdf` artwork into SVG |
-| `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file |
+| `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file, and lints the configuration: text of the book typed into design elements, where the configuration should hold only the design, and a configuration too large for the Sandbox |
 | `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Japanese text, kana under a Chinese locale, Chinese faces or settings, Aozora notation left in the chapters and kanji index entries without a reading; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis; in comics, split expressions that do not parse, panels that do not match the cells, unknown pictures and balloon or panel styles, malformed speaker anchors, lettering faces the project does not bundle, and editions whose pages differ |
 | `render.mjs` | Lays the project (a folder or a `.postext` file) out headlessly with the real engine, reading its configuration as the Sandbox does, and prints warnings. With `--jpeg` it paints the pages you ask for (`--pages 12-15`) as JPEG files with the engine's own canvas renderer, in a second or two, so the agent looks at its pages without building a PDF; `--out` writes the PDF. A book set up for print gets PREFLIGHT lines (low-resolution pictures, thin rules, small text in several inks, ink over the limit, text near the trim), and its PDF is separated through the ICC output profile. |
 | `compare_pages.py` | Places source and Postext pages side by side, from the render's PDF or its folder of JPEGs |
@@ -206,7 +206,7 @@ newer); `@napi-rs/canvas` is a prebuilt canvas that lets it paint the book's
 pages straight to JPEG. Optional tools: `ocrmypdf` for scans, ImageMagick, and veraPDF for
 PDF/UA checks.
 
-The work loop runs on the [command line](Command-Line), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks.
+The work loop runs on the [command line](Command-Line), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks. Both lay the book out with `bodyText.shapingLanguage: 'host'`, whatever its configuration says, so a line can break at another word than in the Sandbox (see [Differences from the Sandbox](Command-Line#differences-from-the-sandbox)).
 
 ## Using it
 
@@ -228,7 +228,10 @@ The agent follows the workflow:
    and the rights on the text, images and fonts.
 2. **Inventory and measurement.** It reads the source and writes a spec sheet
    of measured facts: trim, margins, columns, leading, type roles, palette,
-   openers, running heads, box families and placement habits.
+   openers, running heads, box families and placement habits. It classifies
+   every page as running text or as a composed page (boxes, labels and maps
+   at set places); when more than a third are composed, it asks whether you
+   want the identical layout or text you can edit and translate.
 3. **Project.** It scaffolds `my-book/` with a `build_preset.py` generator
    that holds the spec as constants and produces `preset.json`.
 4. **Content.** It extracts draft chapters with the right extractor, then
@@ -251,16 +254,23 @@ on a folder of projects in a local copy of Postext, set
 
 ### Loading the result from code
 
-The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](Programmatic-Usage#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
+The delivered file is not tied to the Sandbox. The `postext` package opens it with `openBundle`, lays the book out with `buildBundle` and renders it to canvas, HTML or PDF (see [Bundles](Programmatic-Usage-Bundles#bundles-postext-files)). A port can therefore feed a program directly. When that program's output needs adjusting, export it back to a `.postext` file with `createBundle`, fine-tune it in the Sandbox and load the corrected file again. The skill's headless `render.mjs` also accepts a packed `.postext` file as well as a project folder.
 
 ## What to expect
 
 - **The extractors produce drafts; the agent curates them.** Expect a review
   pass per chapter against the original pages. That review is where the
   quality comes from.
-- **Config and Markdown only.** The skill never changes the engine to fit one
-  book. When Postext cannot express something, the agent picks the closest
-  expression and lists it as a known gap.
+- **The text stays in the Markdown.** The configuration holds the design and
+  every word of the book is in the chapters, so a correction or a translation
+  is an edit to Markdown. Composed pages are set with boxes pinned to their
+  place, page pictures without text and SVG figures with live labels. When
+  Postext cannot express something without typing text into the configuration,
+  the agent stops, writes the gap as an issue draft and asks you. The skill
+  never changes the engine to fit one book.
+- **One book file for every language.** A translation is a set of chapters in
+  the same `.postext` file, with its own captions and figure labels, checked
+  with `postext check` in each language.
 - **Rights are your call.** The agent asks before reproducing images or fonts
   whose licences are unclear. Licensed fonts are marked
   `redistributable: false`, so exported projects leave them out.

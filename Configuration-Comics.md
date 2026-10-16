@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Comics
 
@@ -138,4 +138,4 @@ const night = pickPanelStyle(resolved, 'night');   // a named panel style, else 
 
 ---
 
-← [Configuration: paragraph, chip, code, callout and heading styles, parts](Configuration-Styles) · [Configuration: units, fonts, colours, viewers and debugging](Configuration-Fonts-Colors-and-Viewers) →
+← [Configuration: callout boxes](Configuration-Callout-Boxes) · [Configuration: composed pages](Configuration-Composed-Pages) →

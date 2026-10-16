@@ -60,7 +60,7 @@ for (const page of doc.pages) document.body.append(renderPage(page, doc));
 `buildDocument` returns a `VDTDocument`: pages, columns, blocks and measured lines with their coordinates. Every output reads it:
 
 - `renderPage(page, doc)` / `renderPageToCanvas(page, doc, canvas)` / `renderToCanvas(doc)` draw pages on canvas.
-- `renderToHtml(doc)` returns absolutely positioned HTML; `renderToHtmlIndexed(doc)` adds a per-block index for patching a live view. See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer).
+- `renderToHtml(doc)` returns absolutely positioned HTML; `renderToHtmlIndexed(doc)` adds a per-block index for patching a live view. See [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer).
 - `renderToPdf`, `renderToEpub` and `createFolioFromDocument` come from their own packages (below).
 
 If the markdown contains maths, start the math engine first with `await initMathEngine()`.
@@ -85,7 +85,7 @@ const bytes = await renderToPdf(doc, { fontProvider });
 const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
 ```
 
-Pictures need a `resourceBytes` provider too. Colour space, outlines and tagged (accessible) output follow the document's `pdfGeneration` settings. For long books, `postext-pdf/worker` writes the file on a worker. See [Generating PDFs](Programmatic-Usage#generating-pdfs).
+Pictures need a `resourceBytes` provider too. Colour space, outlines and tagged (accessible) output follow the document's `pdfGeneration` settings. For long books, `postext-pdf/worker` writes the file on a worker. See [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs).
 
 ---
 
@@ -102,7 +102,7 @@ const epub = await renderToEpub([doc], {
 });
 ```
 
-See [EPUB books](Programmatic-Usage#epub-books-postext-epub).
+See [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub).
 
 ---
 
@@ -114,7 +114,7 @@ import { createFolioFromDocument } from 'postext-folio';
 createFolioFromDocument(document.getElementById('book')!, doc);
 ```
 
-Drag a page by its edge, click it or use the arrow keys. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio).
+Drag a page by its edge, click it or use the arrow keys. See [A 3D book](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio).
 
 ---
 
@@ -131,7 +131,7 @@ await registerBundleImages(bundle);
 const chapters = buildBundle(bundle);         // one VDTDocument per chapter, each continuing the last
 ```
 
-`createBundle` writes one from code. See [Bundles](Programmatic-Usage#bundles-postext-files).
+`createBundle` writes one from code. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files).
 
 ---
 

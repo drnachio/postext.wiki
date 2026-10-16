@@ -43,7 +43,7 @@ Writes a `VDTDocument`, or a book's chapters, as PDF: embedded and subset fonts 
 | `postext-pdf/worker` | `createPdfWorker()`: the same render on a worker. |
 | `postext-pdf/worker/entry` | The worker script. |
 
-Built on `pdf-lib`, `@pdf-lib/fontkit` and `wawoff2` (patched in `patches/` for bundlers). Peer: `postext` of the same major. Source: [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf). Guide: [Generating PDFs](Programmatic-Usage#generating-pdfs).
+Built on `pdf-lib`, `@pdf-lib/fontkit` and `wawoff2` (patched in `patches/` for bundlers). Peer: `postext` of the same major. Source: [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf). Guide: [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs).
 
 ## `postext-epub`
 
@@ -55,13 +55,13 @@ Writes a book as EPUB 3.3, in the browser or in Node: a fixed layout (`pre-pagin
 | `postext-epub/worker` | `createEpubWorker()`. |
 | `postext-epub/worker/entry` | The worker script. |
 
-Peer: `postext`. Source: [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub). Guide: [EPUB books](Programmatic-Usage#epub-books-postext-epub).
+Peer: `postext`. Source: [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub). Guide: [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub).
 
 ## `postext-folio`
 
 Shows a laid-out document, or any set of page images, as a book whose leaves curl and cast shadows in three.js. Left- and right-bound books, paper stocks, lighting, tilt; pages are painted on demand around the open spread.
 
-Exports `createFolioFromDocument`, `createFolio` (from page images), `PageFlipper`, `FlatPageFlipper` (a flat light table), `spreadsOf`, `paperSpec`, `FOLIO_CSS`. Peers: `postext`, `three` ≥ 0.160. Source: [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio). Guide: [A 3D book](Programmatic-Usage#a-3d-book-postext-folio).
+Exports `createFolioFromDocument`, `createFolio` (from page images), `PageFlipper`, `FlatPageFlipper` (a flat light table), `spreadsOf`, `paperSpec`, `FOLIO_CSS`. Peers: `postext`, `three` ≥ 0.160. Source: [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio). Guide: [A 3D book](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio).
 
 ## `postext-citeproc`
 
@@ -81,7 +81,7 @@ The `postext` command: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `import
 
 ## `postext-sandbox`
 
-The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox#standalone-usage).
+The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
 
 ---
 

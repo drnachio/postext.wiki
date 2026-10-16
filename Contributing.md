@@ -2,7 +2,7 @@
 
 > How to join the Postext community and contribute to the project
 
-*Generated from [`docs/contributing-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/contributing-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/contributing), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/contributing-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/contributing-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/contributing), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

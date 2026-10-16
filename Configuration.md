@@ -1,12 +1,12 @@
 # Postext Configuration
 
-> What a Postext configuration is, and where each group of settings is explained in the nine pages of the reference
+> What a Postext configuration is, and where each group of settings is explained in the nineteen pages of the reference
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-16). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This page opens the reference for every setting that controls how your pages look. One group of settings holds all the choices: page size, number of columns, fonts, text size, headings, boxes, colours and more. You only write the settings you want to change, because each one starts with a sensible value. The reference is split into nine pages. The list on this page links every section, so jump to the part you need.
+This page opens the reference for every setting that controls how your pages look. One group of settings holds all the choices: page size, number of columns, fonts, text size, headings, boxes, colours and more. You only write the settings you want to change, because each one starts with a sensible value. The reference is split into nineteen pages. The list on this page links every section, so jump to the part you need.
 
 **Every layout decision in Postext is driven by a single configuration object.**
 
@@ -27,21 +27,41 @@ For an overview of how the engine processes this configuration, see the [Archite
 
 ## Index
 
-The reference is split into nine pages. Each group below is one page, followed by the sections it holds.
+The reference is split into nineteen pages. Each group below is one page, followed by the sections it holds.
 
 **[Page and layout](Configuration-Page-and-Layout)**
 
 - [Page](Configuration-Page-and-Layout#page) — size, margins, baseline grid, cut lines, [binding](Configuration-Page-and-Layout#binding).
 - [Layout](Configuration-Page-and-Layout#layout) — column count, gutters, rules, [vertical writing](Configuration-Page-and-Layout#vertical-writing).
-- [Headers & footers](Configuration-Page-and-Layout#headers--footers) — per-page text and rule elements with placeholders, parity, and alignment.
 
-**[Text and headings](Configuration-Text)**
+**[Headers and footers](Configuration-Headers-and-Footers)**
+
+- [Headers & footers](Configuration-Headers-and-Footers#headers--footers) — per-page text and rule elements with placeholders, parity, and alignment.
+
+**[Body text](Configuration-Text)**
 
 - [Body text](Configuration-Text#body-text) — typography, hyphenation, tab stops, orphans and widows.
-- [Document language](Configuration-Text#document-language) — the top-level `locale`: hyphenation fallback, built-in resource types and the continuation strings of tables and split callouts, the language tagged into an accessible PDF; the [digits](Configuration-Text#document-digits) (`numerals`) and the [text direction](Configuration-Text#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Text#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
-- [Headings](Configuration-Text#headings) — shared defaults and H1–H6 overrides.
-- [Unordered lists](Configuration-Text#unordered-lists) and [Ordered lists](Configuration-Text#ordered-lists) — bullets, numbering, nesting.
-- [Math](Configuration-Text#math) — LaTeX rendering, scale, colour, margins.
+
+**[Hyphenation and language](Configuration-Hyphenation-and-Language)**
+
+- [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation) — hyphenation patterns, words kept whole, ragged text.
+- [Document language](Configuration-Hyphenation-and-Language#document-language) — the top-level `locale`: hyphenation fallback, built-in resource types and the continuation strings of tables and split callouts, the language tagged into an accessible PDF; the [digits](Configuration-Hyphenation-and-Language#document-digits) (`numerals`) and the [text direction](Configuration-Hyphenation-and-Language#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
+- [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) — the writing systems Postext sets, and the pages that explain each.
+- [Arabic text](Configuration-Hyphenation-and-Language#arabic-text) — shaping, kashida, vowel marks and digits of Arabic text.
+
+**[Headings](Configuration-Headings)**
+
+- [Headings](Configuration-Headings#headings) — shared defaults and H1–H6 overrides.
+
+**[Widows, orphans and balancing](Configuration-Widows-Orphans-and-Balancing)**
+
+- [Orphans, widows, runts, and keep-together rules](Configuration-Widows-Orphans-and-Balancing#orphans-widows-runts-and-keep-together-rules) — `bodyText` keys that keep lines and blocks together across a column break.
+- [Column balancing](Configuration-Widows-Orphans-and-Balancing#column-balancing) — the levers that make every column end level, in editorial order.
+
+**[Lists and maths](Configuration-Lists-and-Maths)**
+
+- [Unordered lists](Configuration-Lists-and-Maths#unordered-lists) and [Ordered lists](Configuration-Lists-and-Maths#ordered-lists) — bullets, numbering, nesting.
+- [Math](Configuration-Lists-and-Maths#math) — LaTeX rendering, scale, colour, margins.
 
 **[Notes and references](Configuration-Notes-and-References)**
 
@@ -67,14 +87,22 @@ The reference is split into nine pages. Each group below is one page, followed b
 
 - [Paragraph styles](Configuration-Styles#paragraph-styles) — named styles for `:::paragraphs` containers: bibliographies, glossaries, notes.
 - [Chip styles](Configuration-Styles#chip-styles) — `chipStyles`: named styles for the inline `:chip[…]`: the box of a word bank, a keyboard key, a tag.
+- [Highlight styles](Configuration-Styles#highlight-styles) — `markStyles`: named styles for the inline `:mark[…]`: the band behind a highlighted phrase that breaks across lines.
 - [Code listings](Configuration-Styles#code-listings) — `codeStyle`: the face, box, tab width, long lines, line numbers and token colours of ```` ``` ```` listings, the syntax colouring and its highlighter hook, and inline code in a code face.
-- [Callout styles](Configuration-Styles#callout-styles) — boxed notes, tips and objectives for `:::callout` containers.
 - [Parts](Configuration-Styles#parts) — part-divider pages for `:::part` containers: parity, body area, opener design, body typography.
 - [Heading styles](Configuration-Styles#heading-styles) — named styles for `{style="…"}` headings: unnumbered chapters, front matter with its own running heads, geometry and palette.
+
+**[Callout boxes](Configuration-Callout-Boxes)**
+
+- [Callout styles](Configuration-Callout-Boxes#callout-styles) — boxed notes, tips and objectives for `:::callout` containers.
 
 **[Comics settings](Configuration-Comics)**
 
 - [Comics](Configuration-Comics#comics) — `comics`: the frame and gutters of comic pages, panel styles, lettering, balloon styles and the cast. The guide is [Comics](Comics).
+
+**[Composed pages settings](Configuration-Composed-Pages)**
+
+- [Page templates](Configuration-Composed-Pages#page-templates) — `pageTemplates`: the frames, groups and decoration of a composed page, inheritance between templates and recto/verso variants. [Label styles](Configuration-Composed-Pages#label-styles) — `labelStyles`: the look of the labels set at a picture's anchors. Every problem a template can have is listed in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
 
 **[Fonts, colours and output](Configuration-Fonts-Colors-and-Viewers)**
 
@@ -84,6 +112,7 @@ The reference is split into nine pages. Each group below is one page, followed b
 - [PDF generation (config)](Configuration-Fonts-Colors-and-Viewers#pdf-generation-config) — outlines, accessible (tagged) output, forced colour space for the PDF backend.
 - [Print production (config)](Configuration-Fonts-Colors-and-Viewers#print-production-config) — `print`: PDF/X-1a and PDF/X-4, the ICC output profiles, black (K-only greys, overprint, rich black), colours authored in CMYK, the preflight and the print preview.
 - [Contrast check (config)](Configuration-Fonts-Colors-and-Viewers#contrast-check-config) — `contrast`: text against its ground at WCAG AA or AAA, on screen and on the paper of the output profile, and reversed text too fine for the press.
+- [Content check (config)](Configuration-Fonts-Colors-and-Viewers#content-check-config) — `checks.contentInConfig`: design texts that hold the book's text instead of placeholders, with an allow list for the title and the publisher.
 - [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config) — paper stock, binding, surface and light of the 3D book viewer.
 - [Debug](Configuration-Fonts-Colors-and-Viewers#debug) — visual overlays and authoring warnings for the editor.
 
@@ -91,11 +120,21 @@ The reference is split into nine pages. Each group below is one page, followed b
 
 - [Programmatic use](Programmatic-Usage#programmatic-usage) — `buildDocument`, the warnings it reports, resolvers, caches.
 - [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker) — off-main-thread builds with cancellation.
-- [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer) and [Generating PDFs](Programmatic-Usage#generating-pdfs) — end-to-end recipes.
-- [A 3D book (`postext-folio`)](Programmatic-Usage#a-3d-book-postext-folio) — the laid-out document as a printed book lying open on a desk, with leaves the reader turns.
-- [EPUB books](Programmatic-Usage#epub-books-postext-epub) — fixed-layout and reflowable EPUB 3 files from the same layout, and checking them with EPUBCheck.
-- [Bundles (`.postext` files)](Programmatic-Usage#bundles-postext-files) — a whole book in one file: creating, opening and building `.postext` archives from code.
+
+**[PDF files](Programmatic-Usage-PDF)**
+
+- [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs) — `postext-pdf`: font providers, CJK fonts, workers and print-ready files.
+
+**[HTML, Folio and EPUB](Programmatic-Usage-HTML-Folio-and-EPUB)**
+
+- [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer) and [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs) — end-to-end recipes.
+- [A 3D book (`postext-folio`)](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio) — the laid-out document as a printed book lying open on a desk, with leaves the reader turns.
+- [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub) — fixed-layout and reflowable EPUB 3 files from the same layout, and checking them with EPUBCheck.
+
+**[.postext bundles](Programmatic-Usage-Bundles)**
+
+- [Bundles (`.postext` files)](Programmatic-Usage-Bundles#bundles-postext-files) — a whole book in one file: creating, opening and building `.postext` archives from code.
 
 ---
 
-[Configuration: page, layout, headers and footers](Configuration-Page-and-Layout) →
+[Configuration: page, numbering and layout](Configuration-Page-and-Layout) →

@@ -2,7 +2,7 @@
 
 > What an AI agent in the browser can do with the Sandbox through its 36 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
 
-*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-10-13). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-10-13). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -615,7 +615,7 @@ each one come with `postextWebMcp.listTools()`.
 ## When you embed the Sandbox
 
 `<PostextSandbox>` registers the tools while it is mounted; `webmcp={false}`
-leaves them out (see [Props](Sandbox#props)). A host page can add
+leaves them out (see [Props](Sandbox-Agents-Embedding-and-Presets#props)). A host page can add
 tools of its own through the same module:
 
 ```ts

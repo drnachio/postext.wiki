@@ -2,7 +2,7 @@
 
 > What Postext is, why it exists, and the problem it solves
 
-*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

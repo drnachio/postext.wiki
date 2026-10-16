@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Chinese, Arabic, Japanese and Portuguese. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Units and colors
 
@@ -264,7 +264,7 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined when everything matches the defaults
 ```
 
-See [Integrating the HTML viewer](Programmatic-Usage#integrating-the-html-viewer) below for an end-to-end example.
+See [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer) below for an end-to-end example.
 
 ## PDF generation (config)
 
@@ -321,7 +321,7 @@ const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
 // => undefined when everything matches the defaults
 ```
 
-See [Generating PDFs](Programmatic-Usage#generating-pdfs) below for the end-to-end export recipe.
+See [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs) below for the end-to-end export recipe.
 
 ## Print production (config)
 
@@ -500,7 +500,7 @@ const master = await inspectPrintMaster(masterBytes);
 
 ### Print preview
 
-A canvas page can be painted as it will print. `createPrintPreview(transform, print, { paper, dpi })` builds the soft proof of a setup: every pixel is separated through the profile (K-only neutrals, as in the PDF) and shown back on screen, on the paper's own white when `paper` is true; black areas large enough for rich black show as rich black. Hand it to `renderPageToCanvas` as `printPreview`; `guides` adds the trim, bleed and safe-zone lines and `marksFor` outlines areas of a page (the preflight's `rect`s). `postext-folio` takes the same object as `printPreview` (with `paper: false`, since the book's paper shade tints its pages).
+A canvas page can be painted as it will print. `createPrintPreview(transform, print, { paper, dpi, grayscale })` builds the soft proof of a setup: every pixel is separated through the profile (K-only neutrals, as in the PDF) and shown back on screen, on the paper's own white when `paper` is true; black areas large enough for rich black show as rich black. With `grayscale`, the proof is a grayscale print — a PDF forced to grayscale prints each colour's luma in black ink alone, without rich black. Hand it to `renderPageToCanvas` as `printPreview`. For a working view, not a proof, `guides` adds the trim, bleed and safe-zone lines and `marksFor` outlines areas of a page (the preflight's `rect`s); the Sandbox leaves both out, so its preview shows only the print. `postext-folio` takes the same object as `printPreview`; with `paper: true`, give the book a neutral paper shade meanwhile (`folio.paper.shade`), or the paper is tinted twice.
 
 ```ts
 import { createPrintPreview, renderPageToCanvas } from 'postext';
@@ -612,6 +612,55 @@ The measures are exported for your own tools:
 
 The resolver and stripper match the other sections: `resolveContrastConfig` and `stripContrastDefaults`, with `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` and `CONTRAST_MODES`.
 
+## Content check (config)
+
+The `checks` property holds the checks that read the configuration itself. It has one today, `contentInConfig`, which warns when a design keeps the book's text. A running head, a heading design, a part page and a contents part row are form: they hold placeholders (`{chapterTitle}`, `{titleText}`, `{number}`) and at most a word or two of their own, such as *Chapter* before `{chapterNumber}`. Text that is part of the book belongs in the Markdown, where the contents, the search, translations, the tagged PDF and the EPUB see it. Layout ignores the check, so changing it never moves a line.
+
+```ts
+interface ChecksConfig {
+  contentInConfig?: {
+    enabled?: boolean;
+    allow?: string[];
+    maxWords?: number;
+    maxChars?: number;
+  };
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `contentInConfig.enabled` | `boolean` | `true` | Run the check. |
+| `contentInConfig.allow` | `string[]` | `[]` | Phrases a design may repeat at any length: the book's title, the publisher's name. They are compared without case, spacing or the punctuation around words, and a phrase found inside a longer text is taken out before the rest is counted. |
+| `contentInConfig.maxWords` | `number` | `2` | Most words a design text may hold beyond its placeholders. |
+| `contentInConfig.maxChars` | `number` | `24` | Most letters and digits a design text may hold beyond its placeholders. A Chinese, Japanese, Korean or Thai character counts as three, so about eight of them pass. |
+
+### How a design text is read
+
+- Its literal text is its `content` with every placeholder taken out (`{name}`, `{attr.key}`, `{firstMark.key}`), the `{{` and `}}` escapes read as braces and `\n` as a line break.
+- A text with no letter or digit (a row of leader dots, an ornament, a `·`) is never content.
+- A word is what stands between spaces and holds a letter or a digit: a lone `·` or `|` is no word, and an address such as `postext.dev` is one.
+- The phrases of `allow` are taken out first, and so are the `title`, `subtitle`, `author` and `publisher` of the document's metadata (its front matter), which a running head often repeats.
+- What is left is content when it has more than `maxWords` words or more than `maxChars` letters and digits.
+
+Every design slot is read: `header`, `footer`, each heading level's `advancedDesign.slot`, each heading style's `advancedDesign.slot`, `header` and `footer`, `parts.design`, `parts.versoDesign`, `toc.parts.design`, and the same under `htmlViewer.overrides`. `configDesignSlots(config)` lists them with their paths, and `designTextLiteral(content)` returns the literal text of a template.
+
+### The warning
+
+`collectConfigWarnings` (and `VDTDocument.configWarnings`) gives one `contentInConfig` warning per setting that holds content: a heading style (its `id` in `ownerId`), a heading level, the header, a part design. `path` names the setting, `count` the design texts at fault, `chars` their letters and digits, `elements` the path of each (the first 20) and `value` the start of the first text (40 characters at most). Pass the document's metadata as the second argument to allow its title and author; a build does it on its own.
+
+```js
+import { collectConfigWarnings } from 'postext';
+
+collectConfigWarnings(config, { metadata: { title: 'The Third-Floor Detectives' } });
+// [{ kind: 'contentInConfig', path: 'headingStyles[3]', ownerId: 'lesson-4',
+//    value: 'Look at the picture and answer the questi…', used: '',
+//    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
+```
+
+**Fix:** move the text into the Markdown, as a heading, a callout or a paragraph of the chapter it belongs to, and keep only placeholders in the design. A value that changes per chapter can travel on the heading line and be read with `{attr.key}`: `# Maps {kicker="Lesson 4"}` and `{attr.kicker}` in the design. A phrase that is form, such as the publisher's name in a running head, goes in `allow`.
+
+The Sandbox lists the warning in **Checks** and sets the check under **Design → Advanced → Content in the configuration**; `postext check` prints it.
+
 ## Folio viewer (config)
 
 The `folio` property sets how the Folio viewer (`postext-folio`) presents the printed book in 3D: the angle of the view, the paper, the binding, the surface the book lies on and the light. Layout ignores it, and so do the canvas, HTML and PDF output. `buildDocument` carries the resolved settings in the VDT as `doc.config.folio` when the config sets any, so a document without them keeps its layout hash.
@@ -662,7 +711,7 @@ interface FolioConfig {
 | `paper.textureStrength` | `number` | `1` | How strongly the texture shows in the light, 0–2. |
 | `paper.shade` | `ColorValue` | the stock's | The colour of the paper before printing (white, natural, cream). The pages are printed on it. |
 | `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. After bible paper, newsprint shows it most: its ink soaks into the sheet. |
-| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](Document-Format#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
+| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](Document-Format-Directives#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
 | `binding.cover` | `FolioCoverSource` | `'case'` | The covers. `'case'` draws a case round the pages. `'pages'` takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn. |
 | `binding.coverMaterial` | `FolioCoverMaterial` | `'auto'` | `'auto'` is cloth on a hardcover and card (`'paper'`) on the other bindings. |
 | `binding.coverColor` | `ColorValue` | dark blue (`#2c3e57`) | The colour of the cover material. |
@@ -720,7 +769,7 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](Programmatic-Usage#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](Document-Format#paper) for a run of pages on another stock.
+In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](Document-Format-Directives#paper) for a run of pages on another stock.
 
 ## Debug
 
@@ -835,7 +884,9 @@ Eight mistakes in the configuration itself are never silent, and no toggle hides
 - **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). A tab stop is checked the same way (a `leaders` for `leader`). The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
 - **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](Comics#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close. The `level` and `mode` of the contrast check are checked the same way: `used` is `'AA'` or `'auto'`.
 - **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](Configuration-Notes-and-References#line-numbers)).
-- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](Document-Format#text-wrap)). A `wrap` that names no side is an unknown setting value.
+- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](Document-Format-Resources#text-wrap)). A `wrap` that names no side is an unknown setting value.
+- **Page templates and label styles** — a problem in `pageTemplates` or `labelStyles`: an id or a name used twice, `extends`, anchors or chained frames that loop, a style, frame or template that does not exist, a minimum above its maximum, an anchor's label style that `labelStyles` lacks (checked when the resources are given: `collectConfigWarnings(config, { resources })`). Their `path` is a JSON pointer (`/pageTemplates/3/frames/2/style`); each kind is listed with its cause and fix in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
+- **Content in a design** — a design text element whose text, beyond its placeholders, is longer than a short label: the book's text kept in the configuration. One warning per setting (a heading style, the header, a part design), with the path of each text (`contentInConfig`; see [Content check](#content-check-config)). Unlike the others, it can be turned off: `checks.contentInConfig.enabled: false`.
 
 The Sandbox lists them in the **Checks** panel with the path of the setting. In code, `buildDocument` puts them on the document as `configWarnings` (absent when the configuration is clean), and `collectConfigWarnings(config)` returns them without laying anything out:
 
@@ -857,4 +908,4 @@ Every nested partial configuration is checked too: heading styles, the lists ins
 
 ---
 
-← [Configuration: comics](Configuration-Comics) · [Programmatic usage: workers, HTML, PDF, Folio, EPUB and bundles](Programmatic-Usage) →
+← [Configuration: composed pages](Configuration-Composed-Pages) · [Programmatic usage: buildDocument, warnings, fonts and workers](Programmatic-Usage) →
