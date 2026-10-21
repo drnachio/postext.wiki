@@ -2,7 +2,7 @@
 
 > How Postext sets comics and manga from Markdown: comic pages cut by a split tree, panel pictures cropped around their safe area, lettering generated from a script (speech, thought, whisper, shout, radio, captions, sound effects), balloon styles, speaker anchors on the pictures, strips in the text, two-page spreads, right-to-left reading and vertical lettering, translations, and the canvas, PDF, HTML and EPUB outputs
 
-*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-07). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -130,6 +130,10 @@ A `::panel{…}` line starts a panel; its script runs to the next `::panel` line
 | `mirror`, `mirror=false` | Flip this panel's picture, or keep it as drawn when the page mirrors its pictures (see [Reading direction](#reading-direction)). |
 | `alt="…"` | The panel's text alternative, for the tagged PDF, HTML and EPUB. Unset: the resource's `altText`. |
 | `id=…` | An id for the panel, which the HTML and EPUB outputs use as an anchor. |
+| `text` | The panel's body is Markdown set in the panel's frame instead of a lettering script (see [Text panels](#text-panels)). |
+| `box=<id>` | Dress the panel in a callout style (see [Box styles](#box-styles)). |
+| `valign=middle`, `valign=bottom` | Where a text panel's text sits in its frame. Unset: at the top. |
+| `shrink`, `shrink=0.7` | Set a text panel's text smaller until it fits its frame, down to half its size or the scale given (`shrink=70%` too). Unset: down to 90 %, then clipped. |
 
 ### Cropping the picture to its cell
 
@@ -198,7 +202,7 @@ The lettering follows the habits of comic lettering rather than those of a text 
 - **One size per book.** Every balloon is set in `comics.lettering.fontFamily` at `comics.lettering.fontSize` (7.5 pt by default), scaled only by its style's `fontScale` (a whisper at 0.9, a shout at 1.15). Text is never shrunk to fit: a balloon that does not fit changes shape, moves, crosses the border, or is reported.
 - **Text first, balloon after.** The words are broken into lines first, aiming at a lozenge: short lines at the top and bottom, the longest in the middle, no last line much shorter than the others, no line ending on an article or a preposition when another break is as good. Then the outline is drawn around the lines, with the same air on every side.
 - **House rules.** Three dots become an ellipsis (they stay three dots in a face that draws its ellipsis as a single dot); `textTransform: 'uppercase'` sets the text in capitals (scripts without case are left alone, and German ß becomes SS); in Japanese and Chinese the full stop that ends a balloon is dropped (`dropFinalStop`) and ASCII `!` and `?` become their full-width forms in columns, two of them in one cell (`!?` as ⁉); `doubleDash` letters an em dash as `--`, as American comics do.
-- **Placement.** The balloons of a panel are placed in reading order inside the panel, kept `comics.lettering.inset` from its border (1.5 mm). The first sits toward the top on the start side, and each next one should not sit higher than the one before unless it is further along the reading direction. Balloons keep off the faces and avoid zones the pictures mark, off the speakers' mouths and off each other, sit above or beside their speaker rather than below, and their tails should not cross. A tail never runs through another balloon's lettering. A balloon that leaves its panel, with `break` or an `at=` pin, keeps off what the panels around it protect as it keeps off its own: their captions and balloons, the tails of those balloons, and the faces and avoid zones of their pictures; a balloon of a panel with an inset over it keeps off the inset. Captions and notes with a corner go first, then pinned balloons, then the rest. The placement is deterministic: the same page always gives the same balloons.
+- **Placement.** The balloons of a panel are placed in reading order inside the panel, kept `comics.lettering.inset` from its border (1.5 mm). The first sits toward the top on the start side, and each following one should not sit higher than the one before unless it is further along in the reading direction. Balloons keep off the faces and avoid zones the pictures mark, off the speakers' mouths and off each other, sit above or beside their speaker rather than below, and their tails should not cross. A tail never runs through another balloon's lettering. A balloon that leaves its panel, with `break` or an `at=` pin, keeps off what the panels around it protect as it keeps off its own: their captions and balloons, the tails of those balloons, and the faces and avoid zones of their pictures; a balloon of a panel with an inset over it keeps off the inset. Captions and notes with a corner go first, then pinned balloons, then the rest. The placement is deterministic: the same page always gives the same balloons.
 - **On the sheet.** Lettering never runs off the trim. In a bleeding panel the balloons keep to the part of the panel inside the frame, where the trim cannot cut them; only a sound effect pinned with `at=` or marked `break` may run into the bleed beside its panel.
 - **When it does not fit.** A balloon that cannot be placed cleanly may first cross the border (only with `break`), then cover an avoid zone (never a face), then take a wider or narrower shape. A shape taken to fit does not part a Chinese word (`comics.lettering.strictPlacement`, on by default): a word cut across two lines costs more than a balloon read out of order, so the balloon moves first. A long line in a narrow cell is set about as wide as the cell and pokes into the gutter rather than standing as a thin column over its speaker's face. If the balloon still overlaps something it is placed where it does least harm and the page reports `comicBalloonOverflow`, naming the panel and what it covers. A crossing asked for, with `break` or with an `at=` pin, is not one of those faults: the warning then names only what the balloon covers. A shorter line, a bigger panel or an `at=` pin fixes it.
 
@@ -212,7 +216,7 @@ Two lines in a row from the same speaker are joined, as a speaker's pause is let
 
 ### Sound effects
 
-An `sfx` line has no balloon: its text is set large (2.4 times the lettering size), bold, in the sound-effect face of the document language, with a white halo around the letters so it reads over the picture. It is placed near the panel's `sfx` anchor when the picture marks one (an anchor whose id is `sfx`), else wherever it covers no face. `rotate`, `size`, `color` and `font` change it, and `at` pins it. In vertical lettering it is set in a column, at most five characters long. Sound effects are painted after all the balloons of the page.
+An `sfx` line has no balloon: its text is set large (2.4 times the lettering size) in the sound-effect face of the document language, bold where that face has a bold (Bangers, Dela Gothic One, ZCOOL KuaiLe and Lalezar have none and stay regular), with a white halo around the letters so it reads over the picture. It is placed near the panel's `sfx` anchor when the picture marks one (an anchor whose id is `sfx`), else wherever it covers no face. `rotate`, `size`, `color` and `font` change it, and `at` pins it. In vertical lettering it is set in a column, at most five characters long. Sound effects are painted after all the balloons of the page.
 
 A line can set its own writing mode. A horizontal edition of a manga that keeps a sound effect in Japanese sets it in a column:
 
@@ -262,7 +266,7 @@ A balloon style is a kind of balloon: its outline, its tail and its lettering. N
 | `caption` | rectangle | none | Pale yellow, butted to the top-start corner, text aligned to the start. |
 | `inner` | rounded box | none | Grey fill, italic: a character's inner voice. |
 | `note` | rectangle | none | Butted to the bottom-end corner, text at 0.8. |
-| `sfx` | none | none | Text at 2.4, bold, in the sound-effect face, with a 1.5 pt white halo. |
+| `sfx` | none | none | Text at 2.4 in the sound-effect face, bold where it has a bold, with a 1.5 pt white halo. |
 
 `comics.balloonStyles` changes them and adds others. An entry with a built-in id is laid over that style; an entry with a new id starts from `speech`:
 
@@ -310,7 +314,7 @@ const arrive: Resource = {
 - `head` is where a thought balloon's bubbles point. Unset: the mouth.
 - `face` is a rectangle no balloon covers. An anchor without one gets a guard box of a few ems above and around its mouth, so balloons still keep off a face that was not outlined.
 - `avoid` (on the resource) lists other rectangles no balloon covers: a hand, a key object, a sign. Under pressure a balloon may cover an avoid zone, never a face.
-- `faces` (on the resource) lists the faces of people who do not speak, as rectangles: a passer-by, the crowd behind the speakers. Each has the rule of a speaker's face. No balloon covers it at any fallback, and one that still does (a pinned one) is reported as `comicBalloonOverflow`; the hair above it is guarded; no tail is drawn across it or across the figure under it when another route exists. An anchor no line speaks from protects its face too, but it stays a speaker for everything else (its mouth is a point no balloon touches, and it is checked against the safe area): `faces` is the mark for a bystander.
+- `faces` (on the resource) lists the faces of people who do not speak, as rectangles: a passer-by, the crowd behind the speakers. Each has the rule of a speaker's face. No balloon covers it at any fallback step, and one that still does (a pinned one) is reported as `comicBalloonOverflow`; the hair above it is guarded; no tail is drawn across it or across the figure under it when another route exists. An anchor that no line speaks from protects its face too, but it stays a speaker for everything else (its mouth is a point no balloon touches, and it is checked against the safe area): `faces` is the mark for a bystander.
 
 Because anchors are fractions of the picture, they move with the crop: the engine maps each one through the panel's crop and mirror onto the page, so a splitter drag, another split or a translation never takes a tail off its speaker. An anchor that the crop leaves outside the panel makes the tail point off the panel toward it. The safe area protects anchors from that: an anchor outside it is reported as `comicAnchorOutsideSafeArea`, an authoring hint, since a crop may cut it off. A speaker key that no picture of the page marks and no cast entry names is reported as `comicUnknownSpeaker`, which usually catches a misspelt id; pages whose pictures mark no anchors at all report nothing, so a comic can be lettered without anchors.
 
@@ -375,7 +379,7 @@ caption: The Saturday market, from the clock tower.
 :::
 ```
 
-A spread opens on a verso, the even page, so that both halves face each other: a blank page is added before it when the comic would start on a recto, also at the very start of a book, where page 1 stands alone. In a left-bound book the verso is the left page; in a right-bound book (Arabic, vertical Japanese and Chinese, a comic book read right to left) it is the right one. Each page carries its half: the panels that reach its side, cut at the spine, with the picture of a panel that crosses the spine drawn on both pages. Bleeding panels bleed through the head, the foot and the outer edges, never at the spine. Nothing is lettered in an 8 mm band about the spine, where the binding would swallow it: a balloon pinned there slides off to the nearer side. Each balloon sits on the page that holds its centre.
+A spread opens on a verso, the even page, so that both halves face each other: a blank page is added before it when the comic would start on a recto, also at the very start of a book, where page 1 stands alone. In a left-bound book the verso is the left page; in a right-bound book (Arabic, vertical Japanese and Chinese, a comic book read right to left) it is the right one. Each page carries its half: the panels that reach its side, cut at the spine, with the picture of a panel that crosses the spine drawn on both pages. Bleeding panels bleed through the head, the foot and the outer edges, never at the spine. Nothing is lettered in an 8 mm band around the spine, where the binding would swallow it: a balloon pinned there slides off to the nearer side. Each balloon sits on the page that holds its centre.
 
 ## Reading direction
 
@@ -384,11 +388,11 @@ A Western comic is read from left to right: the first panel of a tier is at the 
 - `'auto'` (the default): the direction of the edition's language. Right to left in a right-to-left document, so an Arabic edition mirrors its pages; in a vertical document; and in Japanese and Traditional Chinese (`ja`, `zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`), so a Japanese edition of a Western comic reads right to left, as manga do. In any other language, Simplified Chinese and Korean included (manhua and manhwa are read left to right today), it is the direction the art was drawn for, `comics.artDirection` (`'ltr'` by default): a manga, with `artDirection: 'rtl'`, reads right to left in any language.
 - `'ltr'` or `'rtl'` forces one direction for the whole book, and a page's `direction` attribute forces it for that page.
 
-The binding follows the comics. With `page.binding: 'auto'`, a book whose `comics` section reads right to left is bound on the right: page 1 stands alone on the left of the spine, spreads read `[3 | 2]`, viewers turn the pages leftward, the PDF asks for right-to-left page order and the EPUB declares a right-to-left page progression. The `comics` section decides for the whole book, so a chapter without comic pages is bound like the others; a page's own `direction` does not move the spine. A document whose comic pages read the defaults, with no `comics` section, keeps the binding of its text (`comics: {}` is enough to bind it as its comics read). `page.binding: 'left'` or `'right'` still wins. See [Binding](Configuration-Page-and-Layout#binding).
+The binding follows the comics. With `page.binding: 'auto'`, a book whose `comics` section reads right to left is bound on the right: page 1 stands alone on the left of the spine, spreads read `[3 | 2]`, viewers turn the pages leftward, the PDF asks for right-to-left page order and the EPUB declares a right-to-left page progression. The `comics` section decides for the whole book, so a chapter without comic pages is bound like the others; a page's own `direction` does not move the spine. A document with no `comics` section, whose comic pages use the defaults, keeps the binding of its text (`comics: {}` is enough to bind it the way its comics read). `page.binding: 'left'` or `'right'` still wins. See [Binding](Configuration-Page-and-Layout#binding).
 
 The same source gives both page layouts. A right-to-left page lays out the panels of each tier from the right, so panel 1 sits at the top right; slants mirror with them, and so do the logical sides of `bleed`, `pad` and the corner keywords (a caption at `top-start` sits at the top right). Tiers stay in their order from top to bottom, and the reading order of the script does not change. The lettering mirrors its rules too: the first balloon of a panel leans to the right, and the next one may sit higher only further to the left.
 
-Pictures are not mirrored unless asked: `comics.mirrorArt: true` flips each picture of a page read in the other direction than `artDirection`, which is what Western editions of manga long did, and `::panel{mirror=false}` keeps a picture as drawn (text drawn into the art, a right-handed swordsman). Anchors and safe areas follow the flip. So does an off-panel tail aimed with `tail=left` or `tail=right`: those name a side of the picture, where `tail=start` and `tail=end` follow the reading direction of the page. With the art kept as drawn, `tail=right` ends on the right border in every edition; with the picture flipped, on the left one. Mirroring is usually better left off: the panel order already follows the reader, and a flipped picture changes what the artist drew.
+Pictures are not mirrored unless asked: `comics.mirrorArt: true` flips each picture of a page read in the opposite direction to `artDirection`, which is what Western editions of manga long did, and `::panel{mirror=false}` keeps a picture as drawn (text drawn into the art, a right-handed swordsman). Anchors and safe areas follow the flip. So does an off-panel tail aimed with `tail=left` or `tail=right`: those name a side of the picture, where `tail=start` and `tail=end` follow the reading direction of the page. With the art kept as drawn, `tail=right` ends on the right border in every edition; with the picture flipped, on the left one. Mirroring is usually better left off: the panel order already follows the reader, and a flipped picture changes what the artist drew.
 
 The writing of the balloons follows the language, not the panel order. With `comics.lettering.writingMode: 'auto'`, Japanese and Traditional Chinese are lettered in vertical columns read from right to left, at most `maxColumnChars` characters long (8), with the kinsoku rules of Japanese, digits set across the column with `:tcy`, and the punctuation in its vertical forms; a document set in vertical writing letters vertically in any language. Simplified Chinese, Korean and every other language are lettered horizontally, and `'horizontal'` or `'vertical'` forces either. Arabic is lettered from right to left, with Latin words and digits in their own direction, never slanted and never letter-spaced.
 
@@ -408,6 +412,45 @@ tomas: y viene tormenta.
 ```
 
 What changes from one edition to another follows from the document's `locale`: the default lettering and sound-effect faces, vertical lettering for Japanese and Traditional Chinese, the dropped full stops of Chinese and Japanese, the leading, and the page direction of an Arabic edition. Text runs about a fifth longer in Spanish or French than in English, and much shorter in Chinese or Japanese; the balloons grow and shrink with it, and `comicBalloonOverflow` names the panels where a translation needs a shorter line or a pin. Sound effects are words like any other: translate them, or keep the original and add a small one under it as a subtitle.
+
+## Comic pages and composed pages
+
+A comic page is a [composed page](Composed-Pages) whose template its split writes: the `split` value is a shorthand that generates the page's frames. Each cell of the split, once its panel's `pad` is taken off, is a frame, and so is each `inset` panel, one layer above the frame it lies on. A frame holds its panel's picture, border and background; the lettering is still placed panel by panel, as described above. A page of pictures and scripts lays out exactly as it did before.
+
+| What the split generates |  |
+| --- | --- |
+| Frames | One per cell, in reading order; an inset panel's frame comes after the frame it lies on. |
+| Names | The panel's `id`, else `p1`, `p2`… in panel order. |
+| Ids | The comic is `cm<n>`, `n` the ordinal of its fence in the chapter (pages and strips counted together, from 0); a frame is `cm<n>:<name>`; a balloon is `cm<n>:<name>:b<k>`, `k` its line in the panel's script. They are the same in every language of the chapter and after any relayout. |
+| Outline | A frame cut by a slanted line keeps the cell's polygon: its content is clipped to it, and a point hits the frame only inside it. |
+| In the VDT | `page.comic.frames`: `VDTFrame` records, each with `panel`, the index of the panel it holds, and an empty `configPath`, since the frame comes from the Markdown and not from the configuration. |
+
+### Text panels
+
+A panel with the flag `text` takes Markdown instead of a lettering script, and its body is poured into the panel's frame as a slot is poured into a frame of a composed page:
+
+```md
+:::page{split="30 / *"}
+::panel{text box=recuadro}
+The storm had lasted three days when the keeper's lamp went out.
+
+Maya climbed the **hundred and twelve** steps alone.
+::panel{art=lh-stairs}
+maya: Grandpa?
+:::
+```
+
+The body is set in the book's text style, inside the panel's border and the lettering's inset (`comics.lettering.inset`), from the top of the frame (`valign=middle` or `valign=bottom` move it down). It is real text: paragraphs, headings, lists, emphasis, links and chips, which a reader can select and search, a screen reader reads, and the source map points back at. The body runs to the next `::panel` line, so it cannot hold `:::` blocks; such lines are left out. The text is painted over the panel's ground and picture, and under the lettering of the page. A tagged PDF reads it inside the comic, in its panel's place, before the next panel's picture; the reflowable EPUB reads it after the page's panels.
+
+Text that does not fit its frame is set smaller, down to 90 %, then clipped at the frame's edge and reported as `comicPanelFrame` (reason `textOverflow`). With `shrink` the text is set smaller until it fits, down to half its size or the scale given (`shrink=0.7`, `shrink=70%`). In a right-to-left book the text is set in its frame from the right, and in a vertical book vertically, as the book's own text is (up to postext 1.38 it was set in the flow after the comic). On a strip the text panels are set in their frames as on a comic page (since postext 1.40): the text is laid once the strip has its place on the page, so it stays in its panel whether the strip is set in its column, across the page or floated to a band. On a spread (`:::page{spread}`) a text panel is set on the page that holds most of it, and the text keeps clear of the 8 mm band around the spine.
+
+### Box styles
+
+`box=<id>` dresses a panel in a callout style of `calloutStyles`, the styles composed pages draw their frames with: the panel takes the style's background, its border colour and width and its corner radius, and the panel's own `border` and `bg` still win. On a text panel the box is drawn round the text as a frame's box is, with the style's padding, and the panel draws no border or ground of its own. In a slanted cell a text with a box keeps to the widest box with straight sides that fits inside the cell; a frameless text takes the whole cell, each line set short where a slant crosses it: from the top since postext 1.39, to the middle or the foot since postext 1.40 (the slant is then read where the lines stand once aligned). A text that cannot settle there, because the slant leaves too little room for its lines, keeps to the straight box. A `box` that names no callout style leaves the panel in its panel style and is reported as `comicPanelFrame` (reason `unknownBox`).
+
+### Frames in the source map and the Sandbox
+
+`sourceAt`, `elementsForSource` and `findElement` ([Composed pages › Source map](Composed-Pages#source-map)) answer for comics too: a balloon's glyph, the balloon (level `box`), a panel's picture (`resource`), its frame (`frame`) and the comic (`template`), with the ids above. A text panel's words answer as text does, then their line, paragraph and box, the frame and the comic. In the Sandbox a text panel's words take the caret and the selection like the rest of the text, a click in a text panel off its words puts the caret at its text, and a double click selects a word, as in any text. Splitters, panels and balloons are edited as before.
 
 ## Comics output
 
@@ -451,6 +494,7 @@ Every warning names the line or attribute it concerns, and the Sandbox's Checks 
 | Speaker point outside the safe area `comicAnchorOutsideSafeArea` | A picture's anchor lies outside its safe area, so a crop may cut the speaker off and the tail would then point off the panel. | Grow the safe area to take in the mouth, or move the anchor. Nothing needs fixing if the speaker is meant to be off the panel at times. |
 | Balloon does not fit `comicBalloonOverflow` | After every fallback a balloon still covers a face, another balloon, an avoid zone or a mouth, runs its tail through another balloon, or runs out of its panel (a crossing asked for with `break` or an `at=` pin does not count). The warning names the panel and what is covered. While a balloon is dragged in the Sandbox, a face or avoid zone it would cover, or a border it would run past, shows before the drop. | Shorten the line or split it in two, give the panel more room, pin the balloon with `at=`, or let it cross the border with `break`. The text is never made smaller. |
 | Speaker with no point `comicUnknownSpeaker` | A speaker key that no picture of the page marks with an anchor and no cast entry names, most often a misspelt key. Its tails point off the panel. Raised only on pages whose pictures mark anchors; information only. | Correct the key, mark the speaker on the picture, or add a `comics.cast` entry for a speaker who is never shown. |
+| Panel frame falls back `comicPanelFrame` | `reason` says which: `unknownBox`, a `box` names no callout style (the panel keeps its panel style); `textOverflow`, a text panel's text is taller than its frame (the rest is clipped, and the warning gives the excess in mm); `strip` or `spread`, a text panel on a strip or on a spread, only up to postext 1.39; `flow`, a text panel in a vertical or right-to-left document, only up to postext 1.38. | Correct the name or add the callout style; shorten the text, add `shrink` or give the panel a larger cell. |
 
 The warnings come back in the document's `contentWarnings` with the source range of the line or attribute they concern (see [Configuration › Warnings in the document](Programmatic-Usage#warnings-in-the-document)).
 
@@ -467,9 +511,10 @@ The laid-out comic is in the VDT: `page.comic` (`VDTComicPage`) holds the frame,
 - **Split trees only.** A split cuts each cell in two with a line that runs across it, so layouts where no line crosses the whole page, such as a pinwheel of four panels around a fifth, cannot be written. Insets and pop-out art cover most of what those layouts are for.
 - **Panel shapes.** Panels are convex polygons; round, ragged or borderless vignette panels, rotated or zoomed art, and speed lines are drawn in the pictures, not by Postext.
 - **Lettering.** Ruby over a right-to-left base is left out, and other annotations print as plain text inside balloons. Placement is per panel: tails are kept from crossing by cost, not routed around each other, and the flow from one panel to the next is not balanced. Long lines in very small cells are reported, not solved. The guard over an unmarked face is sized from the mouth and the head point (a few ems when the anchor has no head), so in a close-up it may protect the mouth more than the face; mark the face.
-- **Strips** cannot span a number of columns short of the page (`columns=2` on a page of three), and are read only at the top level of a chapter (not inside a callout, a table or a footnote). A citation in a strip's caption prints as written.
+- **Strips** cannot span fewer columns than the page has (`columns=2` on a page of three), and are read only at the top level of a chapter (not inside a callout, a table or a footnote). A citation in a strip's caption prints as written.
 - **Spreads.** A rounded panel cut at the spine loses all its round corners. A right-to-left comic in a left-bound book still opens on the left page, so its first panel lands on the second page of the spread.
 - **Pop-out art** takes the crop of the panel's art, so the cut-out must be the same size as the art picture.
+- **Text panels** on a spread: a panel across the spine has its text on the page that holds most of it, not carried over the fold. A text set to the middle or the foot of a slanted cell whose slant leaves too little room for it keeps to the widest straight-sided box inside the cell.
 - **Outputs.** The fallback alternative text of a panel with no `alt` and no `altText` is "Panel N", in English. Region-based navigation describes slanted panels by their bounding boxes. Kindle Panel View copies the comic of a page once per panel, which makes the file larger, and has not been checked in Kindle Previewer.
 
 ## Sources

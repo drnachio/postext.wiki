@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-10-16). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -29,7 +29,7 @@ has gone fuzzy.
 
 | Term | Definition |
 | --- | --- |
-| **VDT** | Virtual Document Tree. The mutable in-place data structure that represents the entire document: pages, columns, blocks, inline segments, and bounding boxes. Analogous to a virtual DOM but for document layout geometry. |
+| **VDT** | Virtual Document Tree. The mutable data structure, updated in place, that represents the entire document: pages, columns, blocks, inline segments, and bounding boxes. Analogous to a virtual DOM but for document layout geometry. |
 | **Page** | A fixed-size rectangular area. The engine is page-aware from the start. A document is an ordered sequence of pages. |
 | **Column** | A vertical subdivision of a page. Columns have a fixed width and maximum height. Text flows from one column to the next, then to the next page. |
 | **Block** | A content unit that occupies vertical space in a column: paragraph, heading, image, table, blockquote, pull quote, or footnote area. |
@@ -42,7 +42,7 @@ has gone fuzzy.
 | **Demerits** | The total cost of a candidate line break in Knuth-Plass: badness plus penalties (hyphenation, a runt last line, fitness-class mismatch). The algorithm picks the break set with the lowest total demerits. The split of a paragraph between two columns is chosen the same way, by the lowest sum of widow, orphan and slack costs. |
 | **Fitness Class** | A coarse bucket for how tight or loose a line is. Adjacent lines in very different classes (a tight line next to a very loose one) incur an extra demerit, smoothing the paragraph's texture. |
 | **Slack** | Lines left empty at the bottom of a column when a paragraph is split there or moved on whole. A squared slack cost (weighted by `slackWeight`) is weighed against the widow and orphan penalties when the engine chooses the split. |
-| **Backend** | A rendering target that consumes the finished VDT. Four are shipping today: **canvas** (bitmap preview), **HTML** (DOM-based screen reading), **PDF** (print-ready output via `postext-pdf`) and **EPUB** (`postext-epub`, the book as an e-book). All four render from the same measurement (the measure module over Pretext). |
+| **Backend** | A rendering target that consumes the finished VDT. Four are shipping today: **canvas** (bitmap preview), **HTML** (DOM-based screen reading), **PDF** (print-ready output via `postext-pdf`) and **EPUB** (`postext-epub`, the book as an e-book). All four render from the same measurement (the measure module over Pretext). The 3D viewer `postext-folio` paints its leaves with the canvas backend. |
 | **Placement Pass** | One walk of the content, from the first block to the last, that builds a whole VDT: it parses, measures through the cache, places text, floats and boxes, and applies the break and keep rules. |
 | **Round** | A re-run of the placement pass with hints from the previous one: a band cap, balancing levers, settled page labels or note numbers. Each kind of round has its own limit (see [The Pass Driver](Architecture-Layout-Pipeline#the-pass-driver)). |
 
@@ -57,7 +57,7 @@ has gone fuzzy.
 
 1. The **parser** reads your enriched markdown and turns it into a flat list of typed content blocks: content and structure, no positions yet
 2. A **placement pass** walks that list once and builds the VDT. It measures each block through Pretext at the width of the column the block is about to enter, places text, floats and boxes into pages and columns, and applies the break and keep rules as it goes
-3. The **driver** (`buildDocument`) runs the pass again when a decision needs the result of a whole layout: a table of contents that prints page numbers, a page-span box that has to cut the columns above it level, a column that ended short. Each re-run takes hints from the pass before it, and each kind of re-run has its own limit
+3. The **driver** (`buildDocument`) runs the pass again when a decision needs the result of a whole layout: a table of contents that prints page numbers, a page-span box above which the columns must end level, a column that ended short. Each re-run takes hints from the pass before it, and each kind of re-run has its own limit
 4. The **final VDT** is the complete layout geometry: every element knows its page number, column assignment, position, and bounding box. The document is fully "typeset" before any rendering happens
 5. A **backend** walks the finished VDT and renders it to the target format: a rasterized canvas bitmap, a DOM tree of positioned HTML elements, a PDF document with embedded fonts, or an EPUB. The same VDT feeds all four; picking a backend is purely an output decision
 
@@ -80,6 +80,10 @@ interface PostextContent {
   metadata?: DocumentMetadata; // title, subtitle, author, publishDate, …
   resources?: Resource[];      // bitmaps, SVGs, tables, videos — referenced by id
   notes?: PostextNote[];       // not read: footnotes are written as [^id] in the markdown
+  continuation?: LayoutContinuation; // counters and page numbers carried from earlier chapters
+  outline?: OutlineEntry[];    // the book's headings with their page labels, for :::toc / :::index
+  citations?: CitationContext; // this chapter's share of the book's citations
+  laterPageIds?: Record<string, number>; // page fences of later chapters a story may continue on
 }
 
 interface Resource {
@@ -175,9 +179,9 @@ A finished pass is not patched. When `buildDocument` needs another attempt (a ba
 ### Structure
 
 > **Figure: Virtual Document Tree structure**
-> Hierarchical VDT: document contains pages, each page contains columns, each column contains blocks (heading, paragraph, resource), each text block contains measured lines. Every block carries a bounding box, its type, and page/column indices.
+> The VDT is a hierarchy: the document contains pages, each page contains columns, each column contains blocks (heading, paragraph, resource), and each text block contains measured lines. Every block carries a bounding box, its type, and its page and column indices.
 >
-> *Every block carries its bbox, its type, and page/column indices.*
+> *Every block carries its bbox, its type, and its page and column indices.*
 
 ### Type Definitions
 
@@ -286,7 +290,7 @@ A few of these fields deserve a note:
 - **`isLastLine`** drives justified rendering: final lines render ragged even when the paragraph is justified — except *overfull* final lines, whose inter-word spaces compress to fit the measure (TeX glue-setting semantics).
 - **`sourceStart`/`sourceEnd` and `plainStart`/`plainEnd`** are source maps from each line back to the original markdown and to the block's plain text — they power cursor and selection sync in editor integrations.
 - **`VDTResourceTableLayout`** (with its `VDTResourceTableCell` entries) carries the full laid-out geometry of a table resource: column x-edges, row y-edges, and per-cell rects with their measured content lines, so every backend draws the same table.
-- **`dirty` and `snappedToGrid`** are written when a block is placed and read by no stage and no backend. `dirty` starts `true` on a new block and is set to `false` as the block is placed; the engine does not track changes on the tree, it runs the placement pass again (see [The Pass Driver](Architecture-Layout-Pipeline#the-pass-driver)). `snappedToGrid` is `true` on the first part of a text block that the flow returns to the grid after (see [Vertical Rhythm System](#vertical-rhythm-system)).
+- **`dirty` and `snappedToGrid`** are written when a block is placed and read by no stage and no backend. `dirty` starts `true` on a new block and is set to `false` as the block is placed; the engine does not track changes on the tree, it runs the placement pass again (see [The Pass Driver](Architecture-Layout-Pipeline#the-pass-driver)). `snappedToGrid` is `true` on the first part of a text block after which the flow returns to the grid (see [Vertical Rhythm System](#vertical-rhythm-system)).
 - **`balancing`** says which column-balancing levers moved or stretched the block; a block the balancing left alone has none (see [Column Balancing](Architecture-Layout-Pipeline#column-balancing)).
 - **`computePageTextExtent(page)`** is a small public helper that returns the vertical extent actually covered by text on a page (including float captions). Debug overlays use it so the baseline-grid lines span only real text, not empty page bottom.
 
@@ -381,9 +385,10 @@ Because binary resource payloads live out-of-band, each backend resolves `fileId
 | **HTML** | Pretext (same metrics as canvas) | Absolutely-positioned DOM nodes with editorial CSS (`renderToHtml`, `renderToHtmlIndexed`) | **Shipping** |
 | **PDF** | Consumes the VDT already measured with Pretext | PDF page construction via pdf-lib with per-weight font embedding (`renderToPdf` in `postext-pdf`) | **Shipping** |
 | **EPUB** | Consumes the VDT already measured with Pretext | EPUB 3 file: one XHTML document per printed page (fixed layout) or per chapter (reflowable), fonts embedded (`renderToEpub` in `postext-epub`) | **Shipping** |
+| **Folio** (3D viewer) | Consumes the VDT already measured with Pretext | Each page painted by the canvas backend (`renderPageToCanvas`) and shown as the texture of a three.js leaf, only around the open spread (`createFolioFromDocument` in `postext-folio`) | **Shipping** |
 | **Command line** | Pretext over Skia (`@napi-rs/canvas`), in place of the browser's canvas | The PDF, HTML and EPUB writers, page images and Word, run from a terminal with no browser (`postext-cli`) | **Shipping** |
 
-All four shipping backends consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser.
+The four backends and the Folio viewer consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser. Word files are not one either: `postextToDocx` (from `postext/word`) writes the Markdown chapters and their styles to a `.docx`, with no layout, and `readDocx` with `wordToPostext` reads one back into Markdown.
 
 **Where layout runs:** The engine measures text on a canvas, so it runs wherever it is given one. In a browser the pipeline runs either on the main thread (`buildDocument`) or inside a dedicated Web Worker (`createLayoutWorker` from `postext/worker`) — the worker path is the recommended integration for UI-driven apps because it keeps measurement and the placement passes off the main thread, supports last-wins cancellation via `AbortSignal`, and owns its own measurement cache and math raster cache so successive rebuilds stay cheap. See [Configuration → Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker) for the full integration pattern. Outside a browser, the [command line](Command-Line) runs the same pipeline with Skia standing in for the browser's canvas, so a book breaks into the same pages in a terminal, a script or a build server.
 
@@ -416,14 +421,19 @@ Consider what the engine is up against: thousands of text blocks across hundreds
    an explicit measurement cache keyed on text, fonts, width, and every layout-affecting option,
    on top of Pretext's own `prepare()` cache and a raw text-width cache. Re-measuring an
    unchanged paragraph costs a map lookup. When a family's faces change, the engine drops that
-   family's widths and Pretext's cache, and a measurement cache drops the blocks set in it at its
-   next lookup (it carries the generation it was filled under), so glyph widths are correct after
-   fonts finish loading with no call from the host; `clearMeasurementCache()` drops every family.
+   family's widths and Pretext's cache, and a measurement cache drops the blocks set in that family
+   at its next lookup (it carries the generation it was filled under), so glyph widths are correct once
+   fonts finish loading, without any call from the host; `clearMeasurementCache()` drops every family.
 
 6. **Hot-path line breaking.** The Knuth-Plass active-node handling was rewritten for speed:
    the active set is compacted in place as nodes retire, and candidates are deduplicated
    per (line, fitness class) so only the lowest-demerit node per key survives. The algorithmic
-   results are identical — same break sets, just computed faster.
+   results are identical — same break sets, just computed faster. The same breaker is also written
+   in Rust (`rust/crates/linebreak`) and compiled to WebAssembly, embedded in the package: it does
+   the same arithmetic in the same order, two to three times faster, and answers wherever the module
+   has compiled. On a page's main thread it compiles in the background, and until then, or where
+   WebAssembly is missing or refused, the TypeScript breaker answers. `initLineBreaker()` starts the
+   compilation early; `useWasmLineBreaker(false)` keeps every paragraph on the TypeScript breaker.
 
 7. **Off-main-thread builds.** The `postext/worker` entry point runs the entire pipeline
    inside a dedicated Web Worker. The main thread posts `{ content, config }` and an
@@ -446,13 +456,17 @@ Consider what the engine is up against: thousands of text blocks across hundreds
 
 There is no incremental entry point: no call takes a finished VDT and updates it. When the content or the configuration changes (a keystroke, another page size), the host calls `buildDocument` again and gets a new document.
 
-What carries over from one build to the next is the measuring. Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too.
+What carries over from one build to the next is the measuring. Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too. Composed pages carry over as well: a composed page whose template,
+Markdown, styles and fonts did not change is reused from the build before (`composed/pageMemo.ts`),
+so an edit on one page of a chapter of composed pages sets that page alone. A page that holds a
+footnote, a cross-reference, a citation, a contents or index listing or a comic strip is always set
+again.
 
 For a live editor, `createLayoutWorker` (from `postext/worker`) does all of this off the main thread: the worker owns a measurement cache that lives as long as it does, and a newer `build()` cancels the one in flight. See [Configuration → Measurement cache](Programmatic-Usage#measurement-cache) and [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker).
 
 ### Benchmarks
 
-Two benchmarks live in `packages/postext/src/__bench__/`. `pnpm test` skips them; `pnpm bench`, run in `packages/postext`, runs them. `chapter.bench.test.ts` lays out one textbook-sized chapter (forty sections of headings, paragraphs and lists) five times against an empty measurement cache and five times against a warm one, and reports both medians and the number of passes. `cjkChapter.bench.test.ts` lays out chapter 1 of 红楼梦 and counts the characters sent to `measureText`, to hold the CJK composer to a cost linear in the length of the paragraph.
+Three benchmarks live in `packages/postext/src/__bench__/`. `pnpm test` skips them; `pnpm bench`, run in `packages/postext`, runs them. `chapter.bench.test.ts` lays out one textbook-sized chapter (forty sections of headings, paragraphs and lists) five times against an empty measurement cache and five times against a warm one, and reports both medians and the number of passes. `cjkChapter.bench.test.ts` lays out chapter 1 of 红楼梦 and counts the characters sent to `measureText`, to hold the CJK composer to a cost linear in the length of the paragraph. `composedPage.bench.test.ts` times a chapter of twenty composed pages: a cold build, a rebuild with nothing changed, a change of one page's attribute and an edit inside one of its frames, each with the composed-page memo and without it.
 
 ```typescript
 // From packages/postext/src/__bench__/chapter.bench.test.ts
@@ -469,14 +483,14 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 // [bench] chapter: … pages, … passes (… ms), iterationCount=…; cold median … ms, warm median … ms (5 rounds)
 ```
 
-A caveat for honesty: there is no canvas in Node, so both benchmarks stub text measurement and their absolute times are not the browser's. The ratio of cold to warm and the number of passes are, and a regression in either shows here before it shows in the Sandbox. The chapter benchmark reports numbers and does not break the build; the Chinese one asserts that the characters measured stay under three times the length of the longest paragraph. Neither runs in CI: regressions are caught by comparing the numbers across runs when a hot path changes (as was done for the Knuth-Plass active-node rewrite). Performance is a feature, not a hope — but the enforcement today is measurement and review, not a failing pipeline.
+A caveat for honesty: there is no canvas in Node, so the benchmarks stub text measurement and their absolute times are not the browser's. The ratio of cold to warm and the number of passes are, and a regression in either shows here before it shows in the Sandbox. The chapter and composed-page benchmarks report numbers and do not break the build; the Chinese one asserts that the characters measured stay under three times the length of the longest paragraph. None runs in CI: regressions are caught by comparing the numbers across runs when a hot path changes (as was done for the Knuth-Plass active-node rewrite). No build fails on a slower time yet: a slowdown is found by measuring and in review.
 
 ## Data Flow
 
 > **Figure: Data flow through the engine**
 > Content and config enter the placement pass, which structures, measures and places every block, floats the resources and applies the break and keep rules. buildDocument runs the pass again with hints until every round settles. The finished VDT is handed to the backend, which renders HTML or PDF.
 >
-> *End-to-end data flow: one placement pass, run again with hints, then render.*
+> *End-to-end data flow: one placement pass, run again with hints, then rendered.*
 
 ## Non-Goals
 

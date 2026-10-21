@@ -2,7 +2,7 @@
 
 > What Postext is, why it exists, and the problem it solves
 
-*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-09-24). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -19,13 +19,13 @@ sit half-empty. Footnotes vanish to the bottom of the page instead of staying ne
 reference them. The web gave us responsive layout — but it never gave us *editorial* layout.
 
 Postext closes that gap. It is a layout engine that takes your content — markdown prose plus
-declared resources (bitmap images, SVG diagrams, and tables) incorporated by reference — and
+declared resources (bitmap images, SVG diagrams, tables and videos) incorporated by reference — and
 applies the same rules a professional typesetter would: orphan and widow prevention, column
 balancing, text flowing around obstacles, deliberate spacing. The output is publication-grade
-layout geometry for both HTML and PDF.
+layout geometry, rendered to canvas, HTML, PDF, EPUB or a 3D book.
 
-Built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement
-at speeds that make all of this possible.
+It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext), which measures text
+without the DOM at speeds that make all of this possible.
 
 ## The Gap Between Print and Web
 
@@ -137,7 +137,7 @@ const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 Pretext gives you the measurements. Postext gives you the layout.
 
 > **Figure: Pretext measures, Postext decides**
-> Pretext provides DOM-free canvas-based text measurement. Postext consumes those exact dimensions to decide column, position, flow around resources, and orphan, widow, and balancing rules.
+> Pretext measures text on a canvas, without the DOM. Postext uses those exact dimensions to decide each block’s column and position, the flow around resources, and the orphan, widow and balancing rules.
 >
 > *Two halves of the same operation: Pretext before, Postext after.*
 
@@ -148,7 +148,7 @@ Pretext gives you the measurements. Postext gives you the layout.
 The process has three stages:
 
 1. **You provide the content.** Markdown prose plus declared resources — bitmap images, SVG
-   diagrams, and tables. An inline `:ref{id="..."}` both numbers a resource and floats it to a top
+   diagrams, tables and videos. An inline `:ref{id="..."}` both numbers a resource and floats it to a top
    or bottom band near its first reference, the way a print typesetter places figures. The content
    stays purely semantic: it describes *what* to present, not *how*; layout decisions are never
    hardcoded into the source. The Resources section of the
@@ -166,12 +166,13 @@ The process has three stages:
 3. **You get a complete layout.** Precise coordinates and dimensions for every element on every
    page. Renderers translate this geometry to the target format — **canvas** for a pixel-accurate
    bitmap preview (`renderToCanvas`, `renderPage`), **HTML** for selectable, resize-aware typography
-   on the web (`renderToHtml`, `renderToHtmlIndexed`), and **PDF** for print-ready output with
-   embedded fonts (`renderToPdf`, from the `postext-pdf` package). The same content, the same
-   rules, three interchangeable outputs.
+   on the web (`renderToHtml`, `renderToHtmlIndexed`), **PDF** for print-ready output with
+   embedded fonts (`renderToPdf`, from the `postext-pdf` package), **EPUB 3** for e-book readers
+   (`renderToEpub`, from `postext-epub`), and a **3D book** whose leaves turn in the browser
+   (`createFolioFromDocument`, from `postext-folio`). Every output is drawn from the same layout.
 
 > **Figure: Three-stage layout process**
-> Enriched markdown plus config enters the engine, which runs a multi-pass layout pipeline with Pretext measurement inside, and outputs rendered HTML or PDF.
+> Enriched markdown and its configuration go into the engine, which measures the text with Pretext, lays it out over several passes and outputs HTML or PDF.
 >
 > *Content in, geometry out — then rendered to the target format.*
 
@@ -180,7 +181,7 @@ and the convergence loop — see the [Architecture](Architecture) document. For 
 reference of every configuration option — from page geometry to table, caption, and diagram
 styling — see the [Configuration](Configuration) page. And to try everything live — a
 chapter text editor, a Resources panel with a table editor and image/SVG upload, a Design panel
-that browses every setting in editorial terms, and live canvas, HTML, and PDF previews — open
+that browses every setting in editorial terms, and live canvas, PDF, Folio (3D), HTML and EPUB previews — open
 the [Sandbox](Sandbox).
 
 ## Acknowledgments

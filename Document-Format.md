@@ -2,7 +2,7 @@
 
 > The Markdown subset Postext parses: frontmatter, headings, lists and code blocks, what it ignores, and the rules for authoring source documents
 
-*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-16). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -46,20 +46,20 @@ Quote a value to print it exactly as written — a number that must keep its dig
 
 ## Block constructs
 
-Postext recognises seven prose block types and code listings, plus the directives and resource embeds covered later on this page. Blocks are always terminated by a blank line or by the start of another block.
+Postext recognises seven prose block types and code listings, plus the [directives](Document-Format-Directives) and [resource embeds](Document-Format-Resources) described on pages of their own. Blocks are always terminated by a blank line or by the start of another block.
 
-> **Figure: Prose block constructs at a glance**
+> **Figure: Prose block types at a glance**
 > The seven prose block types Postext recognises: heading, paragraph, blockquote, unordered list, ordered list, task list, and display math, each with its markdown syntax. Directives and resource embeds are covered separately.
 >
-> *Every prose block type and its markdown entry point.*
+> *Every prose block type and its markdown syntax.*
 
 | Construct | Syntax | Notes |
 | --- | --- | --- |
 | Heading | `# Title` … `###### H6` | One to six `#` characters followed by a space and the heading text. Levels 1–6 map directly to the `headings.levels` config. |
-| Paragraph | Plain text over one or more lines | Consecutive non-blank, non-special lines are joined with a single space and emitted as one paragraph. Between two Chinese or Japanese characters (ideographs, kana, fullwidth punctuation, and curly quotes, dashes or an ellipsis beside them) the line end is dropped instead, as CSS does, so a Chinese paragraph may be wrapped anywhere in the source. Between two such marks (`“你好”⏎“再见”`, `他说……⏎“好”`) the characters past them decide: the line end goes when one of them is Chinese or Japanese, and `“hello”⏎“bye”` keeps its space. Korean keeps its space. A line break typed in the source is not kept, unless the line ends with a backslash (a forced line break, see [Line breaks](Document-Format-Directives#line-breaks)); a blank line starts a new paragraph. A tab typed in the text is a word space too, unless the paragraph's style sets tab stops; `:tab` is always a tab (see [Tabs and tab stops](Document-Format-Inline-Formatting#tabs-and-tab-stops)). A poem, whose lines must stay as written, goes in a [`:::verse`](Document-Format-Directives#verse) block. |
+| Paragraph | Plain text over one or more lines | Consecutive non-blank, non-special lines are joined with a single space and emitted as one paragraph. Between two Chinese or Japanese characters (ideographs, kana, fullwidth punctuation, and curly quotes, dashes or an ellipsis beside them) the line end is dropped instead, as CSS does, so a Chinese paragraph may be wrapped anywhere in the source. Between two such marks (`“你好”⏎“再见”`, `他说……⏎“好”`) the characters beyond them decide: the line end is dropped when one of them is Chinese or Japanese, and `“hello”⏎“bye”` keeps its space. Korean keeps its space. A line break typed in the source is not kept, unless the line ends with a backslash (a forced line break, see [Line breaks](Document-Format-Directives#line-breaks)); a blank line starts a new paragraph. A tab typed in the text is a word space too, unless the paragraph's style sets tab stops; `:tab` is always a tab (see [Tabs and tab stops](Document-Format-Inline-Formatting#tabs-and-tab-stops)). A poem, whose lines must stay as written, goes in a [`:::verse`](Document-Format-Directives#verse) block. |
 | Blockquote | `> quoted text` | Every line of the quote must start with `>` (one optional space after). Consecutive quote lines merge into a single blockquote block, joined like paragraph lines. It is set as `bodyText.blockquote` says: grey italics with the body's first-line indent unless you change them (see [Configuration › Blockquotes](Configuration-Text#blockquotes)). |
 | Unordered list | `- item`, `* item`, `+ item` | Any of the three bullet markers is accepted. An item nests under the item above when its marker is indented at least two columns past that item's marker: two spaces under `-`, two or three under `1.` (the column of its text, as in CommonMark), up to a maximum depth of 5. |
-| Ordered list | `1. item`, `2) item` | Digits followed by `.` or `)`. The start number is preserved (so a list can begin at 5, or at 0). The separator rendered in the output comes from `orderedLists.separator`, not from the source. |
+| Ordered list | `1. item`, `2) item` | Digits followed by `.` or `)`: European digits, or the Arabic-Indic (`١.`) and Persian (`۱.`) ones an Arabic or Persian keyboard types. The start number is preserved (so a list can begin at 5, or at 0). The separator rendered in the output comes from `orderedLists.separator`, not from the source. |
 | Task list (GFM) | `- [ ] todo`, `- [x] done` | An unordered item with a bracketed checkbox. Accepts lowercase `x` or uppercase `X`. The engine draws its box, with a tick when the item is done; a character named in `taskCheckboxChar` / `taskCheckedChar` is set as text in its place. |
 | Display math | `$$ … $$` | A LaTeX formula set as its own block. Rendered centred on the column, snapped to the baseline grid like a heading, and kept vectorial in the PDF output. The single-line and fenced multi-line forms are described under [Mathematical formulas](Document-Format-Inline-Formatting#mathematical-formulas). |
 | Code block | ` 0 `, `~~~` … `~~~` | A listing, kept as written: every space, tab and line break, nothing read as Markdown. Set line by line in the code face, in a box. See [Code blocks](#code-blocks). |
@@ -69,9 +69,9 @@ A single blank line between two list items is tolerated — the list stays toget
 Lists of mixed kinds at the same depth are accepted (you can switch from unordered to ordered mid-run), but the engine treats the runs as separate for numbering purposes. In practice, keep one kind per depth unless you have a reason to mix them.
 
 > **Figure: List nesting depth**
-> A list item nests under the item above when it is indented past that item’s marker: two spaces under a bullet, up to a maximum depth of five. Each level indents further and may use different bullet styling.
+> A list item nests under the item above when it is indented past that item’s marker: two spaces under a bullet, up to a maximum depth of five. Each level indents further and may use a different bullet style.
 >
-> *Two spaces per level under a bullet. Max depth: five.*
+> *Two spaces per level under a bullet. Maximum depth: five.*
 
 ### Heading attributes
 
@@ -93,7 +93,7 @@ Two attributes have a meaning of their own. `style="<id>"` applies a named [head
 # Contents {style="front-matter" toc="false"}
 ```
 
-Two more change what a heading prints and how it counts. `hidden="true"` (or `"false"`) overrides the `hidden` of the heading's level or style: a hidden heading prints nothing and takes no room — in the flow and inside a `:::callout` box alike — but still opens its page, counts, and is listed in the contents, the `{chapterTitle}` running heads and the PDF bookmarks. `jidori=N` spaces a one-line heading evenly to `N` of its own characters (字取り: `# 序章 {jidori=3}` prints 序　章), and `jidori=0` turns off the even spacing its level or style sets (see [Configuration › Per-level overrides](Configuration-Headings#per-level-overrides)). `indent=N` lowers one heading `N` characters of the body text from the line start (字下げ: `## 一 {indent=5}`), over the `indent` of its level or style; a bare number counts body ems, `0` sets the heading at the line start, and it works the same in vertical and horizontal text. `firstLineIndent=N` indents the first line of one heading alone, over the `firstLineIndent` of its level or style, its other lines starting where `indent` puts them (the heads of GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`); it reads lengths as `indent` does, and `0` takes the level's off. `startAt=N`, a positive integer, sets the heading's level counter to `N` instead of advancing it; the headings after it count on from there, in later chapters too, and the levels below restart under it as usual. With a heading style that letters appendices (`numberingTemplate: 'Appendix {1:A}'`), the first appendix restarts the count so that it reads *Appendix A* rather than continuing from the chapters:
+Two more change what a heading prints and how it counts. `hidden="true"` (or `"false"`) overrides the `hidden` of the heading's level or style: a hidden heading prints nothing and takes no room — in the flow and inside a `:::callout` box alike — but still opens its page, counts, and is listed in the contents, the `{chapterTitle}` running heads and the PDF bookmarks. `jidori=N` spaces a one-line heading evenly to `N` of its own characters (字取り: `# 序章 {jidori=3}` prints 序　章), and `jidori=0` turns off the even spacing its level or style sets (see [Configuration › Per-level overrides](Configuration-Headings#per-level-overrides)). `indent=N` lowers one heading `N` characters of the body text from the line start (字下げ: `## 一 {indent=5}`), over the `indent` of its level or style; a bare number counts body ems, `0` sets the heading at the line start, and it works the same in vertical and horizontal text. `firstLineIndent=N` indents the first line of one heading alone, over the `firstLineIndent` of its level or style, its other lines starting where `indent` puts them (the heads of GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`); it reads lengths as `indent` does, and `0` turns off the level's. `startAt=N`, a positive integer, sets the heading's level counter to `N` instead of advancing it; the headings after it count on from there, in later chapters too, and the levels below restart under it as usual. With a heading style that letters appendices (`numberingTemplate: 'Appendix {1:A}'`), the first appendix restarts the count so that it reads *Appendix A* rather than continuing from the chapters:
 
 ```markdown
 # To my mother {hidden="true" toc="false"}
@@ -119,6 +119,8 @@ The lamp of the first entry opens with an initial.
 
 On a heading line, `dropcap=false` leaves the paragraph after that heading without the drop cap its level or style sets, `dropcap=N` sets it over `N` lines, and a bare `dropcap` gives that paragraph one (three lines, the paragraph's face) where the level sets none. On a `:::paragraphs` fence the attribute does the same for the group's first paragraph, or for every paragraph when the style says `each: true`. The paragraph after a heading is found past fences, directives, boxes that left the flow and floated figures; a paragraph inside a box, a list item, a quotation or a poem never takes a drop cap. Since postext 1.23.
 
+In a composed page the frames are running text: `:::paragraphs{style="opening" dropcap}` in a frame opens its first paragraph with the initial. Inside a `:::callout` box the paragraphs take none, and asking for one there raises a `dropCap` warning.
+
 ### Code blocks
 
 A listing goes between two fences of three or more backticks (or three or more tildes), each on a line of its own, up to three spaces in. Everything between them is kept as written: leading spaces and runs of spaces, tabs, blank lines, and lines that start with `#`, `-`, `1.`, `>`, `$` or `:::`. Nothing inside is read as Markdown: no emphasis, no `:ref`, no maths, no chips, no directives, no headings. The closing fence uses the opening one's character and is at least as long, so a listing that shows a fence goes in a longer one or in tildes:
@@ -142,10 +144,11 @@ The info string after the opening fence names the language (its first word: `js`
 | `start=N` | The first line's number (numbers the listing when nothing else does). |
 | `highlight="3,5-7"` | Tints the lines named (counted from the listing's first line, 1-based): single lines and ranges, separated by commas. |
 | `span=page` | On a page of several columns, the listing spans them all. |
+| `placement=top`, `placement=bottom` | Floats the listing to the first free band at the head or foot of a column, as a floated `:::callout` does. |
 
 A fence ends the paragraph above it, blank line or not, and the text after the closing fence starts a new paragraph. A fence left open runs to the end of the text and is reported (`unclosedCodeBlock`). A fence inside a `:::callout` is a box nested in it; inside `:::paragraphs` the listing keeps the code style, not the paragraph style. Postext has no list-item continuation, so a fence after a list item closes the list. Index marks and anchors written inside a listing stay as written.
 
-Indented code (four spaces or a tab, after a blank line) is read as a listing only when `codeStyle.indentedCode` is on: Postext text often indents with spaces, and nested list items read leading spaces.
+Indented code (four spaces or a tab, after a blank line) is read as a listing only when `codeStyle.indentedCode` is on: Postext text often indents with spaces, and leading spaces are what nest list items.
 
 How a listing looks (its face, box, tab width, what happens to a line wider than the box, line numbers, the colours of its tokens) is set by `codeStyle`; see [Configuration › Code listings](Configuration-Styles#code-listings). Inline code (`` `x` ``) stays in the text's face unless `codeStyle.inline` gives it one. A book stored before postext 1.23 with fences in its text reads them as it did then, as Markdown (`codeStyle.blocks: false`). Since postext 1.23.
 
@@ -202,8 +205,8 @@ Three properties matter most:
 
 1. Line measure — 40 to 75 characters per line.
 2. Leading — 1.3 to 1.5 times the font size.
-   a. Tighter at short measures.
-   b. Looser at long measures.
+   1. Tighter at short measures.
+   2. Looser at long measures.
 3. Contrast between body and headings.
 
 Common failure modes include:

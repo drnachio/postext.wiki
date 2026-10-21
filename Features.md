@@ -1,6 +1,6 @@
 # Features
 
-What Postext does today (`postext` 1.16), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
+What Postext does today (`postext` 1.50), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
 
 ---
 
@@ -11,6 +11,13 @@ What Postext does today (`postext` 1.16), area by area, with a link to the page 
 - `:::columns` changes the column count part-way down a page; `:::pagebreak` forces a break with parity control; `:::space` adds explicit vertical space; `:::paper` gives one leaf its own paper. → [Directives](Document-Format-Directives#directives)
 - Left- and right-bound books (`page.binding`), with the PDF asking viewers for right-to-left spreads. → [Binding](Configuration-Page-and-Layout#binding)
 - Vertical writing (`layout.writingMode: 'vertical-rl'`) for Chinese and Japanese books. → [Vertical writing](Configuration-Page-and-Layout#vertical-writing)
+
+## Composed pages
+
+- Pages whose form is a template in the configuration (named frames, groups, decoration) and whose words come from the Markdown of a `::::page` fence, poured into the frames by slot name: textbooks, activity books, atlases, magazines. Frames grow, move, shrink their text and continue on other pages before warning. → [Composed pages](Composed-Pages), [Configuration](Configuration-Composed-Pages)
+- Lines that join frames (straight, elbow, tree) and pointers into pictures, all following the text in every language; labels with leaders, keys and inline symbols on maps. → [Connectors](Configuration-Composed-Pages#connectors), [Figures with labels](Composed-Pages-Figures-with-Labels)
+- Grids that lay one card per item, modules a series of books can share (stacked, in rows or in grids), named frame looks per item, cards grown out of their tabs, per-corner and per-side shapes, path elements, and furniture drawn only on the pages that ask for it. → [Grids](Configuration-Composed-Pages#grids-that-repeat-a-frame-set), [Modules](Configuration-Composed-Pages#modules)
+- Checks for frames under other frames or past their box, with fixes the Sandbox applies in one click. → [Sandbox: composed pages](Sandbox-Composed-Pages)
 
 ## Running heads, folios and page numbering
 

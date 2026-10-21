@@ -46,6 +46,7 @@ No programme is under way right now. Open requests are the [issues](https://gith
 - ✅ EPUB 3, fixed layout and reflowable
 - ✅ Folio, the 3D book viewer
 - ✅ `.postext` bundles and the bundle API
+- ✅ Composed pages: templates, frames and slots ([#846](https://github.com/drnachio/postext/issues/846)), connectors, leaders, grids, modules and overlap checks ([#1051](https://github.com/drnachio/postext/issues/1051)), one shell for every page, modules side by side and frame looks ([#1086](https://github.com/drnachio/postext/issues/1086))
 - ✅ The Sandbox: books, Design panel, previews, phone layout
 - ✅ The Cookbook, the showcase books and the built-in guide
 - ✅ The `postext-port` agent skill

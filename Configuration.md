@@ -2,7 +2,7 @@
 
 > What a Postext configuration is, and where each group of settings is explained in the nineteen pages of the reference
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-16). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -31,21 +31,21 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 **[Page and layout](Configuration-Page-and-Layout)**
 
-- [Page](Configuration-Page-and-Layout#page) — size, margins, baseline grid, cut lines, [binding](Configuration-Page-and-Layout#binding).
+- [Page](Configuration-Page-and-Layout#page) — size, margins, baseline grid, cut lines, [numbering](Configuration-Page-and-Layout#numbering), [binding](Configuration-Page-and-Layout#binding).
 - [Layout](Configuration-Page-and-Layout#layout) — column count, gutters, rules, [vertical writing](Configuration-Page-and-Layout#vertical-writing).
 
 **[Headers and footers](Configuration-Headers-and-Footers)**
 
-- [Headers & footers](Configuration-Headers-and-Footers#headers--footers) — per-page text and rule elements with placeholders, parity, and alignment.
+- [Headers & footers](Configuration-Headers-and-Footers#headers--footers) — the text, rule, box and image elements of every page, with placeholders, parity, page roles and placement.
 
 **[Body text](Configuration-Text)**
 
-- [Body text](Configuration-Text#body-text) — typography, hyphenation, tab stops, orphans and widows.
+- [Body text](Configuration-Text#body-text) — typography, justification and line breaking, [blockquotes](Configuration-Text#blockquotes), [verse](Configuration-Text#verse), [tab stops](Configuration-Text#tab-stops) and [drop caps](Configuration-Text#drop-caps).
 
 **[Hyphenation and language](Configuration-Hyphenation-and-Language)**
 
 - [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation) — hyphenation patterns, words kept whole, ragged text.
-- [Document language](Configuration-Hyphenation-and-Language#document-language) — the top-level `locale`: hyphenation fallback, built-in resource types and the continuation strings of tables and split callouts, the language tagged into an accessible PDF; the [digits](Configuration-Hyphenation-and-Language#document-digits) (`numerals`) and the [text direction](Configuration-Hyphenation-and-Language#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
+- [Document language](Configuration-Hyphenation-and-Language#document-language) — the top-level `locale`, which sets the hyphenation fallback, the built-in resource types, the continuation strings of tables and split callouts, and the language tagged in an accessible PDF; the [digits](Configuration-Hyphenation-and-Language#document-digits) (`numerals`) and the [text direction](Configuration-Hyphenation-and-Language#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
 - [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) — the writing systems Postext sets, and the pages that explain each.
 - [Arabic text](Configuration-Hyphenation-and-Language#arabic-text) — shaping, kashida, vowel marks and digits of Arabic text.
 
@@ -66,7 +66,7 @@ The reference is split into nineteen pages. Each group below is one page, follow
 **[Notes and references](Configuration-Notes-and-References)**
 
 - [Footnotes](Configuration-Notes-and-References#footnotes) — `footnotes`: where the notes cited with `[^id]` go, how they are numbered and how they look.
-- [Line numbers](Configuration-Notes-and-References#line-numbers) — `lineNumbers`: the number of every fifth line of verse, or of the text, in the margin; what is counted, where the count starts again, which side the numbers stand on.
+- [Line numbers](Configuration-Notes-and-References#line-numbers) — `lineNumbers`: a number in the margin on every fifth line of verse, or of the text: what is counted, where the count starts again, and which side the numbers go on.
 - [Cross-references](Configuration-Notes-and-References#cross-references) — `crossRefs`: the words printed around the number or the page of a `:ref`, and its default style.
 - [Citations](Configuration-Notes-and-References#citations) — `citations`: the citation style, and the look of citations and of the bibliography.
 - [Table of contents](Configuration-Notes-and-References#table-of-contents) — what `:::toc` prints: entry typography, leaders, page numbers, author lines, part rows.
@@ -80,7 +80,7 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 - [Resource types](Configuration-Resources#resource-types) — typed numbering for figures, tables, and custom kinds.
 - [Table style](Configuration-Resources#table-style) (with [named table styles](Configuration-Resources#named-table-styles)) and [Caption style](Configuration-Resources#caption-style) — typography and decoration for table resources and their captions.
-- [Diagram style](Configuration-Resources#diagram-style) — single-ink recolouring of embedded SVG diagrams for spot-colour printing.
+- [Diagram style](Configuration-Resources#diagram-style) — recolouring embedded SVG diagrams in a single ink for spot-colour printing.
 - [Video style](Configuration-Resources#video-style) — `videoStyle`: the play mark and the QR code printed over a video's poster, and what its players offer in the HTML viewer and in EPUB.
 
 **[Styles and parts](Configuration-Styles)**
@@ -102,17 +102,18 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 **[Composed pages settings](Configuration-Composed-Pages)**
 
-- [Page templates](Configuration-Composed-Pages#page-templates) — `pageTemplates`: the frames, groups and decoration of a composed page, inheritance between templates and recto/verso variants. [Label styles](Configuration-Composed-Pages#label-styles) — `labelStyles`: the look of the labels set at a picture's anchors. Every problem a template can have is listed in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
+- [Page templates](Configuration-Composed-Pages#page-templates) — `pageTemplates`: the frames, groups and decoration of a composed page, inheritance between templates and recto/verso variants. [Label styles](Configuration-Composed-Pages#label-styles) — `labelStyles`: the look of the labels set at a picture's anchors. [Frame looks](Configuration-Composed-Pages#frame-looks) — `frameLooks`: named colours a piece of a composed page wears with `look="…"`. Every problem a template can have is listed in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
 
 **[Fonts, colours and output](Configuration-Fonts-Colors-and-Viewers)**
 
 - [Units and colors](Configuration-Fonts-Colors-and-Viewers#units-and-colors) + [Color palette](Configuration-Fonts-Colors-and-Viewers#color-palette) — `Dimension`, `ColorValue`, named colors.
 - [Custom fonts](Configuration-Fonts-Colors-and-Viewers#custom-fonts) — declare user-uploaded font families alongside Google Fonts.
 - [HTML viewer](Configuration-Fonts-Colors-and-Viewers#html-viewer) — target column width and line-breaking for the HTML backend.
+- [Canvas viewer](Configuration-Fonts-Colors-and-Viewers#canvas-viewer) — `canvasViewer`: the space between the two pages of a pair and between one row and the next in the Sandbox's Canvas.
 - [PDF generation (config)](Configuration-Fonts-Colors-and-Viewers#pdf-generation-config) — outlines, accessible (tagged) output, forced colour space for the PDF backend.
 - [Print production (config)](Configuration-Fonts-Colors-and-Viewers#print-production-config) — `print`: PDF/X-1a and PDF/X-4, the ICC output profiles, black (K-only greys, overprint, rich black), colours authored in CMYK, the preflight and the print preview.
 - [Contrast check (config)](Configuration-Fonts-Colors-and-Viewers#contrast-check-config) — `contrast`: text against its ground at WCAG AA or AAA, on screen and on the paper of the output profile, and reversed text too fine for the press.
-- [Content check (config)](Configuration-Fonts-Colors-and-Viewers#content-check-config) — `checks.contentInConfig`: design texts that hold the book's text instead of placeholders, with an allow list for the title and the publisher.
+- [Content check (config)](Configuration-Fonts-Colors-and-Viewers#content-check-config) — `checks.contentInConfig`: flags texts in the design that hold the book's own text instead of placeholders, with an allow list for the title and the publisher.
 - [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config) — paper stock, binding, surface and light of the 3D book viewer.
 - [Debug](Configuration-Fonts-Colors-and-Viewers#debug) — visual overlays and authoring warnings for the editor.
 

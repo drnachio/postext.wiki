@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Units and colors
 
@@ -30,6 +30,7 @@ interface ColorValue {
   hex: string;         // '#ff0000', 'transparent', etc.
   model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl'
   cmyk?: CmykPercent;  // The exact process values of a colour authored in CMYK.
+  paletteId?: string;  // The colorPalette entry it follows (see Color Palette).
 }
 ```
 
@@ -62,7 +63,7 @@ The three backends paint it the same way. The canvas and the HTML viewer take th
 
 ## Custom fonts
 
-Postext resolves every `fontFamily` string against **both** the Google Fonts catalogue and the document's `customFonts` list. Custom fonts take precedence on name collision — if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded file instead of the Google Fonts "Roboto".
+Postext resolves every `fontFamily` string against **both** the Google Fonts catalogue and the document's `customFonts` list. Custom fonts take precedence on name collision — if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded file instead of the Google Fonts "Roboto". The Sandbox takes a family Google Fonts does not have from Fontsource. It never asks Fontsource for a generic name (`serif`, `system-ui`) or a face an operating system ships (Arial, Segoe UI, PingFang SC…): such a family is set in whatever the reader's machine has, the Fonts panel shows it as *Not found*, and the PDF and the SVG pictures have no file of it to embed. Upload the face as a custom font when the book is set in it.
 
 Use custom fonts when:
 
@@ -87,6 +88,8 @@ interface CustomFontVariant {
 interface CustomFontFamily {
   name: string;             // used anywhere a Google Font family name fits
   variants: CustomFontVariant[];
+  redistributable?: boolean; // false: used here, never copied out of the book
+  fallback?: string;        // an open family of similar width for the faces it has no file of (since postext 1.42)
 }
 
 interface PostextConfig {
@@ -95,18 +98,22 @@ interface PostextConfig {
 }
 ```
 
-Each variant's binary is **not** embedded in the config itself. The config only holds `fileId` pointers; the bytes live out-of-band. In the sandbox, that means IndexedDB (key-value store, browser-only, private to the document). An integrator embedding Postext in another host is free to resolve `fileId` however they like — a server endpoint, a service worker cache, anything — as long as the bytes reach the main thread before `buildDocument` runs.
+Each variant's binary is **not** embedded in the config itself. The config only holds `fileId` pointers; the bytes live out-of-band. In the sandbox, that means IndexedDB (a key-value store in the browser, private to the document). An integrator embedding Postext in another host is free to resolve `fileId` however they like — a server endpoint, a service worker cache, anything — as long as the bytes reach the main thread before `buildDocument` runs.
 
 ### Managing custom fonts in the sandbox
 
 Open the **Fonts** panel from the left activity bar (between Resources and Design). Its **Typefaces in this book** list shows every family the design uses, with its role and where it comes from: Google Fonts, Fontsource (for a family Google Fonts does not have), your file, or nowhere (*Not found*). Under **Your font files**, for each family:
 
 1. **Add font family** — creates an empty family; rename it inline.
-2. **Upload variant(s)** — pick a weight (100–900) and style (normal / italic), then choose one *or many* `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes its own variant bound to the currently-selected (weight, style); the uploaded filename is remembered and shown in the row so you can tell variants apart. Re-tune a variant's weight or style from its dropdowns at any time.
+2. **Upload file** — pick a weight (100–900) and style (normal / italic), then choose one *or many* `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes its own variant bound to the currently-selected (weight, style); the uploaded filename is remembered and shown in the row so you can tell variants apart. Re-tune a variant's weight or style from its dropdowns at any time.
 3. **Duplicate variants are allowed.** If two files land on the same (weight, style) slot, both are kept and a **Duplicate font variant** warning appears so you know to disambiguate the settings of the extras.
 4. **Delete variant** or **Delete family** — removes the entry from the config *and* the stored bytes from IndexedDB.
 
 Once a family is declared, every font picker groups it under **Custom**, above the Google Fonts list. Selecting it wires the family into every font-family field you apply it to.
+
+### A stand-in for a licensed family
+
+A book can be set in a face its owner may not hand on. Mark the family `redistributable: false` and a `.postext` file leaves its files out. Name an open family of about the same width in `fallback`, and a file opened without those files still breaks its lines close to where the real face does, instead of overflowing its frames in a wider fallback font. Faces the family has no file for are set in the fallback's cuts of the same weight and slant, under the licensed name, in the previews, the layout worker, the PDF and the command line. A family with files keeps them; it takes from the fallback only a slant it has no file for, an italic for example, and the weights between its own files are chosen as for any family. In the Fonts panel, **Stand-in family** (inside the family, above its files) takes the name, and an empty field leaves the family as it was. The PDF of a book set this way embeds the open face, so the final PDF is made with the licensed files. Since postext 1.42. Since postext 1.43 the open face also goes where the licensed one may not: an EPUB or an HTML export, from the Sandbox or from `postext`, carries the fallback's faces under the licensed name, and so do the SVG pictures whose text is set in that family, so a reading system sets the book in a face of the width its lines were broken for. The family's own files never leave the book. A family without a `fallback`, or one whose fallback has no file, is named without files as before; the Sandbox's EPUB tab lists the families set in a stand-in.
 
 ### Rendering behaviour
 
@@ -115,14 +122,14 @@ Under the hood:
 - When `customFonts` changes, every declared family is automatically registered as `FontFace` entries on `document.fonts` — so the HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference all pick up the custom face without requiring the user to first open the Font Picker.
 - The layout worker receives the same ArrayBuffers through the existing font payload transfer path, so measurement (`buildFontString`, pretext) works as it does for a family of the catalogue.
 - Changing or removing a variant drops the worker's cached face for that family and re-registers on the next build, so previews stay in sync with the current variant set.
-- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping subset trades a somewhat larger PDF for consistent render times.
+- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping the subset trades a somewhat larger PDF for consistent render times.
 
 ### Missing-font warnings
 
 The Sandbox's **Checks** panel lists three failure modes specific to custom fonts under its *Fonts* group (all enabled by the same `debug.warnings.missingFont` toggle that already guards the generic "not loaded" warning):
 
-- **Unknown font family** — a `fontFamily` references a name that is neither a known Google Font nor a currently-declared custom family. This also fires immediately when you delete a custom family that some `fontFamily` field still references, instead of waiting for the DOM to notice.
-- **Missing font variant** — the family exists but at least one of the standard weight/style slots (400 / 700, normal / italic) has no uploaded file. The warning lists the specific combinations that are missing.
+- **Unknown font family** — a `fontFamily` references a name that neither Google Fonts nor Fontsource has and that is not a currently-declared custom family. This also fires immediately when you delete a custom family that some `fontFamily` field still references, instead of waiting for the DOM to notice.
+- **Missing font variant** — the family exists, but the book asks it for a weight and style that has no uploaded file: bold headings, say, in a family with only a regular face. The warning lists the combinations that are missing. A slant the family's `fallback` sets is not missing.
 - **Duplicate font variant** — two or more uploaded files share the same (weight, style) slot within one family. Only one file is actually used at render time; the warning nudges you to retune the remaining entries.
 
 Clicking any of these warnings opens the Fonts panel so you can upload the missing variant, re-add the family, or disambiguate the duplicates.
@@ -182,7 +189,7 @@ const config: PostextConfig = {
 
 Any `ColorValue` in the configuration can carry an optional `paletteId` field pointing at an entry in `colorPalette`: page background, body text colors (the `:ref` colour included), heading colors, column rules, list colors, table, caption, chip and callout colors (box, stripe, icon, marker, label, title, body), cut-mark and baseline-grid colors, debug indicators, and every colour of a design — the running heads, the heading openers and in-column designs, the heading styles' designs and running heads, the part pages and the contents' part rows (text, rule, box fill and border, outline, drop cap). When present, the palette entry's `hex` / `model` win over the fallback `hex` / `model` stored alongside. The inline fallback is only used if the palette is missing, empty, or doesn't contain that id — useful when shipping a config that will be read by a tool that doesn't understand palettes.
 
-**Changed in postext 1.5.** Up to postext 1.4 the palette reached only a fixed list of settings: the colours of the designs (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, the callout label colours and the bold / italic colours of callout bodies kept the `hex` stored beside their `paletteId`. A document whose stored value differs from the palette entry — every one edited in the Sandbox after the entry changed, and every `:ref` when the Main Color is not `#295AA3` — now prints the palette colour, as the link says. To keep a colour as it was, remove its `paletteId`.
+**Changed in postext 1.5.** Up to postext 1.4 the palette reached only a fixed list of settings. The others — the colours of the designs (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, the callout label colours and the bold / italic colours of callout bodies — kept the `hex` stored beside their `paletteId`. A document whose stored value differs from the palette entry — every one edited in the Sandbox after the entry changed, and every `:ref` when the Main Color is not `#295AA3` — now prints the palette colour, as the link says. To keep a colour as it was, remove its `paletteId`.
 
 ### How palettes are applied
 
@@ -266,6 +273,45 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 
 See [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer) below for an end-to-end example.
 
+## Canvas viewer
+
+The `canvasViewer` property sets the space between the pages in the Sandbox's Canvas tab (since postext 1.43). It belongs to the viewer, not to the book: the values are screen pixels at any zoom, and changing them moves the pages on screen without laying the book out again, so the pagination, the saved layouts and the PDF stay as they were. The PDF, the HTML viewer and the other outputs ignore it. A book whose pictures run across a spread sets `pageGap: 0`.
+
+```ts
+interface CanvasViewerConfig {
+  pageGap?: number; // Space between the two pages of a pair (px).
+  rowGap?: number;  // Space between one row of pages and the next (px).
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pageGap` | `number` | `24` | Space, in screen pixels, between the left and right page of a pair in the double-page view. A whole number from 0 to 200. With `0` the two pages touch and the Canvas draws no shadow or rounded corner at the joint, so a picture or a design across the spread reads as one. The single-page view has no pairs. |
+| `rowGap` | `number` | `24` | Space, in screen pixels, between one row of pages and the next, in both views. A whole number from 0 to 200. |
+
+```ts
+const config: PostextConfig = {
+  // A picture runs across the spread: show the two pages joined.
+  canvasViewer: { pageGap: 0 },
+};
+```
+
+```ts
+import {
+  DEFAULT_CANVAS_VIEWER_CONFIG,
+  resolveCanvasViewerConfig,
+  stripCanvasViewerDefaults,
+} from 'postext';
+
+resolveCanvasViewerConfig(config.canvasViewer);
+// => { pageGap: 0, rowGap: 24 }
+
+stripCanvasViewerDefaults({ pageGap: 24, rowGap: 24 });
+// => undefined when everything matches the defaults
+```
+
+A value that is not a whole number from 0 to 200 is read as the nearest such number, or as `24` when it is not a number, and reported as an unknown setting value (`canvasViewer.pageGap`). The Sandbox has both fields in **Design › Export › Canvas (page spacing)**.
+
 ## PDF generation (config)
 
 The `pdfGeneration` property controls how the PDF backend emits the final document. These settings are consumed by the `postext-pdf` package at export time; the canvas and HTML viewers ignore them.
@@ -294,7 +340,7 @@ interface PdfGenerationConfig {
 | `outlines` | `boolean` | `true` | Emit PDF outlines (bookmarks) from the heading hierarchy so readers can jump directly to any heading from the sidebar of a PDF viewer. Turn off for documents where the heading tree is meaningless (e.g. single-page posters). |
 | `forceColorSpace` | `boolean` | `false` | When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources. |
 | `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says. |
-| `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number a `Lbl`, its title and page a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element. Turn off only for print masters where the extra structure is unwanted. |
+| `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number as a `Lbl`, its title and page as a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element, and a list inside a floated or fixed box (`placement: 'fixed'`) is one list. Turn off only for print masters where the extra structure is unwanted. |
 
 ```ts
 pdfGeneration: {
@@ -477,7 +523,7 @@ interface PrintPreflightConfig {
 | `bleedSnap` | `Dimension` | `3mm` | A box or picture that stops this close to the trim without reaching the bleed: run it into the bleed or pull it in. |
 | `checkFonts` | `boolean` | `true` | Report fonts a placed PDF does not embed (the Sandbox inspects each print master with `inspectPrintMaster`). Postext embeds every font it sets. |
 
-`preflightDocument(doc, options)` runs the checks on a laid-out document and returns a list of issues, each with a `kind`, a `severity` (`'critical'`, `'warning'` or `'info'`), the book-absolute `pageIndex`, the offending `rect` (page px) and, when the element has one, its source range. The kinds are `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` and `nearTrim`. Without a `transform` a neutral counts one ink and any other colour three, and coverage is not checked; with one, the counts and the coverage are exact. The resolution of a picture is worked out from the pixels its resource declares, or from the file's own when `imageSize(fileId)` gives them (`bitmapInfo` on the bytes, or the decoded image): a declaration more than a pixel away from the file is reported once as `declaredPixelsMismatch`, a warning when it claims more pixels than the file has. `placedImageResolutions(doc, { resources, imageSize })` lists every placed bitmap with its effective ppi, whether the preflight is on or not.
+`preflightDocument(doc, options)` runs the checks on a laid-out document and returns a list of issues, each with a `kind`, a `severity` (`'critical'`, `'warning'` or `'info'`), the book-absolute `pageIndex`, the offending `rect` (page px) and, when the element has one, its source range. The kinds are `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` and `nearTrim`. Without a `transform` a neutral counts one ink and any other colour three, and coverage is not checked; with one, the counts and the coverage are exact. The resolution of a picture is worked out from the pixels its resource declares, or from the file's own when `imageSize(fileId)` gives them (`bitmapInfo` on the bytes, or the decoded image): a declaration more than a pixel away from the file is reported once as `declaredPixelsMismatch`, a warning when it claims more pixels than the file has. `placedImageResolutions(doc, { resources, imageSize })` lists every placed bitmap with its effective ppi, whether the preflight is on or not. The labels of a figure count as text for `smallProcessText`, `inkLimit` and `safeZone`.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
@@ -518,7 +564,7 @@ The colour management postext uses is exported for your own tools. It reads ICC 
 - `parseIccProfile(bytes)` reads a profile; `deviceChannels(profile)` gives its channel count.
 - `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` returns `fromRgb(r, g, b)` (sRGB 0..1 → CMYK 0..1), `toLab(cmyk, paper?)` and `proof(cmyk, paper?)` (CMYK → screen sRGB).
 - `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` and `totalAreaCoverage` are the single conversions; `buildRgbLut` / `sampleRgbLut` make and read dense lookups for pixel work.
-- `OUTPUT_PROFILES`, `outputProfileInfo(id)` and `loadOutputProfile(id, baseUrl?)` give the catalogue; `srgbProfileBytes()` writes the sRGB profile PDF/X-4 tags RGB with; `authoredCmykColors(config)` lists the colours a config authored in CMYK.
+- `OUTPUT_PROFILES`, `outputProfileInfo(id)` and `loadOutputProfile(id, baseUrl?)` give the catalogue; `srgbProfileBytes()` writes the sRGB profile that PDF/X-4 tags RGB with; `authoredCmykColors(config)` lists the colours a config authored in CMYK.
 
 The resolver and stripper match the other sections: `resolvePrintConfig`, `stripPrintDefaults` and `profileInkLimit(config)` (the limit of the profile a config names, before any `inkLimit` override), with `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` and `DEFAULT_RICH_BLACK`.
 
@@ -578,11 +624,13 @@ Light text knocked out of an inked ground fills in on press when it is small or 
 
 ### What is read
 
-The check reads the lines of every block with their inline colours (bold, italic, references, chips), list markers, drop caps, captions, notes and table cells, and the text of design slots: running heads, openers, heading designs, box titles. The ground is the topmost fill under the text: a design box, a callout, a caption bar, a table cell, a chip, or else the page colour (`page.backgroundColor`, or the paper a part's palette gives its pages). A translucent colour is blended with what is under it. Text over a picture is skipped, since its ground is not one colour, and so are comic lettering, ruby readings and formulas.
+The check reads the lines of every block with their inline colours (bold, italic, references, chips), list markers, drop caps, captions, notes and table cells, and the text of design slots: running heads, openers, heading designs, box titles. The ground is the topmost fill under the text: a design box, a callout, a caption bar, a table cell, a chip, or else the page colour (`page.backgroundColor`, or the paper a part's palette gives its pages). A translucent colour is blended with what is under it. Text over a picture is skipped, since its ground is not one colour, and so are comic lettering, ruby readings and formulas. The words of a figure's labels are read on their plate, or inside their halo when they have one; labels bare on the picture are skipped like any text over a picture.
+
+On a composed page the check follows the order the page is painted in: the frames by layer, with the template's `decoration` at layer 0. Frame text stands on its frame's own box when the frame's style paints one, else on the decoration box under it (text over a picture in the decoration is skipped, as over any picture), else on the page colour, so white lettering on a coloured tab of the decoration is measured against that tab. A turned or scaled frame is put on the sheet before its ground is read, and the decoration's own text is checked the same way. Since postext 1.37.
 
 ### Running the check
 
-`contrastDocument(doc, options)` returns the findings of a laid-out document, lowest ratio first. Each one has the book-absolute `pageIndex`, the `rect` on the sheet (page px) and the source range of its first occurrence, the two colours as painted (`color`, `background`), the smallest `sizePt` it is set at with its `weight` and `italic`, a `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'` or `'marker'`), the first run's `text` and the `count` of runs set so. A pair is reported once per threshold, however many lines use it.
+`contrastDocument(doc, options)` returns the findings of a laid-out document, lowest ratio first. Each one has the book-absolute `pageIndex`, the `rect` on the sheet (page px) and the source range of its first occurrence, the two colours as painted (`color`, `background`), the smallest `sizePt` it is set at with its `weight` and `italic`, a `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` or `'label'`, the words of a figure's labels), the first run's `text` and the `count` of runs set that way. A pair is reported once per threshold, however many lines use it.
 
 - `lowContrast` adds `level`, `large`, `required`, the ratio in each rendition checked (`screen`, `print`) and `failing`, the renditions under `required`.
 - `reversedText` adds `reasons` (`'small'`, `'italic'`, `'light'`), `minimumPt` and `inks`.
@@ -651,7 +699,7 @@ Every design slot is read: `header`, `footer`, each heading level's `advancedDes
 ```js
 import { collectConfigWarnings } from 'postext';
 
-collectConfigWarnings(config, { metadata: { title: 'The Third-Floor Detectives' } });
+collectConfigWarnings(config, { metadata: { title: 'A Year of Weather' } });
 // [{ kind: 'contentInConfig', path: 'headingStyles[3]', ownerId: 'lesson-4',
 //    value: 'Look at the picture and answer the questi…', used: '',
 //    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
@@ -711,7 +759,7 @@ interface FolioConfig {
 | `paper.textureStrength` | `number` | `1` | How strongly the texture shows in the light, 0–2. |
 | `paper.shade` | `ColorValue` | the stock's | The colour of the paper before printing (white, natural, cream). The pages are printed on it. |
 | `paper.showThrough` | `boolean` | `true` | The reverse of a page shows faintly through thin paper. After bible paper, newsprint shows it most: its ink soaks into the sheet. |
-| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](Document-Format-Directives#paper) run with a `shade` prints a section, the business pages say, on salmon newsprint. |
+| `binding.type` | `FolioBindingType` | `'hardcover'`; `'folded'` on a newspaper trim | `hardcover`: case bound, boards slightly larger than the pages. `paperback`: perfect bound (milled and glued), opens less flat. `sewn`: a softcover with sewn sections. `layflat`: opens flat, with no dip at the gutter. `saddleStitch`: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. `folded` (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A [`:::paper`](Document-Format-Directives#paper) run with a `shade` prints a section, such as the business pages, on salmon newsprint. |
 | `binding.cover` | `FolioCoverSource` | `'case'` | The covers. `'case'` draws a case round the pages. `'pages'` takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn. |
 | `binding.coverMaterial` | `FolioCoverMaterial` | `'auto'` | `'auto'` is cloth on a hardcover and card (`'paper'`) on the other bindings. |
 | `binding.coverColor` | `ColorValue` | dark blue (`#2c3e57`) | The colour of the cover material. |
@@ -874,17 +922,18 @@ Besides these, the panel always lists the warnings the layout itself raises (`VD
 
 ### Configuration warnings
 
-Eight mistakes in the configuration itself are never silent, and no toggle hides them. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
+These mistakes in the configuration itself are never silent, and no toggle hides them except the one the last item names. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
 
 - **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings). It numbers in decimal.
 - **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](Configuration-Text#one-family-per-fontfamily)).
 - **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](Configuration-Page-and-Layout#layout-types)).
 - **Column count out of range** — a `'multiple'` layout's `columnCount` (the document's, or a heading style's own `layout`) that is not a whole number from 3 to 8. The page is cut into the nearest count that is (3 for a value that is not a number), and `used` names it (`columnCountClamped`; see the [`'multiple'` layout](Configuration-Page-and-Layout#layout-types)).
 - **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](Configuration-East-Asian-Typography#character-grid)).
-- **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). A tab stop is checked the same way (a `leaders` for `leader`). The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
-- **Unknown setting value** — a setting that takes one of a few words holding another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](Comics#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close. The `level` and `mode` of the contrast check are checked the same way: `used` is `'AA'` or `'auto'`.
+- **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). A tab stop is checked the same way (a `leaders` for `leader`), and so are a drop cap, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` and the comics settings. The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
+- **Unknown setting value** — a setting that takes one of a few words but holds another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](Comics#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close. The `level` and `mode` of the contrast check are checked the same way: `used` is `'AA'` or `'auto'`. `canvasViewer.pageGap` and `canvasViewer.rowGap` are checked the same way: `used` is the whole number from 0 to 200 the value was read as (since postext 1.43). So are `print.standard`, `print.outputProfile` and `print.renderingIntent` (`used` is what the default came to), and a `maxWords` or `maxChars` of `checks.contentInConfig` that is not a whole number of 0 or more.
 - **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](Configuration-Notes-and-References#line-numbers)).
 - **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](Document-Format-Resources#text-wrap)). A `wrap` that names no side is an unknown setting value.
+- **Box style based on another** — a callout style whose `extends` names no style of `calloutStyles` (`calloutStyleExtendsUnknown`, with the closest id as `suggestion`), or whose `extends` chain comes back to it (`calloutStyleExtendsCycle`, `value` the loop `a → b → a`). The style stands alone, with the built-in values for what it leaves unset (see [Styles based on another](Configuration-Callout-Boxes#styles-based-on-another)).
 - **Page templates and label styles** — a problem in `pageTemplates` or `labelStyles`: an id or a name used twice, `extends`, anchors or chained frames that loop, a style, frame or template that does not exist, a minimum above its maximum, an anchor's label style that `labelStyles` lacks (checked when the resources are given: `collectConfigWarnings(config, { resources })`). Their `path` is a JSON pointer (`/pageTemplates/3/frames/2/style`); each kind is listed with its cause and fix in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
 - **Content in a design** — a design text element whose text, beyond its placeholders, is longer than a short label: the book's text kept in the configuration. One warning per setting (a heading style, the header, a part design), with the path of each text (`contentInConfig`; see [Content check](#content-check-config)). Unlike the others, it can be turned off: `checks.contentInConfig.enabled: false`.
 

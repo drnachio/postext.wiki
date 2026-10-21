@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-21). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -99,17 +99,21 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
     the National Diet Library, and Japanese fonts cut with their kana and
     vertical forms (see [Japanese layout](Japanese-Layout));
   - Arabic books, modern or classical and vocalised, set right to left and
-    bound on the right: the locale that turns the book, what to ask (region
+    bound on the right: the locale that turns the whole book right to left, what to ask (region
     and digits, vocalisation, verse, contents at the end), how to measure a
     mirrored page, how to read Arabic from PDFs, Word and Wikisource, poems
     as `:::verse`, notes «(١)» per page, and Arabic fonts cut with their
     joining tables (see [Arabic layout](Arabic-Layout));
   - comics, manga and newspaper strips: the split that cuts a page into
     panels, the panel pictures with their speaker anchors and safe areas, one
-    script per language that the engine letters (balloons, captions, sound
+    script per language, which the engine letters (balloons, captions, sound
     effects), right-to-left manga and Arabic editions, and how to port from
     text-free art plus translations, from lettered scans or from a script
     with generated art (see [Comics](Comics));
+  - composed pages: fixed textbook, workbook and magazine pages ported as
+    page templates whose frames are filled from the Markdown, which porting
+    round the installed Postext supports, and the checks each edition must
+    pass (see [Composed pages](Composed-Pages));
   - the printed object: how to read the paper, binding, covers and spine of
     the source and set them as the `folio` settings that the [Folio viewer](Sandbox-Previews#folio-tab)
     shows, checked by the linter.
@@ -123,6 +127,7 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
 | `measure_layout.py` | Margins, columns, gutter and leading (the baseline grid) of a PDF |
 | `pdf_extract.py` | PDF → draft chapters by *type role* (font/size/colour): reading order, paragraphs, de-hyphenation, bold/italic, super/subscripts, lists, captions |
 | `pdf_figures.py` | Cuts figures out of a PDF: photos at native resolution, SVG previews, vector PDF print masters |
+| `pdf_regions.py`, `template_dedupe.py`, `anchors.py` | Turns the fixed pages of a PDF (textbooks, workbooks, magazines) into composed pages: page templates with frames in mm; box, tab and highlight styles; a text-free page ground; the pictures cut out without their text; and Markdown with one page fence (the `::::page` block) per page and a slot per box, in reading order. Text hidden under other paint is left out. `template_dedupe.py` folds the templates and styles of pages of one kind into one library, names the frames by role (`box-light-blue`, `caption-of-picture`) instead of by kind and order, and updates the page fences to match. `anchors.py` turns the words of a map into resource anchors and `::label` lines for every edition. When a run has a single page, so there is nothing to merge, `pdf_regions.py extract` names the frames by role itself (`--name-frames`, since postext 1.43). From postext 1.48 it draws a page's lines, cards and shapes as vectors (connectors between frames, pointers into pictures, path elements) instead of a picture per page, and `template_dedupe.py` turns cards laid out in rows and columns into repeating grids and each band of a page into a module. From postext 1.50 it also lays blocks that stand side by side as a row of modules, keeps cards that differ only in colour in one grid, each naming a look of its own, and gives front matter and body pages a single shell whose folio and page colour are drawn when the page fence says so. |
 | `extract_tables.py` | PDF tables → Postext `TableModel` |
 | `pandoc_to_postext.py` | DOCX, PPTX, ODT, EPUB, HTML, LaTeX, Markdown, JATS, DocBook → draft chapters, with Word styles mapped to callouts and paragraph styles |
 | `idml_extract.py` | InDesign IDML → draft chapters by paragraph style, tables and anchored images; ruby, tate-chu-yoko, emphasis marks and warichu become `:ruby`, `:tcy`, `:dots` and `:warichu`, and vertical stories and a right-to-left binding are reported |
@@ -130,10 +135,12 @@ Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&li
 | `index_marks.py` | Rebuilds a printed back-of-book index as `:index` marks: reads the index pages of the PDF, finds each term on its page and marks the same words in the chapters |
 | `comic_panels.py` | Measures comic pages: finds the panels by the paper between them, writes the `split` expression (left to right or right to left, slanted gutters included), the gutters and the frame, cuts one picture per panel and prints the `:::page` skeletons; lays a grid over the pictures to read speaker anchors and safe areas, and draws them back to check them |
 | `fonts.py`, `images.py`, `convert_assets.py` | Instance, subset, scale and split fonts (a Chinese or Japanese face cut to the book's characters keeps its vertical forms and metrics, an Arabic one its joining forms and tatweel); convert images to sRGB, trim and join them; turn `.ai`/`.pdf` artwork into SVG |
-| `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file, and lints the configuration: text of the book typed into design elements, where the configuration should hold only the design, and a configuration too large for the Sandbox |
+| `preset_kit.py` | Scaffolds the project and its generator script, builds `preset.json`, packs the `.postext` file, and lints the configuration, flagging book text typed into design elements (the configuration should hold only the design) and a configuration too large for the Sandbox |
 | `lint_project.py` | Catches everything the parser and loader silently get wrong, and, for Chinese, Japanese and Korean text, the characters the bundled fonts cannot set; for Japanese text, kana under a Chinese locale, Chinese faces or settings, Aozora notation left in the chapters and kanji index entries without a reading; for Arabic text, a missing Arabic locale, Latin-only or unjoined faces, letter-spacing, forced hyphenation and italic emphasis; in comics, split expressions that do not parse, panels that do not match the cells, unknown pictures and balloon or panel styles, malformed speaker anchors, lettering faces the project does not bundle, and editions whose pages differ |
 | `render.mjs` | Lays the project (a folder or a `.postext` file) out headlessly with the real engine, reading its configuration as the Sandbox does, and prints warnings. With `--jpeg` it paints the pages you ask for (`--pages 12-15`) as JPEG files with the engine's own canvas renderer, in a second or two, so the agent looks at its pages without building a PDF; `--out` writes the PDF. A book set up for print gets PREFLIGHT lines (low-resolution pictures, thin rules, small text in several inks, ink over the limit, text near the trim), and its PDF is separated through the ICC output profile. |
-| `compare_pages.py` | Places source and Postext pages side by side, from the render's PDF or its folder of JPEGs |
+| `compare_pages.py` | Places source and Postext pages side by side, from the render's PDF or its folder of JPEGs; with `--score` it measures how alike they are, and with `--check` the score fails while the checks still list a frame lying over another |
+| `composed_check.py` | Composed pages: `round` reads the installed engine's version and says which porting round it supports and which composed-page features it lacks; `check` runs `postext check` and `postext html` on every edition and fails on frame overflows, unknown templates or slots, labels that do not fit their anchor, text typed into the configuration, and frames the HTML reads in another order than the Markdown fills them. From postext 1.48 it also fails on a frame under another frame or past its box (`frameCovered`, `frameOutsideArea`) and ends with the number of overlaps; an overlap the source prints on purpose is recorded with its reason in the project's `composed-check.json` |
+| `postext_md.py` | The helper the other scripts import to write text in the Postext Markdown dialect: flat runs of inline marks, live characters escaped, and paragraphs that would read as a list, a heading or a fence kept as text |
 
 ## Installing it
 
@@ -189,7 +196,7 @@ page and the install command there.
 ### Tools the scripts use
 
 ```bash
-python3 -m pip install pymupdf pillow fonttools brotli
+python3 -m pip install pymupdf pillow fonttools brotli numpy
 ```
 
 ```bash
@@ -200,13 +207,19 @@ brew install pandoc poppler
 mkdir -p ~/.cache/postext-tools && cd ~/.cache/postext-tools && npm init -y && npm i postext postext-pdf postext-citeproc react @pdf-lib/fontkit @napi-rs/canvas
 ```
 
-Pandoc is needed for Word, PowerPoint, EPUB and HTML sources, and poppler for
-the source's page images. The Node packages power the headless renderer (Node 22.15 or
+Pandoc is needed for Word, PowerPoint, EPUB and HTML sources, poppler for
+the source's page images, and numpy for `comic_panels.py`. The Node packages power the headless renderer (Node 22.15 or
 newer); `@napi-rs/canvas` is a prebuilt canvas that lets it paint the book's
 pages straight to JPEG. Optional tools: `ocrmypdf` for scans, ImageMagick, and veraPDF for
 PDF/UA checks.
 
-The work loop runs on the [command line](Command-Line), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks. Both lay the book out with `bodyText.shapingLanguage: 'host'`, whatever its configuration says, so a line can break at another word than in the Sandbox (see [Differences from the Sandbox](Command-Line#differences-from-the-sandbox)).
+```bash
+mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/postext https://github.com/drnachio/postext/releases/latest/download/postext-macos-arm64 && chmod +x ~/.local/bin/postext
+```
+
+Pick your system's file (`postext-macos-arm64`, `postext-macos-x64`, `postext-linux-x64`, `postext-linux-arm64`, `postext-linux-x64-musl`, `postext-windows-x64.exe`); with Node, `npx postext-cli` works too.
+
+The work loop runs on the [command line](Command-Line), one self-contained executable with nothing to install: the agent keeps the project unpacked and leaves `postext build --watch` running on the pages it is working on, so every change shows up as a JPEG about a second later, even in a long book. The Node packages are optional: they run `render.mjs`, which adds the Sandbox's extra checks. Both lay the book out with `bodyText.shapingLanguage: 'host'`, whatever its configuration says, so a line may break at a different word than in the Sandbox (see [Differences from the Sandbox](Command-Line#differences-from-the-sandbox)).
 
 ## Using it
 
@@ -230,8 +243,11 @@ The agent follows the workflow:
    of measured facts: trim, margins, columns, leading, type roles, palette,
    openers, running heads, box families and placement habits. It classifies
    every page as running text or as a composed page (boxes, labels and maps
-   at set places); when more than a third are composed, it asks whether you
-   want the identical layout or text you can edit and translate.
+   at set places). With Postext 1.35 or later it groups the composed pages by
+   kind and sets each kind from one page template, so the layout stays
+   identical and the text stays editable and translatable. With an older
+   version, when more than a third of the pages are composed, it asks whether
+   you want the identical layout or text you can edit and translate.
 3. **Project.** It scaffolds `my-book/` with a `build_preset.py` generator
    that holds the spec as constants and produces `preset.json`.
 4. **Content.** It extracts draft chapters with the right extractor, then
@@ -243,7 +259,7 @@ The agent follows the workflow:
    at the page's JPEG, repainted about a second later, and changes again
    until page breaks, figures and boxes match the source page by page. At
    each milestone it runs the full checks (`postext check` and the linter).
-   The PDF is built for the print checks, not for every look.
+   The PDF is built only for the print checks, not every time it looks.
 6. **Delivery.** It sets the book's paper, binding and covers for the Folio
    viewer and packs `my-book.postext`.
 
@@ -263,8 +279,13 @@ The delivered file is not tied to the Sandbox. The `postext` package opens it wi
   quality comes from.
 - **The text stays in the Markdown.** The configuration holds the design and
   every word of the book is in the chapters, so a correction or a translation
-  is an edit to Markdown. Composed pages are set with boxes pinned to their
-  place, page pictures without text and SVG figures with live labels. When
+  is an edit to Markdown. With Postext 1.35 or later, composed pages are page
+  templates in the configuration whose frames are filled from each chapter's
+  Markdown: a box grows with a longer translation and pushes the boxes below
+  it, and from 1.37 the words on a map are labels written in the Markdown.
+  With an older version they are set with boxes pinned to their place, page
+  pictures without text and SVG figures with live labels. The report says
+  which of the two the agent used, and with which version. When
   Postext cannot express something without typing text into the configuration,
   the agent stops, writes the gap as an issue draft and asks you. The skill
   never changes the engine to fit one book.

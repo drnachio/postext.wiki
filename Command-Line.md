@@ -1,8 +1,8 @@
 # Command line: postext in a terminal, a script or an agent
 
-> One self-contained executable for macOS, Linux and Windows that turns a .postext book, a book folder or loose Markdown into PDF, HTML, EPUB, page images and Word, packs bundles and checks books, with JSON output for scripts and agents
+> A single self-contained executable for macOS, Linux and Windows. It turns a .postext book, a book folder or loose Markdown into PDF, HTML, EPUB, page images and Word, packs bundles, checks books, and gives JSON output for scripts and agents
 
-*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-09). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -89,7 +89,7 @@ them:
 postext pdf chapters/ --config design.json --resources pictures/ -o field-notes.pdf
 ```
 
-A book made in the Sandbox (**Books → Export .postext**) works as it is:
+A book made in the Sandbox (**Books › Download (.postext)**) works as it is:
 
 ```bash
 postext pdf my-book.postext -o my-book.pdf
@@ -141,7 +141,7 @@ own configuration. A multilingual bundle is read in its own language unless
 | `build` | Lays the book out once and writes several of the outputs above; `--watch` keeps going and rebuilds on every save. |
 
 Every command writes next to where you run it, named after the input, unless
-`-o` gives the path. `-o -` writes a single output to the standard output.
+`-o` gives the path (`images` writes into `pages/`). `-o -` writes a single output to the standard output.
 
 ### pdf
 
@@ -178,7 +178,7 @@ holds the pictures, the fonts and self-hosted videos. `--assets embed|folder`
 chooses either way for any path. The pages are the print layout, shown at
 screen size: side by side (`--mode multi`, the default) or one under another
 (`--mode single`). Fonts marked `redistributable: false` are named but not
-copied.
+copied. When the family names a `fallback`, the faces of that open family are written instead, under the family's name (since postext 1.43).
 
 ### epub
 
@@ -192,7 +192,7 @@ text; `--layout reflowable` lets the reading system set the text again for its
 screen (see [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub)). The
 cover is the book's thumbnail unless `--cover` gives a picture. The package
 metadata (title, authors, language, identifier) comes from the first chapter's
-front matter, as in the Sandbox.
+front matter, as in the Sandbox. Fonts marked `redistributable: false` are not copied; a family that names a `fallback` is embedded in that open family's faces under its own name (since postext 1.43).
 
 ### image and images
 
@@ -218,7 +218,8 @@ going through a PDF.
   `page-{n:03}` by default.
 - `--print-preview`: the page as the printer will reproduce it, through the
   output profile, with the trim and bleed drawn.
-- `--jobs N`: how many pictures are encoded at once.
+- `--jobs N`: how many pictures are encoded at once (by default, as many as the
+  computer has processors).
 
 ### docx and import-docx
 
@@ -238,6 +239,15 @@ heading (`--no-split` keeps one), pictures and tables as resources, and
 formatting, typed numbering…). `--template` takes an import template (a
 `.json` saved from the Sandbox or a `.docx` that carries one).
 
+Character spacing is a property of a style, not of the text, so it is not in the
+Markdown. `docx` writes the `letterSpacing` of paragraph styles, heading styles
+and heading levels as the Word style's character spacing, and `import-docx`
+reads it back in em of the style's size: it sets `letterSpacing` on the book's
+styles that have none (the paragraph and heading styles of the `--config` file
+that the Word styles map to, and the heading levels), and leaves any tracking the
+book already sets as it is. With `--json`, `styleTracking` lists what was set
+(`applied`) and what was left (`skipped`). Since postext 1.39.
+
 ### pack and unpack
 
 ```bash
@@ -248,7 +258,9 @@ postext unpack my-book.postext -o my-book/
 
 `pack` zips a book folder as it is, or builds a bundle from loose Markdown.
 The same input always gives the same bytes, so a bundle can be compared or
-hashed. `unpack` refuses to write into a folder that is not empty unless
+hashed. For loose Markdown, `--id`, `--description` and `--thumbnail FILE` (a
+cover picture) set the bundle's id, description and thumbnail; the id is a slug
+of the name by default. A folder keeps what its `preset.json` says. `unpack` refuses to write into a folder that is not empty unless
 `--force` is given.
 
 ### info and check
@@ -268,16 +280,18 @@ Markdown that does not close, unknown resources, directives and styles, boxes
 the layout had to force, fonts that are missing, settings the engine had to
 replace, and, for a book set up for print (or with `--preflight`), the
 preflight: low-resolution pictures, hairlines, small text in several inks, ink
-over the limit, text near the trim. It also lists the text that does not read
-on its ground (`contrast`), once per pair of colours, with the ratio on screen
+over the limit, text near the trim. It also lists text that is hard to read
+against its background (`contrast`), once per pair of colours, with the ratio on screen
 and, for print, on the paper of the output profile. Each problem names the
 chapter file, the line and the page. The exit code is 3 when an error is found, or any warning
 with `--strict`.
 
-It also reports design texts of the configuration that hold the book's text
+It also reports texts in the configuration's designs that hold the book's text
 instead of placeholders (`contentInConfig`), once per heading style, running
 head or part design, with the path of each text: move that text into the
 Markdown, or list a title or a publisher's name in `checks.contentInConfig.allow`.
+
+For a book with page templates, `check` also reports text that does not fit its frame (`frameOverflow`, with the steps the reflow ladder tried and the changes that would fix it), a story that runs past the pages a frame may add (`frameContinuationLimit`), a jump to a page that does not follow (`continueTargetMissing`), figure labels that cannot be drawn or that collide (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), frames hidden under other frames or running past their edge (`frameCovered`, `frameOutsideArea`), more cards than a grid holds (`repeatOverflow`) and modules a page cannot lay (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). After the warnings it prints one `reflow` line per composed page that has events, and `--json` carries the steps, the proposals and the reflow log as data. See [Composed pages › Warnings](Composed-Pages#warnings) and [Reflow log](Composed-Pages#reflow-log).
 
 ### build and --watch
 
@@ -308,7 +322,7 @@ good files.
 | `--cache-dir DIR` | Where downloaded fonts are kept. |
 
 And for every command: `--json`, `--quiet` (`-q`, errors only), `--verbose`
-(progress and every warning), `--no-color`, `--help`.
+(progress and every warning), `--no-color`, `--help` (`-h`), `--version` (`-v`).
 
 ## Fonts
 
@@ -328,23 +342,25 @@ the book does not carry, `postext` looks, in order:
 A weight a family does not ship is set in the face a browser would choose for
 it (CSS font matching: the heavier faces first above 500, the lighter first
 below 400, so a 600 of a family with a 400 and a 700 is its 700, and so is a
-550), and a slant it does not ship in its upright, each as it is, in the page
-images as in the PDF: a display face with one weight keeps its own letters for
-a bold, and an upright family for an italic.
+550), and a slant it does not ship is set in its upright. Each is used as it is,
+in the page images as in the PDF: a display face with one weight keeps its own
+letters for a bold, and an upright family keeps its upright for an italic.
 
 The weights the configuration names are the ones fetched: regular, bold and
 their italics for every family, and any other weight a setting gives, the
 bold's included (`bodyText.boldFontWeight: 600` asks for the 600 face). When a
 weight the family ships could not be loaded (offline with no cached file, a
 download that failed, a font folder without the file), the text is set in the
-face of the family that answers for it by the same rule and `postext check`
-lists it as a `fontFallback` warning: its lines may break otherwise than in the Sandbox.
+face of the family that the same rule picks in its place, and `postext check`
+lists it as a `fontFallback` warning: its lines may break differently from the Sandbox.
 
 The cache is `~/.cache/postext` (`%LOCALAPPDATA%\postext\cache` on Windows);
 `POSTEXT_CACHE_DIR` or `--cache-dir` moves it. `--offline` skips the download.
 A family found nowhere is set in EB Garamond under its own name, so the layout
 and the PDF still agree, and a `missingFont` warning names it. `postext info`
 shows where each family came from.
+
+A bundle that leaves a licensed family's files out may name an open family of about the same width for it (`fallback` in the manifest's `fonts`, since postext 1.42). `postext` then looks that family up by the steps above and sets the faces the book does not carry in its cuts of the same weight and slant, under the licensed family's name, so the layout is close to the one with the files and `postext check` does not report a `missingFont` for it. A family the book carries only in part takes from the fallback only a slant it has no face for. The PDF embeds the open face.
 
 ## For scripts and agents
 
@@ -426,7 +442,7 @@ executable to `packages/postext-cli/bin/`.
   installed on the computer, so a book comes out the same on every machine.
 - **The language of the text** is the document's own in a browser
   (`bodyText.shapingLanguage: 'document'`, the default since postext 1.30).
-  Skia's canvas takes a language and shapes without it, so the command line
+  Skia's canvas accepts a language but shapes without it, so the command line
   measures the forms of each font's default language and always lays its books
   out with `shapingLanguage: 'host'`, whatever the configuration says; its PDF
   and its pictures paint those same forms. A book whose face has forms for a
@@ -434,4 +450,4 @@ executable to `packages/postext-cli/bin/`.
   English book) is set in the default forms here. What `'document'` measures
   otherwise (the parts of a word broken at a line end, a right-to-left word, a
   design text) is measured here as `'host'` measures it, so a line can break at
-  another word than in the Sandbox.
+  a different word than in the Sandbox.
