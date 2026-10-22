@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-22). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Integrating the HTML viewer
 
@@ -176,6 +176,7 @@ The example above is intentionally flat. Production integrations usually add:
 - **Overlays** — layering an absolutely-positioned SVG on top of each `.pt-page` for cursors, selections, or baseline grids.
 - **Links** — the words of a Markdown link are wrapped in `<a href="…" rel="noopener noreferrer">`, which takes the text colour and has no underline; see [Document format › Links](Document-Format-Inline-Formatting#links). In an editor-like viewer, intercept clicks on `a[href]` that do not start with `#` and open them in a new tab (`:ref` anchors link within the document).
 - **Single-ink pictures** — with `diagramStyle.singleInk` on, SVG `<img>`s get a CSS filter unless you pass `singleInk: false` for URLs that are already recoloured; see [Single ink on canvas and in HTML](Configuration-Resources#single-ink-on-canvas-and-in-html).
+- **Composed and comic pages on a print leaf** — on a page a screen wide and a scroll tall, a frame anchored to the foot of a composed page (`::::page{template}`) would stand at the foot of the scroll. Pass `composedViewerLeaf: { width, height, margins? }` (the print page's size and margins) in the configuration you lay out, and each composed page is laid out on a page of that size, keeping its print geometry, for you to scale to the screen (since postext 1.47); `comics.viewerLeaf` does the same for comic pages, scaled to `fitWidth` px (see [Comics](Configuration-Comics)). Both are for hosts: the Sandbox's HTML viewer sets them, and they are never saved with a document.
 
 The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/HtmlPreview/index.tsx`) implements all of these on top of the same API shown here and can be used as a reference. It also routes every build through a shared layout worker (see [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker)) so that live edits and resizes never block the main thread — swap the direct `buildDocument(...)` call in the snippet above for `layoutWorker.build(...)` when you are ready to move layout off the main thread.
 

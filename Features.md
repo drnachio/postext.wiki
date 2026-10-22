@@ -53,6 +53,7 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 - Tables: their own typography, named table styles, zebra rows, rounded frames, cell fills, cell images, in-cell lists, rotated tables, and tables that split between rows across pages with repeated headers and a *(cont.)* caption. → [Table style](Configuration-Resources#table-style), [Tables taller than the page](Configuration-Resources#tables-taller-than-the-page)
 - Captions with their own style, side captions, notes and source lines. → [Caption style](Configuration-Resources#caption-style)
 - Single-ink diagrams: SVGs recoloured to tints of one ink for spot-colour printing. → [Diagram style](Configuration-Resources#diagram-style)
+- Music scores written as notation (ABC, MusicXML, MEI, Humdrum) and engraved by Verovio at the column's width, cut into systems that run on over columns and pages; numbered music examples (Example 2.3) as resources; staff size, music font and bar numbers in the score style. → [Music Notation](Music-Notation), [Score style](Configuration-Resources#score-style)
 - `:::callout` boxes with named styles (fill, frame, title, icon marker column, their own type). Boxes nest, float to the top or bottom of a page, sit in the side column, and split across columns and pages. → [Callout styles](Configuration-Callout-Boxes#callout-styles)
 
 ## Notes, references and apparatus

@@ -133,6 +133,8 @@ A style can set the rule for its own containers with `containerSpacing`: `'add'`
 
 Inside a `:::callout` the container takes its style's margins the same way: `marginTop` and `marginBottom` collapse with the spacing of the blocks around it (a negative one pulls them closer), and a container that opens the box takes no top margin, as at the top of a column. A box has no baseline grid to snap back to, so the space below the last paragraph is the larger of `marginBottom`, `spaceBetween` and the box's own paragraph spacing (its `body.paragraphSpacing`, a line of its text; left out with `paragraphContainerSpacing: 'add'`), or the next block's own top margin, when that is larger still; a negative `marginBottom` pulls the next block up instead. (Up to postext 1.4 a container inside a callout ignored both margins.)
 
+Inside a box a style's unset type fields come from the box (since postext 1.52): the face, size, leading, weights and colour the style leaves to the body text are the box's body, so `:::paragraphs{style="centred"}` with a style that sets only `textAlign: 'center'` is set in the sans of one box and the serif of another. Fields the style sets stay as they are. `bodyText.paragraphStylesInBoxes: 'document'` keeps the document's body text instead, as up to postext 1.51.
+
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
 // => every unset field filled from the resolved body text
@@ -204,7 +206,7 @@ const style = pickChipStyle(resolved, 'key');
 
 ## Highlight styles
 
-The `markStyles` property declares the named styles of the inline `:mark[text]{style="…"}`: the coloured band behind a phrase, as a textbook highlights its key words (the syntax and its line-breaking rules are in the document format reference). One style, `mark`, ships by default (a pale yellow band reaching a little past the phrase, its ends slightly rounded, the text in its own colour), so `:mark[…]` works without any configuration; declaring `markStyles` replaces that default list. A mark without `style`, or with an id no style declares, takes the first style (the Sandbox flags an unknown id).
+The `markStyles` property declares the named styles of the inline `:mark[text]{style="…"}`: the coloured band behind a phrase, as a textbook highlights its key words (the syntax and its line-breaking rules are in the document format reference). One style, `mark`, ships by default (a pale yellow band reaching a little past the phrase, its ends square, the text in its own colour), so `:mark[…]` works without any configuration; declaring `markStyles` replaces that default list. A mark without `style`, or with an id no style declares, takes the first style (the Sandbox flags an unknown id).
 
 ```ts
 const config: PostextConfig = {
@@ -232,10 +234,11 @@ The sun warms the sea and :mark[water rises into the air as vapour].
 | `name` | `string` | `id` | Human-readable name, for editor UIs only. |
 | `background` | `ColorValue` | `#fff0a0` | Band colour (palette-linkable). |
 | `color` | `ColorValue` | the text's | Colour of the marked words. |
-| `borderRadius` | `Dimension` | `0.2em` | Radius of the band's two ends, clamped to half its height. |
+| `borderRadius` | `Dimension` | `0` | Radius of the band's two ends, clamped to half its height. Square ends are the print norm. Up to postext 1.51 the default was `0.2em`; a configuration stored then whose text sets a mark is read with `0.2em` written on every style that names no radius. |
 | `paddingX` | `Dimension` | `0.15em` | How far the band reaches past the first and the last letter of the phrase, into the space beside it. |
 | `paddingY` | `Dimension` | `0.05em` | Room above and below the text band. |
 | `paddingTop`, `paddingBottom` | `Dimension` | `paddingY` | Room above and below, each in place of `paddingY`. |
+| `decorationBreak` | `'slice' \| 'clone'` | `'slice'` | How the band of a phrase that wraps onto another line is cut, as CSS `box-decoration-break`. `'slice'`: one band, square where the line breaks, with the padding and the rounded corners only at the phrase's true start and end. `'clone'`: each line piece gets a whole band, `paddingX` and the corners on both of its ends, for a heading set on a colour band cut per line. The layout is the same either way. |
 
 Em lengths (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) are relative to the marked text's size. The band takes no room: the text is laid out as it would be without the mark, the band is painted under it, and its padding reaches into the word spaces and the line gap. In the VDT the marked words' segments carry a `mark` (`{ style, id, start?, end?, from?, to? }`) and each line holds its bands in `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight }`, relative to the line's `bbox.x` and baseline), which the canvas, PDF and HTML backends paint before the line's text.
 

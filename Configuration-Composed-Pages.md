@@ -56,6 +56,8 @@ A template that sets nothing but its `id` and one frame is a whole page with tha
 | `palette` | `string` | none | A palette override for the page, as heading styles and parts have: pairs `entry=#hex` separated by commas (`tint=#f6c3d0`). Every colour of the page's frames and decoration that is linked to that palette entry (or equals its value) takes it, and the page fence's `palette` attribute goes on top. Since postext 1.42 the value is applied; before, it was read and ignored. |
 | `role` | `string` | `'composed'` | The page role that design elements with a `pages` filter see. `'module'` makes the template a module: a box of frames that pages stack in a group instead of a page of its own (see [Modules](#modules)). Since postext 1.48. |
 | `width` | `Dimension \| { percent } \| 'fill'` | `'fill'` | A module: its width in a modules row or stack, as a length, a percentage of the group's width, or `'fill'`, an equal share of what the row's other modules leave. In a grid the module takes its column. Since postext 1.50. |
+| `grow` | `number` | `0` · `'fill'`: `1` | A module: its share of the room a modules row leaves past its modules' widths; a `'fill'` module takes 1 at least. Since postext 1.51. |
+| `shrink` | `number` | `0` | A module with a `width`: how much width it gives back, by its width, when a modules row runs past the group's end. Since postext 1.51. |
 
 ### Frames
 
@@ -79,7 +81,7 @@ A frame is placed by its `grid` cell when the template has a grid, else by its `
 | `exclude` | `'none' \| 'push'` | `'none'` | `'push'`: the text of other frames wraps around this one's rectangle. |
 | `wrap` | `'box' \| 'contour'` | `'box'` | With `exclude: 'push'`: what the text of the other frames wraps around. `'contour'` is the shape of the pictures the frame holds (their polygon or alpha channel, see [Contour wrap](Document-Format-Resources#contour-wrap)); a turned frame, or one whose pictures have no known shape, pushes with its box. |
 | `flow` | `boolean` | `false` | The frame receives the content that names no slot. |
-| `takes` | `'h1'` … `'h6'`, `'toc'` | none | The frame receives the first heading of that level that names no slot, so a page title is just `# Title` at the top of the fence. With `'toc'` it receives the `:::toc` of the page that names no slot and sets it by the rules of the contents (since postext 1.42; see [Composed pages](Composed-Pages)). |
+| `takes` | `'h1'` … `'h6'`, `'toc'` | none | The frame receives the first heading of that level that names no slot, so a page title is `# Title` atop the fence. With `'toc'` it receives the `:::toc` of the page that names no slot and sets it by the rules of the contents (since postext 1.42; see [Composed pages](Composed-Pages)). |
 | `next` | `string` | none | A chain: content that does not fit continues in the frame of that name, on the same page. |
 | `overflow.continueIn` | `string` | none | Where content that does not fit goes on: `'#frame'` (another frame of the page, as `next`), `'next-page'` (the same frame on a page added after this one, from `overflowTemplate`), `'template:<id>'` (a page of that template: its frame of the same name, else its flow frame) or `'page:<id>'` (a frame of the later page fence `::::page{id=…}`: the one `'page:<id>#<frame>'` names, else one that its own content leaves empty; `<id>` may be `{attr.name}`, read from the page fence; see [Composed pages › Jumping to a later page](Composed-Pages#jumping-to-a-later-page)). A frame of an added page with no rule of its own goes on with the rule that brought the content (after a jump, `'next-page'`), up to 16 added pages. The page may be in a later chapter file of the book (since postext 1.41). |
 | `overflow.mark` | `string \| false` | the language's | The mark at the end of a piece cut for another page. Unset, the frame style's `continuesMarker`, which follows the document language («Continued», «Continúa», «À suivre»…, the words split tables use); a string sets those words, `{page}` in it being the number of the page where the rest goes on; `false` sets none. A frame chained with `next` on the same page carries no mark. |
@@ -90,6 +92,7 @@ A frame is placed by its `grid` cell when the template has a grid, else by its `
 | `fit.preferContinue` | `boolean` | `true` | A frame whose `overflow.continueIn` sends content to another page goes on there before its pictures and text are set smaller, so a story keeps one size from page to page. `false`: they shrink first, and the frame goes on only when that is not enough. |
 | `pin` | `boolean` | `false` | The frame never moves or resizes, for a box that must stay aligned with the artwork. A group flows around it. |
 | `grow`, `shrink`, `priority` | `number` | `0` | How the frame shares the space of its group: `grow` takes a share of the spare space, `shrink` lets the frame give space back, and frames with a lower `priority` give it first. |
+| `growWith` | `'children' \| string[]` | — | Grows with its inner frames ([Composed-page books](Composed-Page-Books), step 6). |
 | `optional` | `boolean` | `false` | No warning when the Markdown sends nothing to the frame. |
 | `crossGutter` | `boolean` | `false` | On a spread, the frame may run across the spine band. Its text is read on the page that holds its centre; the facing page paints its half. |
 | `rules` | `{ every?, color?, width?, inset? }` | — | Ruled lines across the frame's content box: one at the foot of each line slot, as many as its height holds. `every` is the pitch, `'line'` (the default: the leading of the frame's text) or a length; `color` is a mid grey by default, `width` the thickness (0.5 pt), `inset` the room left at both ends of each rule, or `{ left, right }`. See Ruled frames below. Since postext 1.38. |
@@ -127,12 +130,12 @@ A group is a stack (top to bottom) or a row (start to end) of frames that share 
 | `frames` | `string[]` | `[]` | The frames of the group, in their order on the page. A frame belongs to one group at most; a name that is not a frame of the template, or a frame already listed, is skipped. A grid that repeats takes the frames of `repeat.frames` instead. |
 | `columns` | `number` | `1` | A grid: the number of columns, all of one width. |
 | `columnGap`, `rowGap` | `Dimension` | the group's `gap` | A grid: the room between two columns, and between two rows. |
-| `rowAlign` | `'start' \| 'center' \| 'end' \| 'stretch'` | `'stretch'` | A grid: where a cell shorter than its row sits. `'stretch'` makes its main frame as tall as the row (up to its `maxHeight`), when that frame's height is `'auto'` or `'fill'`. A modules row or grid: where a shorter module sits; `'stretch'` lays it in a box as tall as the row, so its ground and its `'fill'` frames reach the row's foot. |
+| `rowAlign` | `'start' \| 'center' \| 'end' \| 'stretch'` | `'stretch'` | A grid: where a cell shorter than its row sits. `'stretch'` makes its main frame as tall as the row (up to its `maxHeight`), when that frame's height is `'auto'` or `'fill'`. A modules row or grid: where a shorter module sits; `'stretch'` lays it in a box as tall as the row, so its ground and its `'fill'` frames reach the row's foot. Since postext 1.51 also its `'auto'` frames ending at its foot, but not one as wide as its content. |
 | `repeat` | `{ frames, max? }` | none | A grid: the frame set laid once per item of the page's content. The first frame of `frames` is the cell's main frame; `max` caps the items, and the rest goes to the flow frame (`repeatOverflow`). |
 | `modules` | `boolean` | `false` | The group takes the page's `:::module` blocks in Markdown order, `gap` between them: one under another (`'stack'`), side by side (`'row'`) or in `columns` (`'grid'`, since postext 1.50). Its `frames` are not read. See [Modules](#modules). Since postext 1.48. |
 | `overflow.continueIn` | `'next-page' \| 'template:<id>'` | none | A modules group: where a module that does not fit goes on, whole. Unset, the module is cut at the group's foot and its frames climb the reflow ladder. |
-| `within` | `string` | none | A modules group inside the modules stack of this name: each run of the page's modules it takes, in Markdown order, is laid as one row or grid of that stack, where the first module of the run comes. Since postext 1.50. |
-| `templates` | `string[]` | none | A modules group `within` a stack: the module templates it takes. Unset, every module. A module goes to the first such group that takes it, else to the stack. |
+| `within` | `string` | none | A modules group inside the modules group of this name (to any depth since postext 1.51): each run of modules it takes is laid where its first module comes, as rows of a stack or one cell of a row or a grid. Since postext 1.50. |
+| `templates` | `string[]` | none | A modules group `within` another: the module templates it takes. Unset, every module, or only its inner groups' when it has some. A module goes to the first group that takes it, else to the page's modules group. |
 | `gap` | `Dimension` | `0` | The room between two frames of the group. |
 | `placement`, `grid` | as frames | its frames' box | The group's own box. Unset, the group starts where its first frame is placed and runs as far as its frames need. |
 | `align` | `'start' \| 'center' \| 'end' \| 'space-between'` | `'start'` | Where the spare space goes when no frame of the group grows. |
@@ -252,7 +255,9 @@ pageTemplates: [
 - **When modules do not fit.** A module past the group's foot is cut there and its frames climb the reflow ladder; `frameOverflow` is raised once for the group. With `overflow.continueIn` on the modules group (`'next-page'` or `'template:<id>'`), the first module that does not fit and every module after it go on **whole** to the added page, under the same names, at the top of that page's modules group. In a row or a grid of modules a row goes on whole: its modules are never split between two pages.
 - **Side by side.** A modules group with `kind: 'row'` sets its modules start to end, each as wide as its template's `width` (a length, `{ percent: 48 }`, or `'fill'`, an equal share of what is left) and the row as tall as its tallest module; `kind: 'grid'` sets them in `columns` equal columns, row after row. `rowAlign` places a module shorter than its row. Rows run from the start side of the line, so a right-to-left page sets the first module on the right. Since postext 1.50.
 - **Groups inside the stack.** A modules group with `within: '<stack>'` lies inside the page's modules stack, and `templates` says which modules it takes: each run of them in the Markdown becomes one row or grid of the stack, where its first module comes. With the groups below, two `aviso` blocks followed by four `tarjeta` blocks make a row of two boxes over a 2 × 2 of cards, and the Markdown holds `:::module` blocks alone.
-- **Not yet.** A module inside a module (`moduleNested`), template `grid` cells inside a module, and a group inside a modules row or grid.
+- **Groups inside groups.** Since postext 1.51 `within` may name any modules group, to any depth. With `banda` a row inside `cuerpo` and `columna` a stack inside `banda`, a box followed by two cards stands beside a column of the two cards. A page frame anchored to `#banda` is placed after the modules.
+- **Sharing a row.** Since postext 1.51 the room a row of modules leaves goes by each module's `grow`, and a row wider than its group gives width back by `shrink`.
+- **Not yet.** A module inside a module (`moduleNested`) and template `grid` cells inside a module.
 
 ```ts
 groups: [
@@ -289,7 +294,7 @@ A template with `extends` starts from the template it names (which may itself ex
 - `frames` and `groups` merge **by name**: an entry with the name of an inherited one changes the fields it writes and keeps the rest (`fit`, `overflow` and `padding` merge key by key; `placement` is replaced whole); `remove: true` drops it; a new name is added after the inherited ones.
 - Decoration elements merge by `id` the same way; an element with a new id, or none, is added. Since postext 1.42, `{ id: 'head-even', remove: true }` in a child template's or variant's `decoration.elements` takes the inherited element of that `id` out, as `remove: true` does for a frame; an `id` the template does not inherit changes nothing. A new element with the same `id` can follow the removal in the same list.
 
-`variants.recto` and `variants.verso` are written like a template and merge the same way, on a right or a left page. They apply after the whole `extends` chain, the root's variant first. A spread has both sides, so no variant applies to it.
+`variants.recto` and `variants.verso` are written like a template and merge the same way, on a right or a left page. They apply after the whole `extends` chain, the root's variant first. A spread has both sides, so no variant applies to it. A variant element with the other side's `parity` is never drawn (`unknownConfigValue`).
 
 ```ts
 pageTemplates: [
@@ -306,7 +311,7 @@ From code, `resolvePageTemplate(config, id, { parity })` returns a template with
 
 ### Drawn when the page says
 
-A decoration element, and an element of the template's `header` or `footer`, may carry `when` or `unless`, each naming an attribute of the page fence. `when: 'folio'` draws the element only on pages whose fence sets `folio`; `unless: 'frontmatter'` leaves it off pages whose fence sets `frontmatter`. A fence sets an attribute when it writes it alone (`::::page{template="pagina" frontmatter}`) or with any value but `false`. One template then serves the front matter, which prints no folio and no band, and the body pages, which print both: the Markdown says what the page is and the template keeps the drawing. Since postext 1.50.
+A decoration element, and an element of the template's `header` or `footer`, may carry `when` or `unless`, each naming an attribute of the page fence. `when: 'folio'` draws the element only on pages whose fence sets `folio`; `unless: 'frontmatter'` leaves it off pages whose fence sets `frontmatter`. A fence sets an attribute when it writes it alone (`::::page{template="pagina" frontmatter}`) or with any value but `false`. One template then serves the front matter (no folio, no band) and the body pages: the Markdown says what the page is. Since postext 1.50.
 
 ```ts
 decoration: { elements: [
@@ -321,8 +326,9 @@ decoration: { elements: [
 - An element anchored to an element left out, or sized to it, is left out too.
 - With both keys, the element is drawn where the fence sets the `when` attribute and not the `unless` one.
 - The document's and a section's running heads read them as well. A page that is not composed has no fence and sets nothing. Heading, part and box designs ignore them.
-- A value that is not a non-empty string, or one written in a heading, part or box design, is reported as `unknownConfigValue`, and the element is drawn as if it had none. `postext check` adds a note, `conditionNeverMet`, for a `when` or `unless` on an attribute no page fence of the book sets: that element is never drawn, or always.
-- In the Sandbox, each element card of a running head and of a template's decoration has the fields **Drawn when the page says** and **Not drawn when the page says**, whose choices are the attributes the book's page fences use.
+- A value that is not a non-empty string, or one written in a heading, part or box design, is reported as `unknownConfigValue` and ignored. `postext check` notes (`conditionNeverMet`) a `when` or `unless` on an attribute no page fence sets, and an `{attr.x}` nothing sets.
+- After layout, `folioMissing` names a page lacking a folio or running head that most pages of its template and side draw; one whose fence turns it off does not count. Since postext 1.53.
+- In the Sandbox, the element cards of running heads and decoration have **Drawn when the page says** and **Not drawn when the page says**, listing the attributes the book's fences use.
 
 ### What the layout applies
 

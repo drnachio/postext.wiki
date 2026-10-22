@@ -81,6 +81,7 @@ The reference is split into nineteen pages. Each group below is one page, follow
 - [Resource types](Configuration-Resources#resource-types) — typed numbering for figures, tables, and custom kinds.
 - [Table style](Configuration-Resources#table-style) (with [named table styles](Configuration-Resources#named-table-styles)) and [Caption style](Configuration-Resources#caption-style) — typography and decoration for table resources and their captions.
 - [Diagram style](Configuration-Resources#diagram-style) — recolouring embedded SVG diagrams in a single ink for spot-colour printing.
+- [Score style](Configuration-Resources#score-style) — `scoreStyle` and `scoreStyles`: staff size, music font, spacing and bar numbers of every music score.
 - [Video style](Configuration-Resources#video-style) — `videoStyle`: the play mark and the QR code printed over a video's poster, and what its players offer in the HTML viewer and in EPUB.
 
 **[Styles and parts](Configuration-Styles)**

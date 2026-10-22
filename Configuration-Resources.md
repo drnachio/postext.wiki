@@ -40,7 +40,7 @@ interface ResourcePlacement {
   rotate?: 'ccw' | 'cw';                         // a quarter turn: a landscape table on a page of its own
   width?: number;                                // fraction (0 < width < 1) of the column or page width; default: the whole width
   align?: 'left' | 'center' | 'right' | 'start' | 'end'; // where a float narrower than its column sits; default 'left'
-  captionSide?: boolean;                         // caption beside the figure, in the side column of a oneAndHalf layout (column floats and resources set in the text)
+  captionSide?: boolean | 'inside';              // caption beside the figure, in the side column of a oneAndHalf layout (column floats and resources set in the text); 'inside': beside the picture, within its own slot
   columns?: number;                              // a 'column' float across this many adjacent columns (since 1.18)
   wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // text beside the resource, at that side of its column (since 1.24); 'contour' follows its shape
   wrapGap?: Dimension;                           // space between the wrapped resource and the text (since 1.24)
@@ -69,6 +69,8 @@ A type may leave fields out (since postext 1.38): the built-in type of the same 
 `ResourcePlacement` is the same shape a resource sets on its own `placement`. `position` picks the kind of free slot a float may take — `auto` (the default) takes the first one after the first reference, `top` / `bottom` restrict it to that kind of band, `here` embeds the resource inline. `span` sets the float's extent: one column, the full content width, or the float-only side column of a column-and-a-half layout. `rotate` turns the resource a quarter turn and makes it a page-span float on a page of its own. `width` narrows a float to a fraction of its column (or of the page for a page-span float) — a small table in a wide column, say. `align` says where such a narrower float sits — left by default, centre or right — and where a picture narrower than its slot sits in it: a bitmap smaller than the column, or an image `layout.fitFiguresToPage` shrank. The caption and the note keep the slot's measure. (Up to postext 1.4 such a picture was always set flush left.) `left` and `right` are sides of the text flow, mirrored on the pages of a right-to-left document; `start` and `end` name the same sides. `captionSide` sets the caption beside the figure in the float-only side column of a column-and-a-half layout (`layout.sideColumnRole: 'floats'`), level with the figure's top (its bottom for a bottom float); it applies to column floats and, since postext 1.28, to a resource set in the text (`position: 'here'`, one column wide, with no text wrapped round it), whose caption and note stand in the side column level with the top of its body where that column is free beside it, and under the body where it is not (`layout.inlineCaptionSide`, on by default; `false` keeps side captions to column floats); a page without such a column keeps the caption under the figure. When neither the resource nor its type sets a placement, the built-in default is `auto` / `column`. `shrink` (`'never'`, `'page'`, `'slot'`) and `minScale` (0.7 when unset) scale a floated picture down to the room of its slot instead of moving it on, and `captionMeasure: 'body'` sets the caption and note of a picture narrower than its slot at the picture's width (see [Document format › Placement](Document-Format-Resources#placement)); `layout.floatShrink` gives the document default for the first two. `wrap` sets an inline embed or a one-column float at one side of its column with the text running beside it, `wrapGap` clear of it; `layout.wrap` holds the defaults (see [Document format › Text wrap](Document-Format-Resources#text-wrap)). `wrap: 'contour'` runs the text round the picture's shape, read from the resource's `contour` (`points`, `alpha`, `threshold`, `margin`, and the host's `traced`; see [Document format › Contour wrap](Document-Format-Resources#contour-wrap)). `citingPage` lets a `top` or `auto` float head the page or column where its citing line lands instead of taking the first free slot after it; `layout.floatsAtCitingPage` gives the document default and `layout.maxTopFraction` the share of the column it may take (see [Document format › Placement](Document-Format-Resources#placement)).
 
 `columns` (since postext 1.18) sets a `span: 'column'` float across that many adjacent columns on a page of several: a picture across two of a newspaper's five columns. Its measure is those columns and the gutters between them. It takes the head of a run of empty columns that start level, or the foot of the column that cites it and of the empty columns after it; as many columns as the page has, or more, make it a page-span float. It is ignored by `'page'` and `'side'` spans, by a turned resource (`rotate`) and by an inline (`here`) embed, and `captionSide` applies only to a float one column wide.
+
+`captionSide: 'inside'` (since postext 1.52) sets the caption and note beside a narrow picture inside its own slot, in any layout: the column of a one- or two-column page, a page-span float, a resource set in the text, a box or a composed page's frame. The slot keeps its whole width; the picture takes `width` of it (half when `width` is not set) at the side `align` names (`'center'` reads as `'left'`), and the caption takes the rest after `layout.gutterWidth`, its first line level with the picture's top. The block is as tall as the taller of the two, so a long caption pushes the text after it down, and it moves on whole when the room left at the foot of a column cannot hold it. A caption band narrower than a fifth of the slot goes back under the picture. It applies to pictures (bitmap, SVG, video); a table, a turned resource and a resource on a vertical page keep their caption over or under them, and no text wraps round such a picture.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -496,6 +498,40 @@ The lower-level functions are exported too: `svgFontRequests(svgText)` lists eac
 **Opting out.** `diagramStyle.inlineFonts: false` leaves every SVG as stored; `svg.inlineFonts: false` on a resource leaves that one byte for byte as it is, for an SVG that carries its own faces or must not change. A bundle writes the resource's opt-out as `"inlineFonts": false` in its `preset.json`.
 
 **Licences.** Inlining puts font files inside pictures that can leave the app (an HTML export, an EPUB). It happens when a picture is shown or exported, never in the stored resource bytes, and `withhold` keeps out the families a licence does not let you hand on: the EPUB writer withholds the faces marked `redistributable: false`, and the Sandbox the custom families marked so. Since postext 1.43 a family `withhold` names can have a stand-in (`standIn`): the open face is embedded under its name, so the picture's text keeps the width it was laid out with.
+
+## Score style
+
+The `scoreStyle` property (`ScoreStyleConfig`) sets the look of every music score: the notation fences (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) and the `score` resources. A score is engraved at the width of its column and broken into systems, and each system is placed as a block of its own, so a long score runs on over columns and pages. See [Music notation](Music-Notation) for the formats and the Markdown.
+
+```ts
+const config: PostextConfig = {
+  scoreStyle: {
+    staffSize: { value: 5.5, unit: 'mm' },
+    musicFont: 'Leland',
+    barNumbers: 'system',
+    minSystemsAtBreak: 2,
+  },
+  scoreStyles: [
+    { id: 'small', name: 'Small examples', staffSize: { value: 4.5, unit: 'mm' }, barNumbers: 'none' },
+  ],
+};
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Read notation fences as scores. Off, they are code listings. Documents stored before configuration version 20 whose text has such a fence are given `false`. |
+| `staffSize` | `Dimension` | `{ value: 6, unit: 'mm' }` | Height of a five-line staff, from the bottom line to the top one (the rastral size). |
+| `musicFont` | `'Bravura' \| 'Leland' \| 'Petaluma' \| 'Leipzig' \| 'Gootville'` | `'Bravura'` | The SMuFL font of the notes, clefs and signs. |
+| `textFont` | `string` | the body text font | Font of the lyrics, tempo marks and directions. A word wider in this font than in the engraver's Times is set smaller to fit its room. |
+| `spacing` | `number` | `1` | Horizontal spacing of the notes: above 1 spreads them, so a system holds fewer bars. |
+| `barNumbers` | `'none' \| 'system' \| 'every'` | `'system'` | Bar numbers at the start of each system, on every bar, or none. |
+| `systemGap` | `Dimension` | `{ value: 3, unit: 'mm' }` | Space between two systems of a score. |
+| `marginTop` | `Dimension` | `{ value: 6, unit: 'pt' }` | Space above a score set in the text. |
+| `marginBottom` | `Dimension` | `{ value: 6, unit: 'pt' }` | Space below a score set in the text. |
+| `color` | `ColorValue` | the body text colour | Ink of the notation and its words. |
+| `minSystemsAtBreak` | `number` | `1` | Fewest systems a score leaves at the foot of a column, or carries to the next one. A score with fewer than twice this number moves whole. |
+
+Named score styles (`scoreStyles`, `NamedScoreStyleConfig[]`) take the same fields plus an `id` and an optional `name`; a fence picks one with `style="…"` and a score resource with `score.styleId`. A field a named style leaves unset comes from `scoreStyle`.
 
 ## Video style
 

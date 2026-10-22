@@ -19,6 +19,7 @@
 - [[Arabic Layout|Arabic-Layout]]
 - [[Japanese Layout|Japanese-Layout]]
 - [[Comics]]
+- [[Music Notation|Music-Notation]]
 - [[Composed Pages|Composed-Pages]]
   - [[Figures with labels|Composed-Pages-Figures-with-Labels]]
   - [[Composed-page books|Composed-Page-Books]]

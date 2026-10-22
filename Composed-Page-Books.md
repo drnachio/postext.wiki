@@ -154,6 +154,18 @@ A button that changes the template (and so every page set with it) asks first an
 
 *A frame that does not fit, and the fixes the layout worked out for it.*
 
+Not every mark on the canvas is a fault. A frame whose text or pictures the layout set smaller, within what its template allows, has a dashed amber outline and a badge such as *text at 90 %*: that is information. The problems are drawn in red (a frame whose content does not fit) and violet (a look the design does not have). **Fit marks**, in the same toolbar as **Reflow**, goes through three settings:
+
+| Setting | What the canvas draws |
+| --- | --- |
+| All | Every mark: frames that do not fit, unknown looks, text and pictures set smaller |
+| Problems only | Frames that do not fit and unknown looks |
+| None | No fit marks |
+
+The Sandbox remembers your choice in this browser. The book can set it for whoever has not chosen: `debug.fitMarks` (`"all"`, `"problems"` or `"none"`) and `debug.fitMarksMinScale`, which leaves the badge off a frame set at that scale or larger (with `0.95` only what is under 95 % is marked). These marks belong to the canvas: the PDF, the HTML viewer, the EPUB and the Folio never draw them. Since postext 1.52.
+
+A box with photos and their captions (frames anchored inside it, a caption `below` each photo) does not grow by itself when a translation makes the captions longer: they run out of the box and onto what lies under it. Open the box's frame in the template editor and set **Grows with the frames inside** to *The frames anchored inside it* (`growWith: "children"` in the template). The box then reaches the foot of the lowest caption and its bottom padding, its fill, border and tab follow, and the frames under it move down. *The frames chosen* takes a list of names instead. The frames anchored to a point of the box's top side count, and those anchored to them; a frame anchored to the box's foot or middle does not, and a turned box does not grow. Since postext 1.52.
+
 ## 7. Select on the page and in the text
 
 The page and its Markdown follow each other.

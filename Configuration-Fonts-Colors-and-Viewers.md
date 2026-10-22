@@ -136,6 +136,8 @@ Clicking any of these warnings opens the Fonts panel so you can upload the missi
 
 Once a layout exists, the panel also lists the engine's **Font fallback in the layout** (`fontFallback`): a face the pages were measured without, either missing or drawn by the browser from another weight or slant. A family already named as unknown or short of a variant is not listed twice. Before the first layout, a check against `document.fonts` stands in for it.
 
+The panel also lists **Characters drawn from another face** (`glyphFallback`): characters the text sets in a face that has no glyph for them, once per face, with the generic family that drew them (`serif`, `sans-serif`, `monospace`) when the check can tell.
+
 ## Color Palette
 
 The `colorPalette` property on `PostextConfig` lets you define a reusable set of named colors and reference them from any `ColorValue` in the configuration. It is the Postext equivalent of CSS custom properties or an InDesign swatches panel: change the palette entry once, and every color that points to it updates across the document.
@@ -583,6 +585,7 @@ interface ContrastConfig {
     minFineSize?: Dimension;
     lightWeight?: number;
   };
+  allow?: { fg?: string; bg?: string; style?: string; reason: string }[];
 }
 ```
 
@@ -595,8 +598,24 @@ interface ContrastConfig {
 | `reversedText.minSize` | `Dimension` | `8pt` | Reversed text under this size is reported. |
 | `reversedText.minFineSize` | `Dimension` | `12pt` | The same for italics and light weights, whose strokes are thinner. |
 | `reversedText.lightWeight` | `number` | `300` | A weight at or under this one counts as light. |
+| `allow` | `ContrastAllowEntry[]` | `[]` | Colour pairs the check accepts, each with its `reason`: by the text colour (`fg`) and the ground (`bg`), by the `style` the text is set in, or both. See [Accepted pairs](#accepted-pairs). |
 
 A `level` or a `mode` written any other way reads as the default and is reported as an unknown setting value (see [Configuration warnings](#configuration-warnings)).
+
+### Accepted pairs
+
+A port keeps the palette of its source, and some of its pairs fall under the threshold: a pale tint behind a box's text, a brand colour in a running head. `allow` accepts them without turning the check off (since postext 1.52). An entry names the text colour `fg` and the ground `bg` (hex, as the configuration writes them or as they are painted), or a `style`: the id of a box style (`calloutStyles`, or the `style` of a composed page's frame), a paragraph style, a heading style, a chip style or a figure label style. Every field an entry gives has to match, so `{ style: 'note', fg: '#7a8a99' }` accepts that grey only inside `note` boxes. An entry that gives none of the three matches nothing.
+
+```ts
+contrast: {
+  allow: [
+    { fg: '#b7820f', bg: '#ffffff', reason: "The publisher's ochre for running heads" },
+    { style: 'margin-note', reason: 'The source sets its margin notes in a light grey' },
+  ],
+}
+```
+
+An accepted pair is still reported: each finding it matches carries `accepted` (the entry's `reason`, with its `fg`, `bg` and `style`), and the accepted findings come after the others. The Sandbox lists them under Accepted contrast pairs in Checks, with the reason, and does not count them; `postext check` prints them as notes, which `--strict` does not fail on. The same colours set outside what the entry names stay a warning.
 
 ### Thresholds
 
@@ -843,6 +862,8 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
 | `looseLineHighlight.color` | `ColorValue` | `#ff000040` | Colour of that overlay. |
 | `looseLineHighlight.threshold` | `number` | `3` | Multiplier of the normal space width above which a justified line counts as loose. The `looseLines` warning uses the same threshold. A justified line whose spaces would stretch past 3× is set ragged, so at the default the overlay and the warning find almost nothing in running text; lower it (1.5 or 2) to see lines that are loose but still justified. |
 | `pageNegative.enabled` | `boolean` | `false` | Renders a high-contrast negative overlay over the page — useful for visually auditing the overall shape of a spread (text density, column balance, whitespace) at a glance, without being distracted by glyph detail. |
+| `fitMarks` | `'all' \| 'problems' \| 'none'` | `'all'` | Which fit marks the Sandbox canvas draws over composed pages for a reader who has not chosen in the canvas toolbar: every one, only frames that do not fit and unknown looks, or none. The reader's choice wins. Since postext 1.52. |
+| `fitMarksMinScale` | `number` | `1` | A frame set at this scale or larger gets no scale badge (`0.95` marks only frames under 95 %). Text and pictures are judged apart. |
 
 Each `SyncIndicatorConfig` is `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` is `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` is a minimal `{ enabled: boolean }` toggle.
 
