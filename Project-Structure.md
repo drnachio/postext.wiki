@@ -10,14 +10,17 @@ postext/
 │   ├── postext/              # Layout engine (npm: postext)
 │   ├── postext-pdf/          # PDF writer (npm: postext-pdf)
 │   ├── postext-epub/         # EPUB 3 writer (npm: postext-epub)
+│   ├── postext-scorm/        # SCORM 1.2 / 2004 packages (npm: postext-scorm)
 │   ├── postext-folio/        # 3D book viewer (npm: postext-folio)
 │   ├── postext-citeproc/     # CSL citations (npm: postext-citeproc)
+│   ├── postext-cli/          # Command line, self-contained executables (npm: postext-cli)
 │   ├── postext-sandbox/      # Sandbox editor as a React component
 │   └── typescript-config/    # Shared strict TSConfig presets
-├── docs/                     # MDX docs, <topic>-<locale>.mdx in en, es, ca, zh, ar
+├── docs/                     # MDX docs, <topic>-<locale>.mdx in ten locales
 │   └── examples/             # Runnable examples embedded in the docs as CodePens
 ├── cookbook/                 # Cookbook recipes, one folder each, plus registries and the pen kit
 ├── plugins/postext/          # Agent skill postext-port (Claude Code plugin and skills.sh)
+├── rust/                     # Knuth-Plass line breaker in Rust, compiled to WebAssembly
 ├── .claude-plugin/           # Claude Code plugin marketplace manifest
 ├── scripts/presets/          # Showcase book pipelines and the layout regeneration used by releases
 ├── patches/                  # pnpm patches (wawoff2)
@@ -30,7 +33,7 @@ postext/
 
 | App | Purpose |
 |---|---|
-| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site at [postext.dev](https://postext.dev), in English, Spanish, Catalan, Simplified Chinese and Arabic (`next-intl`). Hosts the docs (rendered from `docs/`), the Sandbox, the Cookbook (rendered from `cookbook/`), the glossary, the accessibility statement, Markdown versions of every page (`/<locale>/<page>.md`, `llms.txt`, `llms-full.txt`) and the showcase bundles (`public/presets`). Scripts: `scripts/cookbook` (the `pnpm cookbook` tool) and `scripts/wiki` (this wiki's generator). |
+| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site at [postext.dev](https://postext.dev), in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic (`next-intl`). Hosts the docs (rendered from `docs/`), the Sandbox, the Cookbook (rendered from `cookbook/`), the glossary, the accessibility statement, Markdown versions of every page (`/<locale>/<page>.md`, `llms.txt`, `llms-full.txt`) and the showcase bundles (`public/presets`). Scripts: `scripts/cookbook` (the `pnpm cookbook` tool) and `scripts/wiki` (this wiki's generator). |
 
 ## Packages
 
@@ -39,8 +42,10 @@ postext/
 | [`packages/postext`](https://github.com/drnachio/postext/tree/develop/packages/postext) | `postext` | Semantic content in, layout geometry out; canvas and HTML renderers, worker, bundles, React. |
 | [`packages/postext-pdf`](https://github.com/drnachio/postext/tree/develop/packages/postext-pdf) | `postext-pdf` | PDF from the same layout. |
 | [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub) | `postext-epub` | EPUB 3, fixed layout or reflowable. |
+| [`packages/postext-scorm`](https://github.com/drnachio/postext/tree/develop/packages/postext-scorm) | `postext-scorm` | SCORM packages for learning platforms, from the EPUB writer's content. |
 | [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio) | `postext-folio` | 3D book viewer. |
 | [`packages/postext-citeproc`](https://github.com/drnachio/postext/tree/develop/packages/postext-citeproc) | `postext-citeproc` | Citation engine with bundled CSL styles and locales. |
+| [`packages/postext-cli`](https://github.com/drnachio/postext/tree/develop/packages/postext-cli) | `postext-cli` | The `postext` command line, compiled with Bun into one executable per system. |
 | [`packages/postext-sandbox`](https://github.com/drnachio/postext/tree/develop/packages/postext-sandbox) | *(not published)* | The Sandbox UI: library, editor, panels, previews, storage. |
 | `packages/typescript-config` | *(internal)* | Shared TypeScript configuration. |
 
@@ -61,6 +66,7 @@ The main folders of [`packages/postext/src`](https://github.com/drnachio/postext
 | `table/` | Table models and editing helpers. |
 | `math/` | MathJax integration. |
 | `citations/` | The citation engine registry and BibTeX reader. |
+| `exercises/` | `:::exercise` blocks: the model, their expansion into boxes, chips and drawings, and the runtime that makes them answerable in HTML and EPUB. |
 | `canvas-backend/`, `html-backend.ts` | The two built-in renderers. |
 | `bundle/` | `.postext` files. |
 | `worker/` | The layout worker and its client. |

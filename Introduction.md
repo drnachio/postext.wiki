@@ -2,7 +2,7 @@
 
 > What Postext is, why it exists, and the problem it solves
 
-*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/introduction-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/introduction-en.mdx) (updated 2026-10-26). Read it on [postext.dev](https://postext.dev/en/docs/introduction), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -168,8 +168,10 @@ The process has three stages:
    bitmap preview (`renderToCanvas`, `renderPage`), **HTML** for selectable, resize-aware typography
    on the web (`renderToHtml`, `renderToHtmlIndexed`), **PDF** for print-ready output with
    embedded fonts (`renderToPdf`, from the `postext-pdf` package), **EPUB 3** for e-book readers
-   (`renderToEpub`, from `postext-epub`), and a **3D book** whose leaves turn in the browser
-   (`createFolioFromDocument`, from `postext-folio`). Every output is drawn from the same layout.
+   (`renderToEpub`, from `postext-epub`), **SCORM** packages whose exercises report to a learning
+   platform (`renderToScorm`, from `postext-scorm`), and a **3D book** whose leaves turn in the
+   browser (`createFolioFromDocument`, from `postext-folio`). Every output is drawn from the same
+   layout.
 
 > **Figure: Three-stage layout process**
 > Enriched markdown and its configuration go into the engine, which measures the text with Pretext, lays it out over several passes and outputs HTML or PDF.
@@ -181,7 +183,7 @@ and the convergence loop — see the [Architecture](Architecture) document. For 
 reference of every configuration option — from page geometry to table, caption, and diagram
 styling — see the [Configuration](Configuration) page. And to try everything live — a
 chapter text editor, a Resources panel with a table editor and image/SVG upload, a Design panel
-that browses every setting in editorial terms, and live canvas, PDF, Folio (3D), HTML and EPUB previews — open
+that browses every setting in editorial terms, live canvas, PDF, Folio (3D), HTML and EPUB previews, and a SCORM export — open
 the [Sandbox](Sandbox).
 
 ## Acknowledgments

@@ -51,6 +51,19 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 | `PAGE_SIZE_PRESETS` | Named page sizes. |
 | `defaultResourceTypes(locale)` | Figure and Table types in the document's language. |
 | `applyPaletteToConfig(config)` | Resolves palette references. |
+| `mergeConfigLayers(general, override)`, `leastConfigOverride(general, whole, strip?)`, `commonConfig(configs)`, `diffConfigLayers`, `overridePaths` | A book in several languages: general settings plus a per-language override, merged field by field (objects key by key, `id` lists by id). See [General settings and per-language overrides](Programmatic-Usage-Bundles#general-settings-and-per-language-overrides). |
+| `FIGURE_STYLES`, `withFigureStyle`, `baseFontFamily`, `fontVariantNumeric`, `setFigureStyleFamilies(families)` | Figure styles: a style's family becomes a feature family (`Lora@onum`) at resolve time; a host names the families whose files it can declare again with the features. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
+
+### Exercises
+
+| Export | Description |
+|---|---|
+| `attachExercises(root, options?)` | Makes the `:::exercise` blocks of the HTML output under `root` answerable; returns a function that takes the controls off. Options: `storageKey`, `persist`, `check`, `data` (from `renderToHtmlIndexed(…).exercises`), `store`, `onResult`. |
+| `EXERCISE_SCRIPT`, `EXERCISE_RUNTIME` | The same code as a standalone script, and as a function expression for a host script with options of its own. |
+| `exerciseDataOf(doc)`, `exerciseDataJson(data)` | The exercise records an HTML output writes in `<script class="pt-exercises">`. |
+| `resolveExerciseStylesConfig`, `resolveExercisesConfig`, `DEFAULT_EXERCISE_STYLES`, `exerciseWords(locale)` | Exercise styles and book settings as the engine resolves them. |
+
+See [[Exercises]] and [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#going-further).
 
 ### Language and script
 
@@ -95,6 +108,10 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 
 Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `buildBundle(bundle)`, the adapters above, `readBundle`, `planBundle`, `openBundleZip`, `zipBundle`, and the migrations `migrateConfig(config)` and `CONFIG_VERSION`. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files).
 
+## `postext/word`
+
+`readDocx(bytes)`, `analyzeDocx`, `wordToPostext` (a `.docx` to Markdown chapters with its styles mapped and a quality report) and `postextToDocx` (chapters back to a `.docx` with an embedded template). See [Word documents](Programmatic-Usage#word-documents-postextword).
+
 ## `postext/react`
 
 `createLayout(content, config?)` returns a component that lays the document out when it mounts and shows each page as a canvas. See [React](Programmatic-Usage#react).
@@ -117,6 +134,16 @@ Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `b
 | `renderToEpub(chapters, options)` | EPUB bytes. Options: `layout: 'fixed' \| 'reflowable'`, `metadata`, `fonts`, `cover`, resource bytes. |
 | `readEpub(bytes)` | Reads an EPUB back, for viewers. |
 | `createEpubWorker()` (`postext-epub/worker`) | The same on a worker. |
+
+## `postext-scorm`
+
+| Export | Description |
+|---|---|
+| `renderToScorm(docs, options)` | SCORM zip bytes. Options: `version: '1.2' \| '2004'`, `layout: 'fixed' \| 'reflowable'`, `items` (the SCOs), `metadata`, `passingScore`, plus `postext-epub`'s fonts and resource bytes. |
+| `scormTree(chapters)`, `scormOrganization(tree, picked)`, `treeLeaves`, `scormLeaves` | The book's headings as a tree, and the SCOs picked from it. |
+| `manifestXml`, `cutDocument` | The `imsmanifest.xml` writer and the fragment cutter underneath. |
+
+See [SCORM packages](Programmatic-Usage-HTML-Folio-and-EPUB#scorm-packages-postext-scorm).
 
 ## `postext-folio`
 

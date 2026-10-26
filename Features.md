@@ -1,6 +1,6 @@
 # Features
 
-What Postext does today (`postext` 1.50), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
+What Postext does today (`postext` 1.63), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
 
 ---
 
@@ -30,10 +30,11 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 - Knuth-Plass line breaking over the whole paragraph, with word-spacing bounds and loose-line debugging. → [[Hyphenation and Justification|Hyphenation-and-Justification]]
 - TeX-pattern hyphenation in English, Spanish, French, German, Italian, Portuguese, Catalan (with the IEC rule for *l·l*) and Dutch; overlong words are divided by syllable, then by character. → [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation)
 - Orphan, widow and runt control, and keep-together rules (a heading with its first lines, a colon with the list it introduces). → [Orphans, widows, runts, and keep-together rules](Configuration-Widows-Orphans-and-Balancing#orphans-widows-runts-and-keep-together-rules)
-- Column balancing: columns on a page end level, closing pages of a chapter are evened out, and a chapter laid out alone gives the same pages as inside the whole book. → [Column balancing](Configuration-Widows-Orphans-and-Balancing#column-balancing)
+- Column balancing: columns on a page end level, closing pages of a chapter are evened out, and a chapter laid out alone gives the same pages as inside the whole book; `headings.balancing.fillShortColumns` fills a column the widow and orphan rules left a line short. → [Column balancing](Configuration-Widows-Orphans-and-Balancing#column-balancing)
 - Inline formatting: bold, italic, small capitals, subscripts and superscripts, links, inline colour swatches and inline chips (`:chip[…]{style=…}`). → [Inline formatting](Document-Format-Inline-Formatting#inline-formatting)
 - LaTeX maths, inline and display, drawn as SVG through MathJax in every output. → [Math](Configuration-Lists-and-Maths#math), [Mathematical formulas](Document-Format-Inline-Formatting#mathematical-formulas)
 - Custom fonts (woff2, woff, ttf, otf) beside Google Fonts, with missing-font warnings. → [Custom fonts](Configuration-Fonts-Colors-and-Viewers#custom-fonts)
+- Figure styles per text style (`figureStyle`): old-style figures for running prose, lining for headings, tabular for table columns, proportional elsewhere, through the font's OpenType features in every output; a face without them keeps its own figures. → [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles)
 - A colour palette that re-inks the whole document from one place. → [Color Palette](Configuration-Fonts-Colors-and-Viewers#color-palette)
 
 ## Headings, styles and parts
@@ -56,6 +57,16 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 - Music scores written as notation (ABC, MusicXML, MEI, Humdrum) and engraved by Verovio at the column's width, cut into systems that run on over columns and pages; numbered music examples (Example 2.3) as resources; staff size, music font and bar numbers in the score style. → [Music Notation](Music-Notation), [Score style](Configuration-Resources#score-style)
 - `:::callout` boxes with named styles (fill, frame, title, icon marker column, their own type). Boxes nest, float to the top or bottom of a page, sit in the side column, and split across columns and pages. → [Callout styles](Configuration-Callout-Boxes#callout-styles)
 
+## Exercises
+
+- `:::exercise` blocks with the questions and their answers in the Markdown, in twelve kinds: choice, true or false, gaps and word banks, matching, sorting, ordering, scrambles, words to mark, open questions with ruled writing areas, word searches, crosswords and operations in columns. → [[Exercises]]
+- Exercise styles for the number badge, options, blanks, writing areas and activity icons; solutions after the exercise, upside down, at the end of the chapter or of the book; a teacher's edition from the same text; checks for exercises without answers. → [Exercise styles](Configuration-Exercises#exercise-styles), [Solutions](Exercises#solutions)
+- Exercises answered on screen in the HTML viewer and in both EPUB renditions (typing, ticking, dragging to join or sort, marking words), with limits for a test: checks per attempt, fresh starts, when the solution shows, a pass mark. → [Exercises in HTML and EPUB](Exercises#exercises-in-html-and-epub), [Assessment](Configuration-Exercises#assessment)
+
+## Comics
+
+- `:::page` cuts a comic page into panels with a split expression (slanted gutters, bleeds, spreads); the engine letters balloons, thoughts, captions and sound effects from the script in the book's language, so one set of pictures serves every edition. Strips for newspapers, right-to-left manga and Arabic editions, and Kindle Panel View in the fixed-layout EPUB. → [[Comics]], [Configuration](Configuration-Comics)
+
 ## Notes, references and apparatus
 
 - Footnotes (`[^id]`) at the foot of the citing column, or gathered at the end of the chapter; numbered per chapter, through the book, per page or per column, in decimal, roman or circled numbers (①). → [Footnotes](Document-Format-Notes-and-References#footnotes), [Footnotes config](Configuration-Notes-and-References#footnotes)
@@ -69,6 +80,7 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 - A document language (`locale`) that drives hyphenation, built-in strings, numerals, text direction and the language tagged in the PDF. → [Document language](Configuration-Hyphenation-and-Language#document-language), [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts)
 - Chinese (Simplified, Traditional, Hong Kong): line breaking, punctuation widths and hanging punctuation, Han–Latin spacing, the character grid, emphasis dots, proper-name and book-title marks, ruby (pinyin, zhuyin) and warichu, horizontal or vertical. → [[Chinese Layout|Chinese-Layout]], [East Asian typography](Configuration-East-Asian-Typography)
 - Arabic (Modern Standard and Classical): the bidirectional algorithm, shaping through HarfBuzz in the PDF, kashida justification, vowel marks, Arabic-Indic digits and number words, right-bound books and classical verse. → [[Arabic Layout|Arabic-Layout]]
+- Books in several languages keep general settings that every edition reads and, per language, an override with only the fields that language sets differently, merged field by field (`configVersion` 21). → [General settings and per-language overrides](Programmatic-Usage-Bundles#general-settings-and-per-language-overrides)
 - Japanese, vertical and horizontal, by JLReq and JIS X 4051: kinsoku, yakumono spacing with paragraph-start brackets, vertical forms and tate-chū-yoko, furigana (jukugo ruby, 1:2:1), sesame emphasis marks and side lines, kanbun kunten, Japanese counters (第一章), 行取り headings and 字下げ blocks, notes, a gojūon index with readings, SIST 02 citations and Aozora Bunko sources. → [[Japanese Layout|Japanese-Layout]]
 
 ## Output
@@ -77,6 +89,9 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 - **HTML**: absolutely positioned markup, with an index so a viewer patches only the blocks that changed. → [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer)
 - **PDF** (`postext-pdf`): outlines, clickable links, embedded fonts with kerning, vector SVG figures and PDF print masters, RGB, CMYK or grayscale, crop marks, and tagged PDF/UA-1 output checked with veraPDF. Runs on a worker for long books. → [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs)
 - **EPUB 3** (`postext-epub`): a fixed-layout book that keeps every printed page with real text, or a reflowable book in semantic XHTML styled from the same configuration; checked with EPUBCheck. → [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub)
+- **SCORM** (`postext-scorm`): a book, or the chapters and sections picked from it, as a SCORM 1.2 or 2004 package for a learning management system, whose exercises send their score, completion and pass or fail to the LMS. → [SCORM packages](Programmatic-Usage-HTML-Folio-and-EPUB#scorm-packages-postext-scorm)
+- **Print production**: PDF/X-1a and PDF/X-4 with an ICC output profile, black overprint and rich black, an ink limit and a preflight before the file is written. → [Print production](Configuration-Fonts-Colors-and-Viewers#print-production-config)
+- **Word**: `.docx` files read into Markdown chapters with their styles mapped and a quality report, and books written back as `.docx` with an embedded template. → [Word documents](Programmatic-Usage#word-documents-postextword)
 - **Folio** (`postext-folio`): the book in 3D, with leaves that curl and cast shadows, turned by hand or by key; paper stocks, lighting and binding are configurable. → [A 3D book](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio), [Folio viewer (config)](Configuration-Fonts-Colors-and-Viewers#folio-viewer-config)
 - **Web Worker**: `postext/worker` runs layout off the main thread with last-wins cancellation, also loaded straight from esm.sh. → [Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker)
 - **React**: `postext/react` shows a document's pages in a component. → [React](Programmatic-Usage#react)
@@ -89,9 +104,10 @@ What Postext does today (`postext` 1.50), area by area, with a link to the page 
 
 ## Tools around the engine
 
-- **Sandbox** at [postext.dev/en/sandbox](https://postext.dev/en/sandbox): a library of books, a markdown editor with source ↔ preview sync, a Design panel for every setting, a Resources panel, Canvas, PDF, Folio, HTML and EPUB previews, a Checks panel, permalinks to any page, and a phone layout. → [[Sandbox]]
-- **Cookbook**: more than a hundred complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
+- **Sandbox** at [postext.dev/en/sandbox](https://postext.dev/en/sandbox): a library of books, a markdown editor with source ↔ preview sync, a Design panel for every setting, a Resources panel, Canvas, PDF, Folio, HTML and EPUB previews, a SCORM export, a Design panel that edits the general settings or one language's override, a Checks panel, permalinks to any page, and a phone layout. → [[Sandbox]]
+- **Cookbook**: more than 170 complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
 - **Showcase books** in the Sandbox: magazines, textbooks, literary editions, an atlas, an exhibition catalogue, a classic Chinese novel, Sōseki's *Kokoro* in Japanese (vertical) and *One Thousand and One Nights* in Arabic. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
-- **The built-in guide**: a book about Postext set with Postext, in English, Spanish, Catalan, Chinese and Japanese (vertical) and Arabic (right to left).
+- **The built-in guide**: a book about Postext set with Postext, in every language of the site: Chinese and Japanese vertical, Arabic right to left.
 - **Agent skill** `postext-port`: teaches a coding agent to turn an existing publication (PDF, Word, EPUB, InDesign, LaTeX…) into a Postext project. → [[Agent Skill|Agent-Skill]]
-- **Website** in English, Spanish, Catalan, Simplified Chinese and Arabic, built to WCAG 2.2 AAA, with Markdown versions of every page for agents (`llms.txt`).
+- **Command line** `postext`: one self-contained executable per system that writes PDF, HTML, EPUB, page images and Word from a bundle or a folder, with JSON reports for scripts and agents. → [[Command Line|Command-Line]]
+- **Website** in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, built to WCAG 2.2 AAA, with Markdown versions of every page for agents (`llms.txt`) and WebMCP tools for an agent in the browser. → [[WebMCP]]

@@ -6,7 +6,7 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 132 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 174 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
 
 A recipe page shows:
 
@@ -15,15 +15,15 @@ A recipe page shows:
 - a write-up of the method, with excerpts of the real code, and the pitfalls;
 - a link that opens the recipe in the Sandbox.
 
-Recipes are grouped in ten chapters in three parts:
+Recipes are grouped in twelve chapters in three parts:
 
 | Part | Chapters |
 |---|---|
 | I · The page | Page & grid · Type & text · Headings & openers |
 | II · The book | Running heads & folios · Book structure · Boxes & notes · Figures & images · Tables |
-| III · In practice | Complete publications · Output & integration |
+| III · In practice | Complete publications · Output & integration · Comics & manga · Textbooks |
 
-They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in English and Spanish, with Catalan and Chinese translations; some recipes are in Chinese, Japanese or Arabic only.
+They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in every language of the site (English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese, Japanese and Arabic); a recipe's sample book may hold several editions, and some recipes set a Chinese, Japanese or Arabic book only.
 
 ### Writing a recipe
 

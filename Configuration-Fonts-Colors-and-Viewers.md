@@ -138,6 +138,52 @@ Once a layout exists, the panel also lists the engine's **Font fallback in the l
 
 The panel also lists **Characters drawn from another face** (`glyphFallback`): characters the text sets in a face that has no glyph for them, once per face, with the generic family that drew them (`serif`, `sans-serif`, `monospace`) when the check can tell.
 
+## Figure styles
+
+`figureStyle` asks a text style's font for one kind of figures, through the font's OpenType features: old-style figures in the running text, lining tabular figures in the tables. The field is on `bodyText`, `paragraphStyles[]`, `headings` and `headings.levels[]`, `headingStyles[]`, `tableStyle` and `tableStyles[]` (header and body cells alike), `captionStyle` (label and description, and the `captionStyle` of a resource type) and the text elements of a design (running heads, folios, the texts of an opener or a part page). In the Sandbox it is the **Figures** field of the Design panel, next to the typeface of each of those styles (**Body text → Typeface** for the body).
+
+| Value | OpenType features | Figures |
+| --- | --- | --- |
+| `'default'` | none | The font's own. Takes off the figures a style inherits. |
+| `'oldstyle'` | `onum` | Old-style figures, with ascenders and descenders like lower-case letters: running text. |
+| `'lining'` | `lnum` | Lining figures, at cap height: headings, text in capitals. |
+| `'tabular'` | `tnum` | Every figure on the same width, so the digits of a column line up. The form stays the font's. |
+| `'proportional'` | `pnum` | Each figure on its own width. The form stays the font's. |
+| `'oldstyle-tabular'` | `onum` + `tnum` | Old-style figures on one width. |
+| `'oldstyle-proportional'` | `onum` + `pnum` | Old-style figures on their own widths. |
+| `'lining-tabular'` | `lnum` + `tnum` | Lining figures on one width: tables, timetables, price lists. |
+| `'lining-proportional'` | `lnum` + `pnum` | Lining figures on their own widths. |
+
+A pair sets a form and a width. A font without the feature keeps its own figures, so check that the face has `onum` or `lnum` before relying on it. A family the host has no file of, such as a face only installed on the reader's system (the Sandbox does not fetch those), takes no figure style: its text keeps that font's own figures, in the font itself. A book that uploads files under that name gets the figures. The cuts Google Fonts and Fontsource serve often leave `onum` and `lnum` out (the latin file of Source Serif 4 keeps only `pnum` and `tnum`); with such a file, a style that asks for them keeps the font's own figures. The foundry's full files have them: upload those to get old-style or lining figures. A generic family (`serif`, `sans-serif`) takes no features. A value outside the list is reported as an unknown setting value (`unknownConfigValue`, see [Configuration warnings](#configuration-warnings)) and read as unset.
+
+```ts
+const config: PostextConfig = {
+  bodyText: { fontFamily: 'EB Garamond', figureStyle: 'oldstyle' },
+  tableStyle: { figureStyle: 'lining-tabular' },
+  paragraphStyles: [{ id: 'timetable', figureStyle: 'lining-tabular' }],
+  headings: { figureStyle: 'lining' },
+};
+```
+
+The prose sets its years and page numbers in old-style figures, and so do the captions and the lists, which take the body's family. The cells of every table and the paragraphs of the `timetable` style line their digits up in lining tabular figures. Every heading level sets lining figures in the headings' family.
+
+### Which figures a style takes
+
+- A style that takes its family from another takes its figures too. Paragraph styles, tables, captions, lists and the bodies of boxes take the body's family when they name none, so `bodyText.figureStyle` reaches all of them.
+- A style that names its own `fontFamily` sets that font's default figures, unless it also sets `figureStyle`.
+- A heading level without a `figureStyle` of its own takes `headings.figureStyle`, in its own `fontFamily` too when it names one. A heading style's `figureStyle` applies to the family of the level the style is set on.
+- A design text element names its own family (`'EB Garamond'` by default), so the body's figures do not reach a folio: set `figureStyle: 'oldstyle'` on it to match old-style text.
+- `'default'` sets the font's own figures and undoes inherited ones: `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` drops the body's old-style figures in that style.
+
+### Figures in each output
+
+The text is measured with the features, so its lines break on the same widths in the canvas preview, the HTML, the PDF and both EPUB layouts.
+
+- **Canvas preview and layout worker**: the browser declares the base family's files a second time, under a feature family name, with the `featureSettings` descriptor of `FontFace`. The name is the family and its features after `@` (`EB Garamond@onum`, `EB Garamond@lnum+tnum`), and it shows in font strings and in some warnings.
+- **HTML and EPUB** (fixed and reflowable): the base family, with `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
+- **PDF**: the base family's files are embedded and the text is laid out with the features.
+- **Command line**: Skia, the canvas `postext` draws with, sets no features. The command line registers a copy of the font whose `cmap` maps each character the features substitute, the digits, to the glyph they choose. Only single substitutions are taken; a font that reaches its figures through contextual lookups keeps its own figures there.
+
 ## Color Palette
 
 The `colorPalette` property on `PostextConfig` lets you define a reusable set of named colors and reference them from any `ColorValue` in the configuration. It is the Postext equivalent of CSS custom properties or an InDesign swatches panel: change the palette entry once, and every color that points to it updates across the document.
@@ -862,7 +908,7 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
 | `looseLineHighlight.color` | `ColorValue` | `#ff000040` | Colour of that overlay. |
 | `looseLineHighlight.threshold` | `number` | `3` | Multiplier of the normal space width above which a justified line counts as loose. The `looseLines` warning uses the same threshold. A justified line whose spaces would stretch past 3× is set ragged, so at the default the overlay and the warning find almost nothing in running text; lower it (1.5 or 2) to see lines that are loose but still justified. |
 | `pageNegative.enabled` | `boolean` | `false` | Renders a high-contrast negative overlay over the page — useful for visually auditing the overall shape of a spread (text density, column balance, whitespace) at a glance, without being distracted by glyph detail. |
-| `fitMarks` | `'all' \| 'problems' \| 'none'` | `'all'` | Which fit marks the Sandbox canvas draws over composed pages for a reader who has not chosen in the canvas toolbar: every one, only frames that do not fit and unknown looks, or none. The reader's choice wins. Since postext 1.52. |
+| `fitMarks` | `'all' \| 'problems' \| 'none'` | `'problems'` | Which fit marks the Sandbox canvas draws over composed pages for a reader who has not chosen in the canvas toolbar: every one, only frames that do not fit and unknown looks, or none. The reader's choice wins. Since postext 1.52. |
 | `fitMarksMinScale` | `number` | `1` | A frame set at this scale or larger gets no scale badge (`0.95` marks only frames under 95 %). Text and pictures are judged apart. |
 
 Each `SyncIndicatorConfig` is `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` is `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` is a minimal `{ enabled: boolean }` toggle.

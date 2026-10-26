@@ -1,15 +1,16 @@
 # Packages
 
-Postext is published as six npm packages that share one layout. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
+Postext is published as seven npm packages that share one layout. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
 
 | Package | Version | What it does |
 |---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.16 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.16 | Print-ready and accessible PDF. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.2 | EPUB 3, fixed layout or reflowable. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.5 | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.16 | Citations and bibliographies in CSL styles. |
-| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.22 | The `postext` command line, as one self-contained executable per system (also on each GitHub Release). |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.63 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.63 | Print-ready and accessible PDF. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.49 | EPUB 3, fixed layout or reflowable. |
+| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.1 | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.52 | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.63 | Citations and bibliographies in CSL styles. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.63 | The `postext` command line, as one self-contained executable per system (also on each GitHub Release). |
 | `postext-sandbox` | — | The Sandbox editor as a React component (used by postext.dev, not published to npm). |
 | `@postext/typescript-config` | — | Shared TypeScript settings (internal). |
 
@@ -23,7 +24,7 @@ The core. Enriched markdown and a configuration in, a laid-out `VDTDocument` out
 
 | Entry | Contents |
 |---|---|
-| `postext` | `buildDocument`, the canvas renderer (`renderPage`, `renderPageToCanvas`, `renderToCanvas`), the HTML renderer (`renderToHtml`, `renderToHtmlIndexed`), the parser, defaults and resolvers for every configuration section, the math engine, hyphenation, warnings, outlines, bundles (re-exported) and the citation engine registry. |
+| `postext` | `buildDocument`, the canvas renderer (`renderPage`, `renderPageToCanvas`, `renderToCanvas`), the HTML renderer (`renderToHtml`, `renderToHtmlIndexed`), the parser, defaults and resolvers for every configuration section, the math engine, hyphenation, warnings, outlines, bundles (re-exported), the citation engine registry, the exercise runtime (`attachExercises`, `EXERCISE_SCRIPT`), figure styles and the configuration layers of a book in several languages (`mergeConfigLayers`, `leastConfigOverride`, `commonConfig`). |
 | `postext/worker` | `createLayoutWorker()`: layout on a Web Worker with last-wins cancellation and font transfer. |
 | `postext/worker/entry` | The worker script itself, for bundlers that need its URL. |
 | `postext/bundle` | `.postext` files: `openBundle`, `createBundle`, `buildBundle`, font and image adapters, the zip codec and configuration migrations (`migrateConfig`, `CONFIG_VERSION`). |
@@ -57,6 +58,12 @@ Writes a book as EPUB 3.3, in the browser or in Node: a fixed layout (`pre-pagin
 
 Peer: `postext`. Source: [`packages/postext-epub`](https://github.com/drnachio/postext/tree/develop/packages/postext-epub). Guide: [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub).
 
+## `postext-scorm`
+
+Writes a book, or the chapters and sections picked from it, as a SCORM 1.2 or SCORM 2004 (4th edition) package: the zip Moodle, Canvas, Blackboard and most learning management systems import as a course. The content is `postext-epub`'s, fixed pages or reflowable text, as HTML5; each SCO has a launch page with a small player, and the exercises send their score, completion, pass or fail and each answer as an interaction. Runs in the browser or in Node.
+
+Exports `renderToScorm(docs, options)`, `scormTree`, `scormOrganization`, `treeLeaves`, `scormLeaves`, `manifestXml`, `cutDocument`. Dependency: `fflate`. Peers: `postext`, `postext-epub`. Source: [`packages/postext-scorm`](https://github.com/drnachio/postext/tree/develop/packages/postext-scorm). Guide: [SCORM packages](Programmatic-Usage-HTML-Folio-and-EPUB#scorm-packages-postext-scorm).
+
 ## `postext-folio`
 
 Shows a laid-out document, or any set of page images, as a book whose leaves curl and cast shadows in three.js. Left- and right-bound books, paper stocks, lighting, tilt; pages are painted on demand around the open spread.
@@ -81,12 +88,12 @@ The `postext` command: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `import
 
 ## `postext-sandbox`
 
-The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
+The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design and Resources panels, Canvas / PDF / Folio / HTML / EPUB previews, the SCORM export, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
 
 ---
 
 ## Versions and releases
 
-- `postext`, `postext-pdf`, `postext-citeproc` and `postext-cli` share a version number (the command line carries the engine it was built with); `postext-epub` and `postext-folio` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
+- `postext`, `postext-pdf`, `postext-citeproc` and `postext-cli` share a version number (the command line carries the engine it was built with); `postext-epub`, `postext-scorm` and `postext-folio` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
 - Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm, builds the command-line executables (tested on Linux, Alpine, macOS and Windows and attached to the GitHub Release) and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
 - `.postext` bundles and stored configurations carry a `configVersion`; `migrateConfig` keeps books written by older releases laying out as they did.

@@ -139,4 +139,4 @@ const night = pickPanelStyle(resolved, 'night');   // a named panel style, else 
 
 ---
 
-← [Configuration: callout boxes](Configuration-Callout-Boxes) · [Configuration: composed pages](Configuration-Composed-Pages) →
+← [Configuration: exercises](Configuration-Exercises) · [Configuration: composed pages](Configuration-Composed-Pages) →

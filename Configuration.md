@@ -1,12 +1,12 @@
 # Postext Configuration
 
-> What a Postext configuration is, and where each group of settings is explained in the nineteen pages of the reference
+> What a Postext configuration is, and where each group of settings is explained in the twenty pages of the reference
 
 *Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This page opens the reference for every setting that controls how your pages look. One group of settings holds all the choices: page size, number of columns, fonts, text size, headings, boxes, colours and more. You only write the settings you want to change, because each one starts with a sensible value. The reference is split into nineteen pages. The list on this page links every section, so jump to the part you need.
+This page opens the reference for every setting that controls how your pages look. One group of settings holds all the choices: page size, number of columns, fonts, text size, headings, boxes, colours and more. You only write the settings you want to change, because each one starts with a sensible value. The reference is split into twenty pages. The list on this page links every section, so jump to the part you need.
 
 **Every layout decision in Postext is driven by a single configuration object.**
 
@@ -27,7 +27,7 @@ For an overview of how the engine processes this configuration, see the [Archite
 
 ## Index
 
-The reference is split into nineteen pages. Each group below is one page, followed by the sections it holds.
+The reference is split into twenty pages. Each group below is one page, followed by the sections it holds.
 
 **[Page and layout](Configuration-Page-and-Layout)**
 
@@ -97,6 +97,10 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 - [Callout styles](Configuration-Callout-Boxes#callout-styles) — boxed notes, tips and objectives for `:::callout` containers.
 
+**[Exercise settings](Configuration-Exercises)**
+
+- [Exercise styles](Configuration-Exercises#exercise-styles) — `exerciseStyles`: the number badge, instruction type, option labels, blanks, writing areas, grids, long division and answers' colour of `:::exercise` blocks. [Book settings](Configuration-Exercises#book-settings) — `exercises`: the teacher's edition, where solutions print, the shuffle seed and the screen editions. The guide is [Exercises](Exercises).
+
 **[Comics settings](Configuration-Comics)**
 
 - [Comics](Configuration-Comics#comics) — `comics`: the frame and gutters of comic pages, panel styles, lettering, balloon styles and the cast. The guide is [Comics](Comics).
@@ -109,6 +113,7 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 - [Units and colors](Configuration-Fonts-Colors-and-Viewers#units-and-colors) + [Color palette](Configuration-Fonts-Colors-and-Viewers#color-palette) — `Dimension`, `ColorValue`, named colors.
 - [Custom fonts](Configuration-Fonts-Colors-and-Viewers#custom-fonts) — declare user-uploaded font families alongside Google Fonts.
+- [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles) — `figureStyle`: old-style, lining, tabular or proportional figures per text style, from the font's OpenType features.
 - [HTML viewer](Configuration-Fonts-Colors-and-Viewers#html-viewer) — target column width and line-breaking for the HTML backend.
 - [Canvas viewer](Configuration-Fonts-Colors-and-Viewers#canvas-viewer) — `canvasViewer`: the space between the two pages of a pair and between one row and the next in the Sandbox's Canvas.
 - [PDF generation (config)](Configuration-Fonts-Colors-and-Viewers#pdf-generation-config) — outlines, accessible (tagged) output, forced colour space for the PDF backend.
@@ -127,11 +132,12 @@ The reference is split into nineteen pages. Each group below is one page, follow
 
 - [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs) — `postext-pdf`: font providers, CJK fonts, workers and print-ready files.
 
-**[HTML, Folio and EPUB](Programmatic-Usage-HTML-Folio-and-EPUB)**
+**[HTML, Folio, EPUB and SCORM](Programmatic-Usage-HTML-Folio-and-EPUB)**
 
 - [Integrating the HTML viewer](Programmatic-Usage-HTML-Folio-and-EPUB#integrating-the-html-viewer) and [Generating PDFs](Programmatic-Usage-PDF#generating-pdfs) — end-to-end recipes.
 - [A 3D book (`postext-folio`)](Programmatic-Usage-HTML-Folio-and-EPUB#a-3d-book-postext-folio) — the laid-out document as a printed book lying open on a desk, with leaves the reader turns.
 - [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub) — fixed-layout and reflowable EPUB 3 files from the same layout, and checking them with EPUBCheck.
+- [SCORM packages](Programmatic-Usage-HTML-Folio-and-EPUB#scorm-packages-postext-scorm) — chapters and sections as SCOs for a learning management system, with exercises that report their scores.
 
 **[.postext bundles](Programmatic-Usage-Bundles)**
 

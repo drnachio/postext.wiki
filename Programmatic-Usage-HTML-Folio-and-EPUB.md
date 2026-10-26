@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-22). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-26). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Integrating the HTML viewer
 
@@ -175,6 +175,7 @@ The example above is intentionally flat. Production integrations usually add:
 - **Incremental patching** — `renderToHtmlIndexed` returns `pages[i].blocks`, each with a stable `id` and the block's outer HTML. When only a few blocks differ between two renders you can replace those block wrappers in place instead of rebuilding `innerHTML`.
 - **Overlays** — layering an absolutely-positioned SVG on top of each `.pt-page` for cursors, selections, or baseline grids.
 - **Links** — the words of a Markdown link are wrapped in `<a href="…" rel="noopener noreferrer">`, which takes the text colour and has no underline; see [Document format › Links](Document-Format-Inline-Formatting#links). In an editor-like viewer, intercept clicks on `a[href]` that do not start with `#` and open them in a new tab (`:ref` anchors link within the document).
+- **Answerable exercises** — the HTML of a document with `:::exercise` blocks carries their records in a `<script type="application/json" class="pt-exercises">` and no code to answer them: the page that shows it attaches the controls. Once the markup is in place, call `attachExercises(root, options?)` from `postext` on the element (or shadow root) that holds it, and call the function it returns before you replace the markup. `attachExercises` lays the inputs, toggles and the Check, Show solution and Try again bar over the pages and adds its own stylesheet. `storageKey` names the book and chapter the answers are kept under, `store` keeps them somewhere other than `localStorage` (anything with `getItem`, `setItem` and `removeItem`), and `onResult(result)` hears every check, fresh start and solution shown, with the score (`right` of `total`) and each graded answer. A host that patches blocks from `renderToHtmlIndexed` passes the index's `exercises` as `data`. `EXERCISE_SCRIPT` is the same code as a standalone script, for an HTML file with no host page to call it. See [Exercises in HTML and EPUB](Exercises#exercises-in-html-and-epub).
 - **Single-ink pictures** — with `diagramStyle.singleInk` on, SVG `<img>`s get a CSS filter unless you pass `singleInk: false` for URLs that are already recoloured; see [Single ink on canvas and in HTML](Configuration-Resources#single-ink-on-canvas-and-in-html).
 - **Composed and comic pages on a print leaf** — on a page a screen wide and a scroll tall, a frame anchored to the foot of a composed page (`::::page{template}`) would stand at the foot of the scroll. Pass `composedViewerLeaf: { width, height, margins? }` (the print page's size and margins) in the configuration you lay out, and each composed page is laid out on a page of that size, keeping its print geometry, for you to scale to the screen (since postext 1.47); `comics.viewerLeaf` does the same for comic pages, scaled to `fitWidth` px (see [Comics](Configuration-Comics)). Both are for hosts: the Sandbox's HTML viewer sets them, and they are never saved with a document.
 
@@ -350,6 +351,75 @@ Both renditions carry EPUB Accessibility 1.1 metadata (access modes, features su
 ### Checking a file with EPUBCheck
 
 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) is the reference validator for EPUB; ebook stores check the files they receive with it. With it installed (`brew install epubcheck`, or the Java release), `epubcheck book.epub` lists errors, warnings and usage notes; the usage notes that Postext's output raises (`CSS-028`, `OBS-001`, `HTM_062`) are informational. In the Postext repository, `pnpm --filter postext-epub epubcheck` checks the test suite's sample books, `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` lays out one `.postext` file or preset folder and checks both renditions, and `pnpm --filter postext-epub validate` runs the whole matrix of books (the guide, the showcase presets, Chinese, Arabic and Cookbook books), each of which passes with no errors or warnings.
+
+## SCORM packages (`postext-scorm`)
+
+`postext-scorm` writes a book, or the chapters and sections picked from it, as a SCORM package: the zip a learning management system (Moodle, Canvas, Blackboard, SCORM Cloud and most others) imports as a course. The content is the EPUB writer's, fixed pages or reflowable text, as HTML5 pages; each part the LMS tracks has a small player around it, and the exercises in it send their score, completion and pass or fail to the LMS. It is the writer behind the sandbox's **SCORM** tab.
+
+```bash
+npm install postext postext-epub postext-scorm
+```
+
+`postext` and `postext-epub` are peer dependencies: upgrade the three together.
+
+### Writing a package
+
+```ts
+import { openBundle, buildBundle } from 'postext';
+import { renderToScorm, scormTree, scormOrganization, treeLeaves } from 'postext-scorm';
+
+const bundle = await openBundle(fileBytes);
+const docs = buildBundle(bundle);
+
+// The book's spine: chapters and their headings down to the third level.
+const tree = scormTree(bundle.chapters.map((c) => ({ markdown: c.markdown, title: c.title })));
+// Chapter 1 whole, and two sections of chapter 2.
+const picked = new Set([tree[0]!, tree[1]!.children[0]!, tree[1]!.children[2]!].flatMap(treeLeaves).map((n) => n.id));
+
+const zip = await renderToScorm(docs, {
+  version: '1.2',
+  layout: 'fixed',
+  items: scormOrganization(tree, picked),
+  metadata: { title: 'Lantern', language: 'en' },
+  fonts, resourceBytes, // as for renderToEpub
+});
+```
+
+- **`renderToScorm(docs, options): Promise<Uint8Array>`** writes the zip. `docs` are the chapter documents `renderToEpub` takes. `options` is `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`; `metadata`, `fonts`, `svgFonts`, `resourceBytes` and `cover` are the EPUB writer's.
+- **`version`**: `'1.2'` or `'2004'` (SCORM 2004 4th edition). Every LMS takes SCORM 1.2. SCORM 2004 keeps completion and success apart, gives a scaled score and keeps up to 64,000 characters of saved answers where SCORM 1.2 keeps 4,096; pick it when the LMS takes it and those matter.
+- **`layout`**: `'fixed'`, every printed page fitted to the window, or `'reflowable'`, the text set again for the window, as in [Fixed layout and reflowable](#fixed-layout-and-reflowable).
+- **`items`**: the organization the LMS shows, a tree of `{ title, doc?, range?, children? }`. An item with `children` groups them; one without is a SCO, a part the LMS launches, tracks and grades on its own: chapter `doc` whole, or the `range` of it (`{ start, end? }`, offsets in the chapter's Markdown as written, front matter included). Without `items`, each chapter is a SCO.
+- **`scormTree(chapters, config?)`** lists the chapters and their headings of levels 1 to 3, each with the range it stands for: from its line to the next heading of its level or above. The first heading under a chapter or a heading takes the text before it too, so a chapter's title and opening paragraphs go with its first section. **`scormOrganization(tree, picked)`** turns a set of picked leaf ids into `items`: a node picked whole is one SCO, a node picked in part groups the items of its children. `treeLeaves(node)` and `pickState(node, picked)` (`'all'`, `'some'`, `'none'`) help a tree with checkboxes.
+- **`passingScore`**: the percentage of graded answers right that passes, over the documents' `exercises.digital.passingScore`. `0` or none: no pass or fail.
+
+### What the package holds
+
+| Path | What it is |
+| --- | --- |
+| `imsmanifest.xml` | The manifest: the organization, one resource per SCO and one shared resource (styles, fonts, pictures, scripts) every SCO depends on. |
+| `sco-1.html`, `sco-2.html`… | A launch page per SCO: the player and the LMS adapter, with the list of its documents. Without scripts it is a list of links. |
+| `content/` | The EPUB writer's content documents, styles, fonts and pictures. |
+| `player/` | The player's script and style sheet. |
+| `*.xsd` | The IMS and ADL schemas the manifest names. |
+
+A fixed SCO holds every printed page its part touches, so a page two parts share shows in both. A reflowable SCO holds exactly the part's text, cut at its headings. Links from one SCO's pages to another's are taken out, since an LMS tracks a SCO by what it opens. The player shows one document at a time, with ← and → (or Page Up and Page Down on fixed pages), the SCO's contents and the position; a right-bound book turns its pages leftwards.
+
+### What reaches the LMS
+
+The player finds the LMS's API the way SCORM asks (`API` for SCORM 1.2, `API_1484_11` for SCORM 2004, up the chain of parent windows, then the opener's) and reports:
+
+- **Score.** An exercise counts its last check: graded slots right out of graded slots, the score its bar shows. A SCO's score is the sum of right slots over the sum of graded slots of its exercises, so a twenty-cell crossword weighs more than a true or false; an exercise never checked counts nothing right. SCORM 1.2 gets it as a percentage (`cmi.core.score.raw`, from 0 to 100); SCORM 2004 as a fraction (`cmi.score.scaled`) with the slots as `raw` and `max`. An exercise belongs to the part its fence lies in: only that SCO counts it, even where its page also shows in a neighbouring SCO.
+- **Completion.** A SCO is completed once all its pages or documents have been shown and every exercise it counts has been checked (or has no checks left). Until then it is incomplete, and the LMS keeps the reader's place for the next visit.
+- **Success.** With a passing score, a completed SCO is passed or failed against it. The manifest carries it (`adlcp:masteryscore` in SCORM 1.2, a primary objective with `minNormalizedMeasure` in SCORM 2004), and the player takes the value the LMS hands back, so an LMS that sets its own wins.
+- **Interactions.** Each check writes the exercise as an interaction: an id from its anchor or number, a type from its kind (`true-false`, `choice`, `fill-in`, `other`), the reader's response, the right one, the result and a weighting of its graded slots; SCORM 2004 adds a description and keeps one interaction per exercise, SCORM 1.2 adds one per check.
+- **Rollup.** SCORM 2004 weighs each SCO's measure by its graded slots in the manifest, so the course's score is every right slot over every graded slot. SCORM 1.2 has no rollup of its own: the LMS's grading method decides (Moodle offers the highest, the average or the sum of the SCOs' scores).
+- **Answers.** They go in `cmi.suspend_data` with the checks and fresh starts used, so the limits of an attempt ([Assessment](Configuration-Exercises#assessment)) hold across visits and devices. Past SCORM 1.2's 4,096 characters, the counts still go to the LMS and the answers stay in the reader's browser.
+
+Opened outside an LMS (the launch page alone, or the package on a web server), the player finds no API: the book reads the same and the exercises keep their answers in the browser, as an HTML or EPUB book's do.
+
+### Checking a package
+
+The test suite validates both versions' manifests against the IMS and ADL schemas with `xmllint`. To try a package, import the zip into an LMS (Moodle's SCORM activity takes both versions) or into [SCORM Cloud](https://cloud.scorm.com/). A local stand-in also works: [scorm-again](https://github.com/jcputney/scorm-again) provides the SCORM 1.2 and 2004 APIs in a page that frames the launch page, and rejects a value the data model does not allow.
 
 ---
 

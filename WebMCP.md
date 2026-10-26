@@ -1,8 +1,8 @@
 # WebMCP: an agent at work in the Sandbox
 
-> What an AI agent in the browser can do with the Sandbox through its 41 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
+> What an AI agent in the browser can do with the Sandbox through its 53 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
 
-*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-10-23). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -18,7 +18,7 @@ picture of page 12, sets `bodyText.fontSize` to 10.5 pt, sees that the chapter
 went from 18 to 19 pages, and puts it back. It does what you do by eye, and
 it does it with your book, in your browser.
 
-There are 41 tools whose names start with `sandbox_`, registered while the
+There are 53 tools whose names start with `sandbox_`, registered while the
 Sandbox is on screen, and 8 tools of the site, `site_*`, on every page of
 postext.dev. This page sorts them by what you would ask an agent to do, and
 gives the call for each one.
@@ -34,7 +34,7 @@ finds them there. Nothing has to be installed or set up on the Postext side.
 WebMCP is still a draft. Chrome offers it as an origin trial, and behind the
 flag `chrome://flags/#enable-webmcp-testing`. The tools follow the page: on
 the home page or in the docs the agent has the `site_*` tools; once the
-Sandbox is on screen, the 41 `sandbox_*` tools appear as well.
+Sandbox is on screen, the 53 `sandbox_*` tools appear as well.
 
 ### In any other browser: `window.postextWebMcp`
 
@@ -299,6 +299,31 @@ configuration in place of the book's, such as a `postext-config.json` export.
 `sandbox_reset_to_original` with `part: "config"` puts back the design the
 book started from.
 
+A book in several languages has general settings that every edition reads, and
+each edition keeps the fields it sets itself (see [General settings and
+per-language overrides](Programmatic-Usage-Bundles#general-settings-and-per-language-overrides)).
+`sandbox_get_config` and `sandbox_set_config` take `scope`: `"all"` reads or
+writes the general settings, `"edition"` the edition on screen. Left out, it
+is the scope the Design panel is in. In such a book `sandbox_get_config`
+answers with `scope` and `ownFields`, the paths the edition on screen sets
+itself:
+
+```jsonc
+// sandbox_set_config
+{ "scope": "all", "changes": [{ "path": "bodyText.fontSize", "value": "10.5pt" }] }
+```
+
+```json
+{ "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
+```
+
+A write to the general settings reaches every edition that does not set the
+field itself. `keptBy` names the languages that do, and keep their value. To
+change them too, open each one (`sandbox_open_book` with `language`) and write
+the path with `scope: "edition"`: a value equal to the general one stops being
+the edition's own. In a book in one language `scope: "all"` is refused, since
+all its settings are its own.
+
 Fonts are settings too: `sandbox_list_fonts` with `search: "Garamond"` finds
 families in the open catalogue, and writing the name into a `fontFamily`
 setting loads it.
@@ -314,6 +339,8 @@ position and extends the kept style (`extends`), so its boxes stay where they
 are; the answer lists it as `keptForTheirPlace`. `keepPlaces: false` merges it
 away, and its boxes move.
 Its answer gives `undoSteps`: one per chapter rewritten and one for the styles, which `sandbox_undo` takes back, the styles first.
+
+Renaming or removing a named item changes more than its own entry, so these actions have tools of their own that work the way the Design panel does. `sandbox_rename_design_item` gives a style, a look, a page template, a frame or group of a template, or a comics balloon style, cast member or panel style a new id. Everything that names the item follows: `:::callout` fences, `::::page` fences, the slot names of the pages, picture anchors and `::label` lines, the tables and scores that use a style, and the cast. `sandbox_remove_design_item` removes an item the way the panel does: the styles based on a removed box style take its look, and the settings that used a palette colour keep that colour, no longer linked to the palette. `sandbox_language_defaults` lists the Chinese, Japanese or Arabic defaults of Design › Text, and applies them with `apply: true`. `sandbox_print_profile` uploads or removes the custom ICC profile of the Print section. `sandbox_save_layout_as_template` turns a laid composed page into a new page template. Setting `layout.bitmapResolution` to `"file"` also reads the resolution stored in each existing bitmap file.
 
 ### Edit the text
 
@@ -479,12 +506,14 @@ What the agent changes, you see. To point you at something:
 ```
 
 `sandbox_set_view` also chooses the viewer (`canvas`, `pdf`, `folio`, `html`,
-`epub`), the Content or Design mode (`mode`), the side panel, chapter or whole book, zoom, the reader's type size,
-the print preview and the Design panel's group. `sandbox_go_to_page` turns
+`epub`, `scorm`), the Content or Design mode (`mode`), the side panel, chapter or whole book, zoom, the reader's type size,
+the print preview and the Design panel's group, and on the SCORM tab the
+content (`scormLayout`), the version (`scormVersion`) and the chapters and
+sections the package takes (`scormPick`, ids from the tab's `contents`). `sandbox_go_to_page` turns
 pages by `step`, `page`, `position`, a `text` passage, an `anchor` or an
 EPUB's `contents` entry. `sandbox_run_viewer` presses a toolbar button:
-`regenerate` writes the PDF or EPUB again and waits for it, `print` opens the
-print dialog for you to confirm, `download` saves the PDF or the EPUB, and
+`regenerate` writes the PDF, EPUB or SCORM package again and waits for it, `print` opens the
+print dialog for you to confirm, `download` saves the PDF, the EPUB or a fresh SCORM package, and
 `play_video` and `stop_video` play and stop a video on a page.
 
 ### Comic pages

@@ -159,6 +159,7 @@ const config: PostextConfig = {
 | `bodyFontSize` | `Dimension` | body text size | Font size for body cells. |
 | `bodyColor` | `ColorValue` | body text color | Text color for body cells. |
 | `headerFontFamily` | `string` | body text font | Font family for header cells. |
+| `figureStyle` | `FigureStyle` | those of the cells' family | The figures of every cell, header and body: `'lining-tabular'` lines the digits of a column up. Unset, the cells take the body's figures with the body's family. A named table style can set its own. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
 | `headerFontSize` | `Dimension` | body text size | Font size for header cells. |
 | `headerColor` | `ColorValue` | body text color | Text color for header cells. |
 | `headerBold` | `boolean` | `true` | Render header cells in bold. |
@@ -337,6 +338,7 @@ const config: PostextConfig = {
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `fontFamily` | `string` | body text font | Caption font family (label and description). |
+| `figureStyle` | `FigureStyle` | those of its family | The figures of the label and the description. Unset, a caption in the body's family takes the body's figures. A resource type's `captionStyle` can set its own. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
 | `fontSize` | `Dimension` | body text size | Caption font size (label and description). |
 | `color` | `ColorValue` | body text color | Description text color. |
 | `align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'left'` | Horizontal alignment of the caption lines. `'justify'` spreads every line but the last to the full width. On a caption bar the lines align inside its padding; a side caption aligns within its own width. |

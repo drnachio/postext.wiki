@@ -307,4 +307,4 @@ In the VDT the band's elements are design blocks on the frame's `designOverlay`,
 
 ---
 
-← [Configuration: paragraph, chip, code and heading styles, parts](Configuration-Styles) · [Configuration: comics](Configuration-Comics) →
+← [Configuration: paragraph, chip, code and heading styles, parts](Configuration-Styles) · [Configuration: exercises](Configuration-Exercises) →
