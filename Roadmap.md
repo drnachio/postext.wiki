@@ -40,6 +40,7 @@ No programme is under way right now. Open requests are the [issues](https://gith
 - ✅ Japanese typesetting, vertical and horizontal ([#440](https://github.com/drnachio/postext/issues/440))
 - ✅ Music notation engraved by Verovio: scores in the text and numbered music examples ([#1178](https://github.com/drnachio/postext/issues/1178))
 - ✅ Figure styles per text style: old-style, lining, tabular, proportional ([#1237](https://github.com/drnachio/postext/issues/1237))
+- ✅ Printed link addresses: inline URLs, link notes and QR codes ([#1302](https://github.com/drnachio/postext/issues/1302))
 - ✅ General settings with per-language overrides for books in several languages ([#1209](https://github.com/drnachio/postext/issues/1209))
 
 ### Output and tools

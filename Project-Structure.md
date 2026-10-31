@@ -60,18 +60,21 @@ The main folders of [`packages/postext/src`](https://github.com/drnachio/postext
 | `parse/` | Markdown, directives, inline marks, citations and index marks to content blocks. |
 | `measure/` | Text measurement through Pretext, rich text, hyphenation hooks, the measurement cache. |
 | `knuthPlass/` | Line breaking. |
-| `pipeline/` | `build.ts` (the orchestrator) and the passes: placement, floats, tables, callouts, footnotes, balancing, outlines, citations. |
+| `pipeline/` | `build.ts` (the orchestrator, over `build/`) and the passes in folders by topic: `blocks/`, `floats/`, `columns/`, `callouts/`, `references/` (footnotes, citations, link notes), `resources/`, `pages/`, `sections/`, `composedPages/`. |
 | `defaults/` | Defaults, resolvers and strippers for each configuration section. |
 | `design/` | Header, footer and opener design slots. |
 | `table/` | Table models and editing helpers. |
 | `math/` | MathJax integration. |
 | `citations/` | The citation engine registry and BibTeX reader. |
 | `exercises/` | `:::exercise` blocks: the model, their expansion into boxes, chips and drawings, and the runtime that makes them answerable in HTML and EPUB. |
-| `canvas-backend/`, `html-backend.ts` | The two built-in renderers. |
+| `canvas-backend/`, `html-backend/` | The two built-in renderers. |
+| `paint/` | What every renderer paints the same way: column clips and rules, crop marks, line ink, a link note's QR code. |
+| `checks/` | Configuration warnings, contrast, loose lines and print preflight. |
+| `composed/`, `comics/`, `music/`, `word/` | Composed pages, comic pages, music notation (Verovio) and Word import and export. |
 | `bundle/` | `.postext` files. |
 | `worker/` | The layout worker and its client. |
 | `react/` | `postext/react`. |
-| `types.ts`, `vdt.ts` | Configuration and content types; the Virtual Document Tree. |
+| `types.ts`, `vdt.ts` | Configuration and content types (in `types/`, by topic) and the Virtual Document Tree (in `vdt/`), re-exported from one module each. |
 
 ## Tech stack
 

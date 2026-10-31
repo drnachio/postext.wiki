@@ -4,13 +4,13 @@ Postext is published as seven npm packages that share one layout. `postext` lays
 
 | Package | Version | What it does |
 |---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.63 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.63 | Print-ready and accessible PDF. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.49 | EPUB 3, fixed layout or reflowable. |
-| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.1 | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.52 | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.63 | Citations and bibliographies in CSL styles. |
-| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.63 | The `postext` command line, as one self-contained executable per system (also on each GitHub Release). |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.65 | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.65 | Print-ready and accessible PDF. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.51 | EPUB 3, fixed layout or reflowable. |
+| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.3 | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.54 | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.65 | Citations and bibliographies in CSL styles. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.65 | The `postext` command line, as one self-contained executable per system (also on each GitHub Release). |
 | `postext-sandbox` | — | The Sandbox editor as a React component (used by postext.dev, not published to npm). |
 | `@postext/typescript-config` | — | Shared TypeScript settings (internal). |
 

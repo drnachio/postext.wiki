@@ -58,7 +58,7 @@ The Sandbox library opens with these books. Each is a `.postext` bundle in [`app
 | *こころ · Kokoro* | ja | Natsume Sōseki's 1914 novel set vertically and bound on the right after the Iwanami first edition, with the cover, endpapers and title page Sōseki designed, three of his paintings and furigana over the harder words. |
 | *ألف ليلة وليلة · One Thousand and One Nights* | ar | The Bulaq text, bound on the right, with a double-ruled frame and Sani ol-Molk's watercolours. |
 
-The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, Chinese and Japanese (set vertically) and Arabic (right to left).
+The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese and Japanese (set vertically) and Arabic (right to left). It covers every feature and each edition is squared page by page.
 
 ### How they are built
 

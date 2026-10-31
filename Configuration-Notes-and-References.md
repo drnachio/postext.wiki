@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-notes-references-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-notes-references-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-notes-references), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-notes-references-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-notes-references-en.mdx) (updated 2026-10-31). Read it on [postext.dev](https://postext.dev/en/docs/configuration-notes-references), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Footnotes
 
@@ -250,6 +250,65 @@ interface CitationsConfig {
 | `bibliography.doi` | `'link' \| 'text' \| 'hide'` | `'link'` | DOIs and URLs as links, as plain text, or left out. |
 | `bibliography.includeUncited` | `boolean` | `false` | List every reference, cited or not (like `nocite: "@*"`). |
 | `bibliography.groupByLanguage` | `boolean` | `false` | Works in Chinese, Japanese and Korean first, then the others. Author-date and author-page styles only: a numbered list keeps the order of its numbers. |
+
+## Links in print
+
+The `links` property decides what a printed page shows of the address behind a link written `[text](https://…)`. The link stays clickable in every output that can follow it (the Sandbox canvas, the PDF, HTML, EPUB, SCORM and Folio); on paper only its text would show, so the reader would not know where it goes. How links are written is described in [Document format](Document-Format-Notes-and-References#links-in-print). Since postext 1.65.
+
+```ts
+interface LinksConfig {
+  print?: 'none' | 'inline' | 'notes'; // Nothing, the address in parentheses, or a note.
+  show?: 'url' | 'qr' | 'both';        // print: 'notes': what the note prints.
+  urlDisplay?: 'full' | 'short';       // short: no https://, no leading www., no trailing /.
+  repeat?: 'every' | 'first';          // first: an address noted earlier in the chapter reuses that note.
+  visibleUrls?: 'skip' | 'note';       // A link whose text is its own address.
+  qr?: {
+    size?: Dimension;                  // Side of the code with its quiet zone.
+    errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+    quietZone?: number;                // Light modules around the code (0–8).
+    color?: ColorValue;                // The note colour when unset.
+    side?: 'start' | 'end';            // Where the code stands beside the note's lines.
+    gap?: Dimension;                   // Space between the code and the lines; em is the note size.
+  };
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `print` | `'none' \| 'inline' \| 'notes'` | `'none'` | `'none'` prints the link text alone, as the screen shows it. `'inline'` adds the address in parentheses after the link text, in the emphasis of the text around it; the address is itself a link and breaks as a URL does. `'notes'` adds a note marker after the link text and sets a note that prints the address, a QR code or both (`show`). Link notes are footnotes: they share the numbers of the notes written with `[^id]` and follow `footnotes.placement`, `numbering`, `numberFormat` and the note style. |
+| `show` | `'url' \| 'qr' \| 'both'` | `'url'` | With `print: 'notes'`: the address, a QR code that opens it, or both. With a code, the note's lines run beside it and the note is at least as tall as the code. Vertical text prints the address without a code. |
+| `urlDisplay` | `'full' \| 'short'` | `'full'` | How the address is written. `'short'` drops `https://` or `http://`, a leading `www.` and a trailing `/`: `https://www.example.com/` prints `example.com`. The link keeps the full address. |
+| `repeat` | `'every' \| 'first'` | `'every'` | With `print: 'notes'`: every link takes a note of its own, or (`'first'`) a link to an address that an earlier link of the same chapter already noted prints that note's number and adds no note. The count starts again at each level-1 heading. |
+| `visibleUrls` | `'skip' \| 'note'` | `'skip'` | A link whose text is already its address, `[https://example.com](https://example.com)`. `'skip'` leaves it as it is, except that with `show: 'qr'` or `'both'` it still takes a note for the code. `'note'` treats it like any other link. |
+| `qr.size` | `Dimension` | `15mm` | Side of the code, quiet zone included. The code never takes more than 40 % of the column. Keep each module at least a third of a millimetre wide so a phone camera reads it: a long address needs more modules, so a larger code. |
+| `qr.errorCorrection` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | Error-correction level. The encoder raises it when the address leaves room for a higher level at the same number of modules. |
+| `qr.quietZone` | `number` | `1` | Light modules around the code, 0 to 8. One is enough on the page: the paper of the note and the gap beside the code complete it. |
+| `qr.color` | `ColorValue` | note colour | Colour of the dark modules, `footnotes.color` when unset. Keep it dark against the paper. |
+| `qr.side` | `'start' \| 'end'` | `'end'` | Where the code stands beside the note's lines: at the end of the line (the right in left-to-right text) or at its start. The code is set level with the note's first line. |
+| `qr.gap` | `Dimension` | `1em` | Space between the code and the note's lines; `em` is the note size. |
+
+A print edition that sends readers to the web with a code and a short address:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'both',
+  urlDisplay: 'short',
+  repeat: 'first',
+  qr: { size: { value: 18, unit: 'mm' } },
+}
+```
+
+- **Which links.** Only `http:` and `https:` addresses. A `mailto:`, a `tel:` and a link to a place in the book print as they are. Postext reads `<https://…>` and a bare address as plain text, already visible, so they get nothing.
+- **Where.** Paragraphs, list items, blockquotes and the text of boxes. Headings (their text goes to the contents and the running heads) and bibliography entries (whose DOIs and URLs follow `citations.bibliography.doi`) are left alone. A link inside a footnote gets its address in parentheses, whatever `print` says, since a note cannot carry a note of its own.
+- **One configuration per edition.** A publisher usually keeps `print: 'none'` in the digital edition and sets `print: 'notes'` with `show: 'both'` in the print edition's config; the Markdown is the same in both.
+- **PDF.** The code is drawn as vectors and is a link to the address. A tagged PDF sets it as a `Figure` inside a `Link`, with the address as its alternative text.
+
+The resolver and the stripper work as in the other sections:
+
+```ts
+import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, stripLinksDefaults } from 'postext';
+```
 
 ## Table of contents
 

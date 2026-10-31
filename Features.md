@@ -1,6 +1,6 @@
 # Features
 
-What Postext does today (`postext` 1.63), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
+What Postext does today (`postext` 1.65), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
 
 ---
 
@@ -71,6 +71,7 @@ What Postext does today (`postext` 1.63), area by area, with a link to the page 
 
 - Footnotes (`[^id]`) at the foot of the citing column, or gathered at the end of the chapter; numbered per chapter, through the book, per page or per column, in decimal, roman or circled numbers (①). → [Footnotes](Document-Format-Notes-and-References#footnotes), [Footnotes config](Configuration-Notes-and-References#footnotes)
 - Cross-references to headings, figures, tables and anchors (`{#id}`), clickable in the PDF. → [Cross-references and anchors](Document-Format-Notes-and-References#cross-references-and-anchors)
+- External links stay clickable in every output; on paper `links.print` sets the address in parentheses after the link text, or adds a numbered note, placed with the footnotes, that prints the address, a QR code that opens it, or both. → [Links in print](Configuration-Notes-and-References#links-in-print)
 - Citations in Pandoc syntax (`[@garcia2020, p. 33]`) formatted in a CSL style (APA, Chicago, MLA, IEEE, Vancouver, ISO 690, GB/T 7714, OSCOLA…) with a generated bibliography; BibTeX input. Needs `postext-citeproc`. → [Citations and bibliography](Document-Format-Notes-and-References#citations-and-bibliography), [Citations config](Configuration-Notes-and-References#citations)
 - A table of contents (`:::toc`) fed by the book's outline, with leaders and page labels. → [Table of contents](Configuration-Notes-and-References#table-of-contents)
 - A back-of-book index from `:index[…]` marks, with sub-entries, sort keys, principal pages in bold and several indexes per book. → [Back-of-book index](Document-Format-Notes-and-References#back-of-book-index)
@@ -105,9 +106,9 @@ What Postext does today (`postext` 1.63), area by area, with a link to the page 
 ## Tools around the engine
 
 - **Sandbox** at [postext.dev/en/sandbox](https://postext.dev/en/sandbox): a library of books, a markdown editor with source ↔ preview sync, a Design panel for every setting, a Resources panel, Canvas, PDF, Folio, HTML and EPUB previews, a SCORM export, a Design panel that edits the general settings or one language's override, a Checks panel, permalinks to any page, and a phone layout. → [[Sandbox]]
-- **Cookbook**: more than 170 complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
+- **Cookbook**: 180 complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
 - **Showcase books** in the Sandbox: magazines, textbooks, literary editions, an atlas, an exhibition catalogue, a classic Chinese novel, Sōseki's *Kokoro* in Japanese (vertical) and *One Thousand and One Nights* in Arabic. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
-- **The built-in guide**: a book about Postext set with Postext, in every language of the site: Chinese and Japanese vertical, Arabic right to left.
+- **The built-in guide**: a book about Postext set with Postext that covers every feature, in every language of the site and squared page by page in each edition: Chinese and Japanese vertical, Arabic right to left.
 - **Agent skill** `postext-port`: teaches a coding agent to turn an existing publication (PDF, Word, EPUB, InDesign, LaTeX…) into a Postext project. → [[Agent Skill|Agent-Skill]]
 - **Command line** `postext`: one self-contained executable per system that writes PDF, HTML, EPUB, page images and Word from a bundle or a folder, with JSON reports for scripts and agents. → [[Command Line|Command-Line]]
 - **Website** in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, built to WCAG 2.2 AAA, with Markdown versions of every page for agents (`llms.txt`) and WebMCP tools for an agent in the browser. → [[WebMCP]]

@@ -69,6 +69,7 @@ The reference is split into twenty pages. Each group below is one page, followed
 - [Line numbers](Configuration-Notes-and-References#line-numbers) — `lineNumbers`: a number in the margin on every fifth line of verse, or of the text: what is counted, where the count starts again, and which side the numbers go on.
 - [Cross-references](Configuration-Notes-and-References#cross-references) — `crossRefs`: the words printed around the number or the page of a `:ref`, and its default style.
 - [Citations](Configuration-Notes-and-References#citations) — `citations`: the citation style, and the look of citations and of the bibliography.
+- [Links in print](Configuration-Notes-and-References#links-in-print) — `links`: what a printed page shows of a link's address: nothing, the address in parentheses, or a note with the address and a QR code.
 - [Table of contents](Configuration-Notes-and-References#table-of-contents) — what `:::toc` prints: entry typography, leaders, page numbers, author lines, part rows.
 - [Back-of-book index](Configuration-Notes-and-References#back-of-book-index) — what `:::index` prints: entry typography, indents, page-number separators and ranges, letter groups, sorting language.
 
