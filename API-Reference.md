@@ -31,6 +31,7 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 | `renderToHtmlIndexed(doc, options?)` | HTML plus a per-page, per-block index for patching a live view. |
 | `findLooseLines`, `drawLooseLines` | The loose-line overlay for your own canvas. |
 | `applySingleInkToSvg(svgText, inkHex)` | Recolours an SVG to tints of one ink. |
+| `pageDisplayList(doc, pageIndex, options?)`, `documentDisplayList(doc, options?)` | A page as positioned text runs, rules, boxes and images: what the page-faithful writers (Word facsimile, IDML) draw from. |
 
 ### Parsing and models
 
@@ -38,7 +39,7 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 |---|---|
 | `parseMarkdown(markdown)`, `parseMarkdownWithIssues` | Markdown to content blocks. |
 | `extractFrontmatter(markdown)` | YAML frontmatter and the remaining text. |
-| `parseTSV`, `mergeCells`, `addRow`, `setCellImage`, `tableGridIssues`, … | Build and check table models. |
+| `parseTSV`, `mergeCells`, `addRow`, `setCellImage`, `transposeTable`, `tableGridIssues`, … | Build and check table models. |
 | `parseBibtex(text)` | BibTeX to CSL-JSON references. |
 
 ### Configuration
@@ -53,6 +54,9 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 | `applyPaletteToConfig(config)` | Resolves palette references. |
 | `mergeConfigLayers(general, override)`, `leastConfigOverride(general, whole, strip?)`, `commonConfig(configs)`, `diffConfigLayers`, `overridePaths` | A book in several languages: general settings plus a per-language override, merged field by field (objects key by key, `id` lists by id). See [General settings and per-language overrides](Programmatic-Usage-Bundles#general-settings-and-per-language-overrides). |
 | `FIGURE_STYLES`, `withFigureStyle`, `baseFontFamily`, `fontVariantNumeric`, `setFigureStyleFamilies(families)` | Figure styles: a style's family becomes a feature family (`Lora@onum`) at resolve time; a host names the families whose files it can declare again with the features. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
+| `chapterConfig(config, styleId)`, `chapterConfigOf(config, markdown, inherited?)`, `chapterStyleOf(markdown)`, `chapterStyleIdOf(markdown, inherited?)`, `openingPart(markdown)`, `bookSettingsOf(style)` | Chapter styles: the configuration a chapter is laid out with, the style its front matter or its part names, and the settings of a style that stay the book's. See [Chapter styles](Configuration-Styles#chapter-styles). |
+| `BOOK_WIDE_KEYS`, `BOOK_OWN_KEYS`, `BOOK_PAGE_KEYS` | The settings that belong to the book as a whole, which chapter styles and designs leave alone. |
+| `DESIGN_PARTS`, `DESIGN_PART_KEYS`, `extractDesign(config, parts?)`, `applyDesign(config, design, parts?)`, `revertDesign(current, before, applied)`, `designMissingStyles(chapters, before, after, resources)` | Designs: a book's look cut into the Design panel's groups, taken from one book, set on another and taken off again. See [Design bundles](Programmatic-Usage-Bundles#design-bundles). |
 
 ### Exercises
 
@@ -91,7 +95,7 @@ See [[Exercises]] and [Integrating the HTML viewer](Programmatic-Usage-HTML-Foli
 
 ### Bundles
 
-`openBundle`, `createBundle`, `buildBundle`, `loadBundleFonts`, `registerBundleImages`, `bundleImageUrl`, `bundleResourceBytes`, `bundleFontProvider`, `POSTEXT_EXTENSION`; see `postext/bundle` below.
+`openBundle`, `createBundle`, `buildBundle`, `createDesignBundle`, `openDesignBundle`, `loadBundleFonts`, `registerBundleImages`, `bundleImageUrl`, `bundleResourceBytes`, `bundleFontProvider`, `POSTEXT_EXTENSION`; see `postext/bundle` below.
 
 ---
 
@@ -106,11 +110,23 @@ See [[Exercises]] and [Integrating the HTML viewer](Programmatic-Usage-HTML-Foli
 
 ## `postext/bundle`
 
-Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `buildBundle(bundle)`, the adapters above, `readBundle`, `planBundle`, `openBundleZip`, `zipBundle`, and the migrations `migrateConfig(config)` and `CONFIG_VERSION`. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files).
+Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `buildBundle(bundle)`, the adapters above, `readBundle`, `planBundle`, `openBundleZip`, `zipBundle`, design files (`createDesignBundle({ name, design, files, locale })`, `openDesignBundle(bytes, { locale, maxBytes, fromBook })`), and the migrations `migrateConfig(config)` and `CONFIG_VERSION`. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files) and [Design bundles](Programmatic-Usage-Bundles#design-bundles).
 
 ## `postext/word`
 
-`readDocx(bytes)`, `analyzeDocx`, `wordToPostext` (a `.docx` to Markdown chapters with its styles mapped and a quality report) and `postextToDocx` (chapters back to a `.docx` with an embedded template). See [Word documents](Programmatic-Usage#word-documents-postextword).
+| Export | Description |
+|---|---|
+| `semanticDocx(options)` | A book as a `.docx`: `design: 'book'` (the default) sets the editable text with the book's design and embedded fonts, `'plain'` writes the content alone in plain Word styles. TeX maths become Word equations. |
+| `facsimileDocx(options)` | The laid-out pages, every line in a fixed text box, as the PDF prints them. `formattedDocx` is its old name. |
+| `planWordFonts(faces, options)` | The book's faces as the static TrueType faces Word embeds. |
+| `isExportedDocx(bytes)`, `readExportMap(files)`, `applyDocxEdits(bytes, { chapters, resources })` | Corrections made in an exported file, citations included, applied to the book as it is now, each listed as applied, in conflict or rejected. |
+| `readDocx(bytes)`, `analyzeDocx`, `wordToPostext`, `parseTemplate`, `emptyTemplate` | Any other `.docx` read into Markdown chapters, pictures and tables, with its styles mapped and a quality report. |
+
+See [Word documents](Programmatic-Usage#word-documents-postextword).
+
+## `postext/writer`
+
+The helpers a page-faithful writer outside the engine shares with it: the styles a block was resolved with (`resolveBodyStyle`, `resolveParagraphStyle`, `resolveHeadingStyle`…), colour and font-string parsing, picture sizes, form-field calculations and the text escaping of the Word importer. `postext-idml` is written on it.
 
 ## `postext/react`
 
@@ -122,7 +138,8 @@ Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `b
 
 | Export | Description |
 |---|---|
-| `renderToPdf(doc \| docs, options)` | PDF bytes. Options: `fontProvider` (required), `resourceBytes`, `outlines`, `accessible`, `colorSpace`, `characterGrid`, `onProgress`, `onWarning`, `harfbuzzWasm`. |
+| `renderToPdf(doc \| docs, options)` | PDF bytes. Options: `fontProvider` (required), `resourceBytes`, `outlines`, `accessible`, `colorSpace`, `characterGrid`, `forms`, `onProgress`, `onWarning`, `harfbuzzWasm`. |
+| `inspectPrintPdf(bytes)`, `inspectPrintMaster(bytes)` | A finished PDF, or a PDF print master, read back and set against what a printer asks for. |
 | `decompressWoff2(bytes)` | WOFF2 to TTF bytes. |
 | `svgToVectorDrawing(svg)` | The vector subset used for SVG figures. |
 | `createPdfWorker()` (`postext-pdf/worker`) | The same render on a worker. |
@@ -144,6 +161,18 @@ Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `b
 | `manifestXml`, `cutDocument` | The `imsmanifest.xml` writer and the fragment cutter underneath. |
 
 See [SCORM packages](Programmatic-Usage-HTML-Folio-and-EPUB#scorm-packages-postext-scorm).
+
+## `postext-idml`
+
+| Export | Description |
+|---|---|
+| `idmlDocument(options)` | The laid-out chapters (`docs`) as IDML bytes, with `links` and `fonts` to write beside it. Options include `resourceBytes`, `images: 'embed' \| 'link'`, `lineBreaks: 'keep' \| 'reflow'`, `spreads: 'facing' \| 'single'`, `fontFile`, `forms`, `onWarning`. |
+| `idmlToPostext(bytes, options)` | An `.idml` as `chapters`, `config`, `resources`, the `fonts` it needs and a `report` (verdict and findings). `layout: 'pages' \| 'flow' \| 'auto'`, `linkBytes`, `fontFiles`. |
+| `importBundleInput(result)` | The input of `createBundle` from an import. |
+| `openIdmlArchive(zip)`, `readFontFace(bytes)` | A zipped InDesign package: its IDML documents, linked pictures and font files. |
+| `readIdml(bytes)`, `inspectIdml(doc)` | The typed IDML reader: styles, geometry, masters, reading order. |
+
+See [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
 
 ## `postext-folio`
 

@@ -6,9 +6,9 @@ How to build, test and release Postext itself. To use the library, see [[Getting
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 20 or later (CI and releases use 22).
+- [Node.js](https://nodejs.org/) 20 or later (CI and releases use the version in `.nvmrc`, a Node 22).
 - [pnpm](https://pnpm.io/), at the version pinned in the root `package.json` (`packageManager`). With Corepack enabled (`corepack enable`), that version is picked up for you. npm and yarn do not work at the root.
-- Optional: Java, to run W3C EPUBCheck on the EPUB samples (`pnpm --filter postext-epub epubcheck`); `pdftoppm` (Poppler), to look at PDFs page by page.
+- Optional: Java, to run W3C EPUBCheck on the EPUB samples (`pnpm --filter postext-epub epubcheck`); `pdftoppm` (Poppler), to look at PDFs page by page; [Bun](https://bun.sh), to build the command line; Python 3.9 or later, for the Python package's tests; a Rust toolchain, only to rebuild the WebAssembly line breaker.
 
 ---
 
@@ -29,9 +29,10 @@ pnpm install
 Run them from the repository root; they go through Turborepo, which builds dependencies first and caches results.
 
 ```bash
-pnpm dev                 # library watchers + the site at http://localhost:3000
+pnpm dev                 # library watchers + the site on port 3000
 pnpm build               # build everything
 pnpm turbo run test      # Vitest in every package and in apps/web
+pnpm test:affected       # only the packages a change touches
 pnpm check-types         # tsc --noEmit everywhere
 pnpm lint                # ESLint everywhere
 pnpm cookbook <command>  # the Cookbook tool (see Cookbook and Showcase)
@@ -62,10 +63,11 @@ The site reads the packages from their `dist/` folders. In `pnpm dev`, a `tsc --
 2. Fork the repository and branch from `develop`.
 3. Follow the code around you: strict TypeScript, ESM only, no emojis in source or docs.
 4. Add or update tests next to the code (`packages/*/src/__tests__/` or beside the file).
-5. Update the docs: the MDX in `docs/` for every locale the page exists in (English, Spanish, Catalan, Chinese, Arabic), and new interface strings in every message file of `apps/web/messages/`.
+5. Update the docs: the MDX in `docs/` in all ten locales (English, Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese, Arabic), and new interface strings in every message file of `apps/web/messages/`. A new setting also needs its Sandbox control: `node scripts/config-coverage.mjs --check` lists the settings missing from the docs, the agent skill or the Design panel.
 6. Check locally:
    ```bash
    pnpm build && pnpm turbo run test && pnpm check-types && pnpm lint
+   node scripts/source-size.mjs --check   # no new file over 600 lines, no crowded folder
    ```
 7. Open a pull request against `develop` that says what changes and why, and links the issue (`Closes #123`).
 
@@ -89,7 +91,7 @@ Every package uses Vitest. Some suites worth knowing in `packages/postext`:
 
 `apps/web` has tests for the docs, the Markdown renditions and the Cookbook (every recipe's metadata, write-ups and capture). `postext-epub` has an EPUBCheck suite that runs in CI.
 
-CI (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main`: build, tests, EPUBCheck, type check and lint.
+CI (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main`, in parallel jobs: the lockfile, the engine tests in shards, the other packages, EPUBCheck, a rebuild of the WebAssembly line breaker that must match the committed one, the site build, types, lint, the source-size gate, a dry run of the JSR publish and the command line on Windows. A job whose inputs did not change since a green run is skipped. `python.yml` tests the Python package on Linux, macOS and Windows when a pull request touches it. Pushes to `develop` run no CI, so check locally before pushing.
 
 ---
 
@@ -119,7 +121,7 @@ See [[Architecture]] for how they connect.
 Releases are automatic and come from `main`:
 
 1. Open a pull request from `develop` to `main`. Label it `minor` or `major` when it adds features or breaks something; without a label the release is a patch.
-2. When it is merged, the Release workflow (`.github/workflows/release.yml`) bumps `postext`, `postext-pdf`, `postext-citeproc`, `postext-epub` and `postext-folio`, builds and tests them, publishes them to npm, regenerates the showcase layouts for the new engine version, commits `chore: release vX.Y.Z`, tags every package, and pushes the version back to `develop`.
+2. When it is merged, the Release workflow (`.github/workflows/release.yml`) bumps `postext`, `postext-pdf`, `postext-citeproc`, `postext-epub`, `postext-folio`, `postext-scorm` and `postext-idml`, sets the command line and the Python package to the engine's version, builds and tests them, publishes them to npm, regenerates the showcase layouts for the new engine version, commits `chore: release vX.Y.Z`, tags every package, and pushes the version back to `develop`. Then other jobs build and smoke-test the command-line executables and attach them to the GitHub Release, publish `postext-cli` on npm, update the Homebrew tap and the Scoop bucket, publish the libraries on JSR, publish the Python package on PyPI (trusted publishing) and install it on each system to check it, and announce the release on Discord. These later jobs cannot undo the npm release; a failed one is run again by hand.
 3. If publishing fails (for example an expired npm token), fix the cause and run the workflow again from the Actions tab (`workflow_dispatch`).
 
 ---
@@ -135,7 +137,7 @@ pnpm wiki ../../../postext.wiki
 cd ../../../postext.wiki && git add -A && git commit -m "Sync with docs" && git push
 ```
 
-The script ([`apps/web/scripts/wiki/sync.ts`](https://github.com/drnachio/postext/blob/develop/apps/web/scripts/wiki/sync.ts)) uses the site's own MDX-to-Markdown conversion, rewrites links between docs to wiki pages, and splits Configuration into the pages listed in the script. A new `##` section in the Configuration doc stops the run until it is assigned to a page there. The hand-written pages (Home, Features, Getting Started, Packages, API Reference, Project Structure, this page, Roadmap, Cookbook and Showcase, the sidebar) are not touched; update them by hand when a feature or package changes.
+The script ([`apps/web/scripts/wiki/sync.ts`](https://github.com/drnachio/postext/blob/develop/apps/web/scripts/wiki/sync.ts)) uses the site's own MDX-to-Markdown conversion, rewrites links between docs to wiki pages, and gives each docs page its wiki page (`DOC_PAGES`). A new docs page stops the run until it is added there; then add it to `_Sidebar.md` and Home by hand. The hand-written pages (Home, Features, Getting Started, Packages, API Reference, Project Structure, this page, Roadmap, Cookbook and Showcase, the sidebar) are not touched; update them by hand when a feature or package changes.
 
 ---
 

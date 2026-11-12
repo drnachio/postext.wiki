@@ -13,7 +13,8 @@
   - [[Directives|Document-Format-Directives]]
   - [[Inline formatting and formulas|Document-Format-Inline-Formatting]]
   - [[Notes and references|Document-Format-Notes-and-References]]
-  - [[Pictures, tables and videos|Document-Format-Resources]]
+  - [[Pictures and tables|Document-Format-Resources]]
+  - [[Videos|Document-Format-Videos]]
 - [[Hyphenation and Justification|Hyphenation-and-Justification]]
 - [[Chinese Layout|Chinese-Layout]]
 - [[Arabic Layout|Arabic-Layout]]
@@ -31,6 +32,7 @@
   - [[Books, Word files and saving|Sandbox-Books-Word-and-Saving]]
   - [[Agents, embedding and presets|Sandbox-Agents-Embedding-and-Presets]]
   - [[Composed pages|Sandbox-Composed-Pages]]
+- [[InDesign|InDesign-Import-and-Export]]
 - [[Agent Skill|Agent-Skill]]
 - [[Command Line|Command-Line]]
 - [[WebMCP]]
@@ -75,3 +77,6 @@
 - [Sandbox](https://postext.dev/en/sandbox)
 - [Cookbook](https://postext.dev/en/cookbook)
 - [npm: postext](https://www.npmjs.com/package/postext)
+- [JSR: @postext](https://jsr.io/@postext)
+- [PyPI: postext](https://pypi.org/project/postext/)
+- [Discord](https://discord.gg/CSzm6hr8YD)

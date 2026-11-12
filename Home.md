@@ -2,14 +2,16 @@
 
 **A programmable typesetter for the web.**
 
-Postext is a browser-native layout engine that brings the rules of print typesetting to the web. It takes enriched markdown with figures, tables, notes and citations, and sets it as a book or a magazine: columns that end level, no orphans or widows, hyphenation, floats, footnotes, running heads, a table of contents and an index. The same layout comes out as **canvas**, **HTML**, **PDF**, **EPUB 3**, a **SCORM** package for a learning platform or a **3D book**.
+Postext is a browser-native layout engine that brings the rules of print typesetting to the web. It takes enriched markdown with figures, tables, notes and citations, and sets it as a book or a magazine: columns that end level, no orphans or widows, hyphenation, floats, footnotes, running heads, a table of contents and an index. The same layout comes out as **canvas**, **HTML**, **PDF**, **EPUB 3**, **Word**, **InDesign** (IDML), a **SCORM** package for a learning platform or a **3D book**.
 
 It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement.
 
 - **Repository:** [drnachio/postext](https://github.com/drnachio/postext)
 - **Website, docs, Sandbox and Cookbook:** [postext.dev](https://postext.dev), in English, Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic
-- **npm:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-scorm`](https://www.npmjs.com/package/postext-scorm), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc), [`postext-cli`](https://www.npmjs.com/package/postext-cli)
-- **Command line:** one self-contained executable per system, on every [release](https://github.com/drnachio/postext/releases/latest) (see [[Command Line|Command-Line]])
+- **npm:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-scorm`](https://www.npmjs.com/package/postext-scorm), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc), [`postext-idml`](https://www.npmjs.com/package/postext-idml), [`postext-cli`](https://www.npmjs.com/package/postext-cli); the libraries are also on [JSR](https://jsr.io/@postext) as `@postext/*`
+- **Command line:** one self-contained executable per system, on every [release](https://github.com/drnachio/postext/releases/latest), in Homebrew (`brew install drnachio/postext/postext`) and in Scoop (see [[Command Line|Command-Line]])
+- **Python:** [`pip install postext`](https://pypi.org/project/postext/), the command line as a Python library
+- **Community:** [Discord](https://discord.gg/CSzm6hr8YD), [Discussions](https://github.com/drnachio/postext/discussions)
 - **License:** MIT
 
 ---
@@ -24,12 +26,13 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## Writing and configuring
 
-- [[Document Format|Document-Format]] — the markdown Postext reads, in five pages:
+- [[Document Format|Document-Format]] — the markdown Postext reads, in six pages:
   the basics ·
   [directives](Document-Format-Directives) ·
   [inline formatting and formulas](Document-Format-Inline-Formatting) ·
   [notes and references](Document-Format-Notes-and-References) ·
-  [pictures, tables and videos](Document-Format-Resources)
+  [pictures and tables](Document-Format-Resources) ·
+  [videos](Document-Format-Videos)
 - [[Configuration]] — every setting, split into:
   [page and layout](Configuration-Page-and-Layout) ·
   [headers and footers](Configuration-Headers-and-Footers) ·
@@ -53,9 +56,10 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 - [[Music Notation|Music-Notation]] — scores written as ABC, MusicXML, MEI or Humdrum, engraved by Verovio in the column, and numbered music examples.
 - [[Exercises]] — textbook and workbook exercises in twelve kinds, their solutions and teacher's edition, answered on screen in HTML and EPUB, and reported to an LMS from a SCORM package.
 - [[Composed Pages|Composed-Pages]] — pages built from a template of frames and slots, and spreads of two facing pages.
+- [[InDesign: import, export and porting|InDesign-Import-and-Export]] — an InDesign document as a Postext book, a Postext book as an IDML package, and when to port with the agent skill instead.
 - [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
-- [[Command Line|Command-Line]] — `postext`, one executable for macOS, Linux and Windows: PDF, HTML, EPUB, page images, Word, bundles and checks, with JSON output for scripts and agents.
-- [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 36 WebMCP tools (look at the pages, change any setting, edit the text, add resources, run the checks, export) and the call for each one, with real arguments and answers.
+- [[Command Line|Command-Line]] — `postext`, one executable for macOS, Linux and Windows: PDF, HTML, EPUB, page images, Word, InDesign, design files, bundles and checks, with JSON output for scripts and agents, and the same commands from Python.
+- [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 64 WebMCP tools (look at the pages, change any setting, edit the text, add resources, apply designs and chapter styles, run the checks, export) and the call for each one, with real arguments and answers.
 
 ## Using it from code
 
@@ -75,4 +79,4 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese and Arabic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese and Arabic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, InDesign, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

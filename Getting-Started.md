@@ -1,6 +1,6 @@
 # Getting Started
 
-Install Postext, lay out a first page, then write the same document as a PDF, an EPUB or a 3D book. Every snippet here also runs from a CDN (`https://esm.sh/postext`) with nothing to install; the [Cookbook](https://postext.dev/en/cookbook) and the live examples on [postext.dev](https://postext.dev/en/docs/configuration#programmatic-usage) are built that way.
+Install Postext, lay out a first page, then write the same document as a PDF, an EPUB or a 3D book. To set books without writing code, use the [command line or Python](#without-code-the-command-line-and-python) at the end of this page, or the [Sandbox](https://postext.dev/en/sandbox). Every snippet here also runs from a CDN (`https://esm.sh/postext`) with nothing to install; the [Cookbook](https://postext.dev/en/cookbook) and the live examples on [postext.dev](https://postext.dev/en/docs/configuration#programmatic-usage) are built that way.
 
 For the ideas behind the engine, read [[Introduction]]. For every setting, see [[Configuration]]. For the full programming guide, see [[Programmatic Usage|Programmatic-Usage]].
 
@@ -26,7 +26,21 @@ npm install postext-pdf         # PDF
 npm install postext-epub        # EPUB 3
 npm install postext-folio three # 3D book viewer
 npm install postext-citeproc    # citations in CSL styles
+npm install postext-idml        # InDesign (IDML) export and import
+npm install postext-scorm       # SCORM packages for a learning platform
 ```
+
+Word import and export need no extra package: they are `postext/word`.
+
+The same libraries are on [JSR](https://jsr.io/@postext) under `@postext/*` (`@postext/postext`, `@postext/pdf`, …):
+
+```bash
+deno add jsr:@postext/postext   # Deno
+pnpm add jsr:@postext/postext   # pnpm 10.9 or later
+npx jsr add @postext/postext    # npm
+```
+
+From JSR the import names are the JSR names (`@postext/postext/worker` for `postext/worker`). See [Installing](Programmatic-Usage#installing) for the one case that needs care (citations installed with npm or Bun).
 
 `react` (18 or later) is a peer dependency of `postext`, used only by `postext/react`; the main entry never loads it.
 
@@ -167,6 +181,30 @@ export const Page = () => <Article className="pages" />;
 ```
 
 See [React](Programmatic-Usage#react).
+
+---
+
+## Without code: the command line and Python
+
+The `postext` command line sets a `.postext` bundle, a book folder or loose Markdown files with the same engine as the Sandbox:
+
+```bash
+brew install drnachio/postext/postext        # macOS or Linux; Scoop on Windows, or npx postext-cli
+postext pdf book.postext -o book.pdf
+postext check book/ --json
+postext import-idml package.zip -o book.postext
+```
+
+From Python, `pip install postext` gives the same commands as functions:
+
+```python
+import postext
+
+report = postext.pdf("book.postext", out="book.pdf")
+print(report.output.pages, "pages")
+```
+
+See [[Command Line|Command-Line]] and its [Python](Command-Line#python) section.
 
 ---
 

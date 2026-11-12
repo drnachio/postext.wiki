@@ -6,7 +6,7 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 174 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 187 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
 
 A recipe page shows:
 
@@ -57,6 +57,7 @@ The Sandbox library opens with these books. Each is a `.postext` bundle in [`app
 | *紅樓夢 · Dream of the Red Chamber* | zh-Hant, zh-Hans, en | 120 chapters with the 1884 plates: Traditional Chinese set vertically and bound on the right, Simplified Chinese, and Joly's English translation. |
 | *こころ · Kokoro* | ja | Natsume Sōseki's 1914 novel set vertically and bound on the right after the Iwanami first edition, with the cover, endpapers and title page Sōseki designed, three of his paintings and furigana over the harder words. |
 | *ألف ليلة وليلة · One Thousand and One Nights* | ar | The Bulaq text, bound on the right, with a double-ruled frame and Sani ol-Molk's watercolours. |
+| *Pepper&Carrot*, episode 8 (David Revoy) | en, es, ca, fr, it, pt-BR, de, ja, zh-Hans, ar | A comic: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left. |
 
 The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese and Japanese (set vertically) and Arabic (right to left). It covers every feature and each edition is squared page by page.
 
