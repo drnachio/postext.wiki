@@ -63,6 +63,8 @@ reference PDF, ask the agent, and check the result in the sandbox.
 Also on YouTube: [watch it there](https://www.youtube.com/watch?v=Hh-mWtZGWHw&list=PLXV_YSL9ROv0) or in the
 [Postext playlist](https://www.youtube.com/playlist?list=PLXV_YSL9ROv0).
 
+> [Edit a Postext book with an AI agent: new chapters, new editions, adaptations — tutorial 2](https://youtu.be/A0DTz1LMv_Y) · 6:20
+
 ## What the skill contains
 
 - **A workflow**:
@@ -234,6 +236,11 @@ Put the source files in your working folder and ask for the port. For example:
   notes become the text."*
 - *"We have the InDesign package (IDML + print PDF) of this textbook. Build the
   Postext preset for chapter 1 in Spanish and English."*
+
+For an InDesign book, give the agent the folder InDesign's **File › Package**
+makes (the `.idml`, the print PDF, the fonts and the linked artwork). The skill
+works out the layout rules from them, which the IDML importer does not do:
+[InDesign: import, export and porting](InDesign-Import-and-Export) compares the two.
 
 The agent follows the workflow:
 

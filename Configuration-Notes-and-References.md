@@ -79,8 +79,8 @@ How the notes are laid out at the column foot:
 
 - **Note and citation share a column.** Before it places a line, the layout adds the height of the notes that line cites for the first time (and the rule, for the first note of the column). A line whose notes do not fit under it goes to the next column with the rest of its paragraph, under the orphan and widow rules. The column's text area shrinks by the notes' height, so the column balancing and the closing band of a chapter count only the text.
 - **Several notes** in one column stack in citation order under one rule. A note cited again later keeps its number and is not set again.
-- **Bottom floats.** A figure that takes the foot of a column after its notes were set goes above them; notes set after the figure go above it.
-- **Boxes.** A note cited inside a callout (inline, floated or fixed) goes to the foot of the column where the text after the box goes on, usually the same column. A box that closes the document leaves its notes at the foot of the column the text ended in.
+- **Bottom floats.** A figure that takes the foot of a column after its notes were set goes above them; notes set after the figure go above it. On the closing page of a chapter, where page-wide figures move up under the last text (`layout.hugClosingFloats`), the notes at the foot of a column go up with the figure and stay above it.
+- **Boxes.** A note cited inside a callout (inline, floated or fixed) goes to the foot of the column the line citing it stands in, when it fits under what that column holds; the text after the box usually goes on in that column, above the note. When the column has no room left for it, the note goes to the foot of the column where the text goes on. A box that closes a chapter keeps its notes on its own page.
 - **Limits.** A note is never split: one taller than a column overflows it. Markers in captions, table cells and headings are not read (they print as written).
 - **Output.** Canvas, HTML and PDF paint the notes, the markers (a superscript number) and the rule. In the PDF each marker links to its note, and a tagged PDF sets each note as a `Note` element with a unique `/ID` listed in the structure tree's `/IDTree` (PDF/UA-1). The notes are `VDTBlock`s with `footnoteNote` set, in `page.floats`; the rules are in `page.footnoteAreas`.
 - **Warnings.** `undefinedFootnote` (a marker with no definition: the number prints over an empty note) and `unusedFootnote` (a definition no marker cites: it is not set).
@@ -199,6 +199,8 @@ References take the colour, weight and slant of every reference (`bodyText.refer
 
 The `citations` property chooses the citation style and how citations and the bibliography look. The markup is described in [Citations and bibliography](Document-Format-Notes-and-References#citations-and-bibliography); the style is applied by the `postext-citeproc` package.
 
+> [Any citation style, one setting: APA, Chicago, IEEE, Vancouver and CSL styles in Postext (2/3)](https://youtu.be/0wfe_PCLIuo) · 3:48
+
 ```ts
 interface CitationsConfig {
   style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
@@ -270,6 +272,7 @@ interface LinksConfig {
     side?: 'start' | 'end';            // Where the code stands beside the note's lines.
     gap?: Dimension;                   // Space between the code and the lines; em is the note size.
   };
+  style?: LinkStyleConfig;             // How a link's text looks (below).
 }
 ```
 
@@ -304,15 +307,56 @@ links: {
 - **One configuration per edition.** A publisher usually keeps `print: 'none'` in the digital edition and sets `print: 'notes'` with `show: 'both'` in the print edition's config; the Markdown is the same in both.
 - **PDF.** The code is drawn as vectors and is a link to the address. A tagged PDF sets it as a `Figure` inside a `Link`, with the address as its alternative text.
 
+### Link style
+
+`links.style` sets how the text of a link looks: a colour and a line under it. The style is painted, not measured, so a page lays out the same with or without it, and each output can show it or not. The usual setup colours and underlines links in the outputs a reader clicks in (HTML, EPUB, SCORM) and leaves paper to `print: 'notes'`. Since postext 1.68.
+
+```ts
+interface LinkStyleConfig {
+  color?: ColorValue;                                  // The text's colour when unset.
+  underline?: 'none' | 'solid' | 'dotted' | 'dashed';
+  underlineColor?: ColorValue;                         // The link colour when unset.
+  outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
+}
+```
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `style.color` | `ColorValue` | text colour | Colour of the link's text. Unset, a link keeps the colour of the text around it (the bold or italic colour inside them). A colour linked to the palette follows it. |
+| `style.underline` | `'none' \| 'solid' \| 'dotted' \| 'dashed'` | `'none'` | The line under the link's text: none, solid, dotted or dashed. |
+| `style.underlineColor` | `ColorValue` | link colour | Colour of the underline; the link colour when unset, else the text's. |
+| `style.outputs` | `('canvas' \| 'folio' \| 'pdf' \| 'html' \| 'epub' \| 'scorm')[]` | `['html', 'epub', 'scorm']` | Where the style is painted: the Sandbox canvas, Folio, the PDF, the HTML viewer and `renderToHtml`, an EPUB and a SCORM package. The other outputs set links like the text around them; an empty list paints the style nowhere. |
+
+A print edition with QR notes whose digital outputs colour and underline the links:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'qr',
+  style: {
+    color: { hex: '#1a5fb4', model: 'hex' },
+    underline: 'solid',
+  },
+}
+```
+
+- **Which links.** Every Markdown link: web addresses, `mailto:`, `tel:` and links to a place in the book. A citation linked to its bibliography entry, a `:ref` and an index page number keep their own colours.
+- **The underline.** It runs 0.13 em under the baseline, 0.06 em thick, under the link's words and the spaces between them; a link broken over two lines is underlined on each. Vertical text takes the colour without the underline.
+- **Weight and slant.** They are not part of the style: they change the width of the words, and outputs that share one layout could no longer differ.
+- **Hosts.** A host that paints pages itself says which output it paints: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. The PDF, EPUB and SCORM writers set it themselves. `linkStyleFor(doc.config.links, output)` gives the style an output takes, or `undefined`.
+- **Reflowable EPUB.** Without a style its links stay underlined in the text's colour, as before. A style that lists `epub` sets their colour and line in the stylesheet.
+
 The resolver and the stripper work as in the other sections:
 
 ```ts
-import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, stripLinksDefaults } from 'postext';
+import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
 ```
 
 ## Table of contents
 
 The `toc` property configures what a `:::toc` directive prints (see [Document format](Document-Format-Directives#toc)). The contents are assembled from the document's **outline** — every heading with its number and page label, every `:::part` — so they follow the chapters: rename one, move it to another part, change its authors, and the entries change with it. An entry is the heading's number in a column of its own, the title, a leader and the page label at the right edge, then an optional subtitle line; a part is a row designed by `parts.design`.
+
+> [Automatic table of contents and numbering in Postext — by hand or with an AI agent (1/4)](https://youtu.be/R000j4XgIpM) · 4:20
 
 ```ts
 const config: PostextConfig = {

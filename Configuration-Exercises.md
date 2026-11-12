@@ -163,7 +163,7 @@ const config: PostextConfig = {
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `cell` | `Dimension` | `1.6em` | A cell's side. The cells of operations in columns are 0.8 of it. |
-| `fontFamily` | `string` | the text's | The letters' and digits' family. |
+| `fontFamily` | `string` | the text's | The letters' and digits' family, and that of a dotted match's items. |
 | `fontSize` | `Dimension` | 0.58 of the cell's side | The size of the letters and digits, an em being the text's. |
 | `color` | `ColorValue` | the text's | The letters' and digits' colour. |
 | `rule` | `ColorValue` | a mid grey | The cells' rules. |

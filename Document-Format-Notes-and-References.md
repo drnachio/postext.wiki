@@ -12,6 +12,8 @@ This page covers the marks that point somewhere else in the book or outside it. 
 
 A footnote has two parts: the marker `[^id]` where the note is cited, and the definition, a paragraph of its own that opens with `[^id]:` anywhere in the chapter.
 
+> [Footnotes that stay on their page: footnotes in Postext, by hand or with an AI agent (3/4)](https://youtu.be/n8TtshZOJUk) · 3:18
+
 ```md
 The keeper climbed the tower every evening.[^steps] The wind put out his candle,
 so he learned to count the steps in the dark.
@@ -29,6 +31,8 @@ so he learned to count the steps in the dark.
 ## Cross-references and anchors
 
 A cross-reference names a place in the book and prints its number, its title or its page: *see section 3.2*, *as chapter 4 explains*, *on p. 112*. The words and numbers follow the text, so moving a section, renumbering the chapters or reflowing the book updates every reference. In the PDF, the HTML and the Sandbox previews each reference is a link: a click takes the reader to its target, in another chapter too.
+
+> [Cross-references that never get lost: linked section and page references in Postext (3/3)](https://youtu.be/2bbbZ6svP-M) · 3:28
 
 **Anchors.** A reference needs something to point at:
 
@@ -70,6 +74,8 @@ A reference to an id that nothing sets prints *?* and the Checks panel lists it 
 ## Citations and bibliography
 
 Write citations the way Pandoc reads them, keep the references in the document, and choose the citation style in the settings: switching from APA to IEEE, or to Chicago notes, changes the style setting, not the text. Every citation links to its entry in the bibliography.
+
+> [Citations that write themselves: citations and bibliographies in Postext, with or without AI (1/3)](https://youtu.be/ISqNyoFlsVk) · 3:57
 
 ### Citing
 
@@ -182,6 +188,8 @@ Only `http:` and `https:` links count. A `mailto:` or `tel:` link, a link to an 
 ## Back-of-book index
 
 A back-of-book index lists the terms of a book with the pages they appear on. Mark each term where the text discusses it and print the index with `:::index` where it belongs, usually in a chapter of its own at the end. The engine finds the page of every mark after layout, so the numbers follow the text: add a paragraph, move a chapter or change the trim, and the index prints the new pages.
+
+> [An index that builds itself: the analytical index in Postext, by hand or with an AI agent (4/4)](https://youtu.be/tVkY6MUPl98) · 3:48
 
 ```md
 Iron-deficiency :index[anaemia] is the most common kind.

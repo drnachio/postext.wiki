@@ -14,6 +14,8 @@ An exercise is a block of the chapter written between `:::exercise` and `:::`. I
 
 An exercise is set as a box of ordinary paragraphs, chips and drawings, so it is placed, split between columns and pages, tagged in an accessible PDF and painted in every output as any box is. A book with no `:::exercise` lays out as before.
 
+> [Exercises in your books: worksheets, teacher’s editions and answers on screen, by hand or with AI](https://youtu.be/_v6dgY9waXM) · 4:20
+
 ## The fence
 
 ```md

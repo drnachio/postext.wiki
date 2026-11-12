@@ -1,8 +1,8 @@
 # WebMCP: an agent at work in the Sandbox
 
-> What an AI agent in the browser can do with the Sandbox through its 53 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
+> What an AI agent in the browser can do with the Sandbox through its 64 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
 
-*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-10-23). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -18,7 +18,7 @@ picture of page 12, sets `bodyText.fontSize` to 10.5 pt, sees that the chapter
 went from 18 to 19 pages, and puts it back. It does what you do by eye, and
 it does it with your book, in your browser.
 
-There are 53 tools whose names start with `sandbox_`, registered while the
+There are 64 tools whose names start with `sandbox_`, registered while the
 Sandbox is on screen, and 8 tools of the site, `site_*`, on every page of
 postext.dev. This page sorts them by what you would ask an agent to do, and
 gives the call for each one.
@@ -34,7 +34,7 @@ finds them there. Nothing has to be installed or set up on the Postext side.
 WebMCP is still a draft. Chrome offers it as an origin trial, and behind the
 flag `chrome://flags/#enable-webmcp-testing`. The tools follow the page: on
 the home page or in the docs the agent has the `site_*` tools; once the
-Sandbox is on screen, the 53 `sandbox_*` tools appear as well.
+Sandbox is on screen, the 55 `sandbox_*` tools appear as well.
 
 ### In any other browser: `window.postextWebMcp`
 
@@ -324,6 +324,8 @@ the path with `scope: "edition"`: a value equal to the general one stops being
 the edition's own. In a book in one language `scope: "all"` is refused, since
 all its settings are its own.
 
+A book whose chapters do not all look alike has [chapter styles](Configuration-Styles#chapter-styles). `sandbox_chapter_styles` lists them with the settings each one changes and the chapters set in it, and says where each chapter's style comes from: its front matter (`chapter`), the `:::part` line it opens with (`part`) or the part it belongs to (`partBefore`). It also makes, renames and removes a style. `sandbox_get_config` and `sandbox_set_config` take `chapterStyle`: with it they read and write that style's settings, as the Design panel does while the style is chosen. A path the whole book shares (`page.width`, `locale`, the fonts, print) is written to the book, and `notes` says so. `sandbox_set_chapter_style` gives a chapter its style by writing its `chapterStyle:` line, and `style: null` takes the line out. To set every chapter of a part in a style, write `style="…"` on the part's `:::part` line with `sandbox_edit_text`.
+
 Fonts are settings too: `sandbox_list_fonts` with `search: "Garamond"` finds
 families in the open catalogue, and writing the name into a `fontFamily`
 setting loads it.
@@ -375,6 +377,20 @@ refused with the advice to read the chapter again. The whole call is one step
 for `sandbox_undo_text`, which takes it back (`redo: true` puts it back).
 `sandbox_write_text` replaces a whole chapter, from `markdown` or from a `.md`
 file.
+
+For a change that runs through a chapter or the whole book, `sandbox_replace_text`
+does what Replace all does in the Text panel's find bar, with the same options
+(`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). With `dryRun` it lists
+each replacement, before and after, and changes nothing. In regex mode the
+replacement reads `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` and `\\`, and
+writes everything else as given. Applied, the replacements are one step of the
+history, which `sandbox_undo` takes back. `sandbox_search_text` takes the same
+options and finds what the bar finds.
+
+```jsonc
+// sandbox_replace_text: decimal points to commas in the whole book, previewed
+{ "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
+```
 
 To show you a place in the text, `sandbox_select_text` opens the Text
 panel with that passage selected (by `text`, `line` or `offset`), as a click on
@@ -436,6 +452,15 @@ a caption, a table's cells, the placement, a picture's safe area. `newId`
 renames a resource and, by default, every reference to it in the book.
 `sandbox_list_resources` lists them, and with an `id` gives one in full (a
 table's cells with their formatting, an SVG's source).
+
+A picture's crop goes in `marks.crop` (`{ x, y, width, height }`, fractions of
+the whole picture, as the safe area; `null` shows the whole picture again): it
+works on a bitmap, an SVG and a video's poster, and the answer notes a safe area
+that reaches outside the crop. `placement.pin` (`{ page, column?, slot }`, `page`
+from 0 to 3) sets a float by hand and `null` gives it back to automatic
+placement; the tool's description says why pins are not recommended and names
+`position`, `citingPage`, `keepTogether` and `shrink` instead (see
+[Document format › Pins are not recommended](Document-Format-Resources#pins-are-not-recommended)).
 
 A picture's `marks` also carry its anchors. For a map or a diagram they are the points its `::label` lines stand at: an `id`, `x` and `y` (fractions of the whole picture) and the label fields that a label placed there takes (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). The answer notes a label style the design lacks, and new marks on a resource are a step of the history (`sandbox_undo` answers `kind: "resource"`). On an SVG, `marks.svgSymbols` (`idPrefix`, `className`) adds an avoid zone over each element of the drawing it names, on top of the zones the call gives or the picture already has (since postext 1.43).
 
@@ -513,7 +538,7 @@ sections the package takes (`scormPick`, ids from the tab's `contents`). `sandbo
 pages by `step`, `page`, `position`, a `text` passage, an `anchor` or an
 EPUB's `contents` entry. `sandbox_run_viewer` presses a toolbar button:
 `regenerate` writes the PDF, EPUB or SCORM package again and waits for it, `print` opens the
-print dialog for you to confirm, `download` saves the PDF, the EPUB or a fresh SCORM package, and
+print dialog for you to confirm, `check` reads the PDF on screen back as **Check for print** does and answers with its verdict, items and findings, `download` saves the PDF, the EPUB or a fresh SCORM package, and
 `play_video` and `stop_video` play and stop a video on a page.
 
 ### Comic pages
@@ -544,8 +569,14 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
   `rename` with `thisLanguageOnly: true` names the language on screen alone;
   `set_cover` and `remove_cover` give it a cover or take it away.
 - **Export.** `sandbox_export` writes `pdf`, `epub`, `postext`, `docx`,
-  `markdown` or `config`. By default the browser downloads the file; with
-  `deliver: "data"` a PDF or an EPUB comes back base64-encoded to the agent:
+  `idml`, `markdown` or `config`. By default the browser downloads the file; with
+  `deliver: "data"` a PDF, an EPUB, a Word file or an IDML package comes back
+  base64-encoded to the agent. For `idml`, `idmlLines` (`keep` or `reflow`),
+  `idmlSpreads` (`facing` or `single`), `idmlImages` (`embed` or `link`) and
+  `idmlFonts` are the options of the export dialog; with linked pictures or
+  fonts the file is a `.zip`. For `docx`, `variant` chooses `formatted` (the default: editable
+  text with the book's design, fonts embedded) or `semantic` (the content alone,
+  in plain Word styles):
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
@@ -553,6 +584,14 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
 
 - **Import a `.postext` file** with `sandbox_import_book` (`inspect: true` says
   which languages it carries without importing it).
+- **Make a book from an InDesign document** with `sandbox_import_idml`. With
+  `dryRun: true` it creates nothing and answers with what the `.idml` holds and
+  the import report: the layout it would take and why, the verdict, the
+  findings, the fonts the book needs and the linked pictures still missing.
+  `layout` chooses `pages` or `flow`, and `links` hands over the linked
+  pictures, each matched by its `fileName`. `file` may also be a zipped
+  InDesign package: its linked pictures and fonts go into the book
+  (`linksFromPackage`, `fontsFromPackage`), and `document` names the IDML to
 - **Bring in a Word manuscript** with `sandbox_import_word`. Run it first with
   `dryRun: true`: it changes nothing and answers with the quality report, each
   Word style with what it would become, and the chapters and resources it
@@ -574,7 +613,18 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
   `characterSpacing`.
 
   `sandbox_word_templates` lists, reads, saves and deletes the saved
-  mappings, which the Word export uses too.
+  mappings of the Word import.
+
+- **Bring back the corrections** made in a Word file exported from the book
+  with `sandbox_apply_word_edits`. With `dryRun: true` it changes nothing and
+  lists every change found, `applied`, `conflict` (the same text also changed
+  in the book since the export, or is gone) or `rejected` (a number, a label or
+  other text the book makes itself) with its reason, and the comments left in
+  Word. Without it, the applied changes go into the chapters and resources as
+  one step that `sandbox_undo` takes back whole. `sandbox_import_word` refuses
+  such a file and names this tool. Since postext 1.68.
+
+- **Designs.** `sandbox_list_designs` lists the gallery of the Design panel (saved designs, the ones the Sandbox ships and the sample books' designs) with their parts. `sandbox_save_design` saves the design of a book, `sandbox_try_design` tries one on the book on screen and `sandbox_end_design_trial` keeps or discards it (Discard brings back only what the design replaced), `sandbox_apply_design` applies one at once or as a chapter style, `sandbox_import_design` and `sandbox_export_design` read and write design files, and `sandbox_delete_design` deletes a saved one. Each takes `parts`, the Design panel's groups, and answers with the styles the text names that the design lacks.
 
 ### Questions and notices
 
@@ -663,10 +713,13 @@ each one come with `postextWebMcp.listTools()`.
   `sandbox_inspect_point`.
 - **The text**: `sandbox_read_text`, `sandbox_write_text`, `sandbox_edit_text`,
   `sandbox_undo_text`, `sandbox_select_text`, `sandbox_search_text`,
+  `sandbox_replace_text`,
   `sandbox_manage_chapters`, `sandbox_remove_chapter`.
 - **The design**: `sandbox_get_config`, `sandbox_set_config`,
   `sandbox_find_setting`, `sandbox_reset_to_original`,
-  `sandbox_frame_styles`, `sandbox_merge_styles`.
+  `sandbox_frame_styles`, `sandbox_merge_styles`,
+  `sandbox_chapter_styles`, `sandbox_set_chapter_style`.
+- **Designs**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Undo**: `sandbox_undo`.
 - **How it is shown**: `sandbox_set_view`, `sandbox_go_to_page`,
   `sandbox_run_viewer`.
@@ -676,7 +729,8 @@ each one come with `postextWebMcp.listTools()`.
 - **Books and files**: `sandbox_list_books`, `sandbox_open_book`,
   `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`,
   `sandbox_export`.
-- **Word**: `sandbox_import_word`, `sandbox_word_templates`.
+- **Word**: `sandbox_import_word`, `sandbox_apply_word_edits`, `sandbox_word_templates`.
+- **InDesign**: `sandbox_import_idml`.
 - **Questions**: `sandbox_answer`.
 - **The checks**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
 

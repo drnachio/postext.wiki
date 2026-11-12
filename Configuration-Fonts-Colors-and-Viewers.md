@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-fonts-colors-viewers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-fonts-colors-viewers-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-fonts-colors-viewers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Units and colors
 
@@ -28,13 +28,16 @@ Colors are stored with both a hex representation and a target color model:
 ```ts
 interface ColorValue {
   hex: string;         // '#ff0000', 'transparent', etc.
-  model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl'
+  model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl' | 'spot'
   cmyk?: CmykPercent;  // The exact process values of a colour authored in CMYK.
+  spot?: SpotColor;    // The ink of a spot colour (see Spot colours).
+  overprint?: boolean; // Overprints in a print render (see Colours that overprint).
   paletteId?: string;  // The colorPalette entry it follows (see Color Palette).
+  tint?: number;       // The strength of the entry over the page colour, percent (with paletteId).
 }
 ```
 
-The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](#colours-authored-in-cmyk)).
+The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](Programmatic-Usage-PDF#colours-authored-in-cmyk)). `'spot'` is a spot colour, with its ink in `spot` (see [Spot colours](Programmatic-Usage-PDF#spot-colours)).
 
 Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
 
@@ -122,7 +125,7 @@ Under the hood:
 - When `customFonts` changes, every declared family is automatically registered as `FontFace` entries on `document.fonts` — so the HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference all pick up the custom face without requiring the user to first open the Font Picker.
 - The layout worker receives the same ArrayBuffers through the existing font payload transfer path, so measurement (`buildFontString`, pretext) works as it does for a family of the catalogue.
 - Changing or removing a variant drops the worker's cached face for that family and re-registers on the next build, so previews stay in sync with the current variant set.
-- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping the subset trades a somewhat larger PDF for consistent render times.
+- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping the subset trades a somewhat larger PDF for consistent render times. The face is declared as CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`), so a print preflight sees what it is; a CID-keyed CFF face (Source Han, Noto CJK `.otf`) keeps the TrueType declaration.
 
 ### Missing-font warnings
 
@@ -137,6 +140,12 @@ Clicking any of these warnings opens the Fonts panel so you can upload the missi
 Once a layout exists, the panel also lists the engine's **Font fallback in the layout** (`fontFallback`): a face the pages were measured without, either missing or drawn by the browser from another weight or slant. A family already named as unknown or short of a variant is not listed twice. Before the first layout, a check against `document.fonts` stands in for it.
 
 The panel also lists **Characters drawn from another face** (`glyphFallback`): characters the text sets in a face that has no glyph for them, once per face, with the generic family that drew them (`serif`, `sans-serif`, `monospace`) when the check can tell.
+
+### Symbol font
+
+A text font rarely has the mathematical letters and operators (∪, ℵ, ∀), the Greek or the arrows an author types in a paragraph. `symbolFont` names a family that sets them: every font of the document lists it after its own, so the canvas, the PDF, the HTML and the EPUB draw those characters in it instead of an empty box. `'Noto Sans Math'` covers most mathematics. In the Sandbox it is **Body text → Symbol font**. The formatted Word file sets those characters in runs of it too. Its regular face draws for every weight and slant of the text.
+
+The layout reports each paragraph that sets such characters as `glyphFallbackAt`, with the family that draws them, or none: the PDF then prints them as empty boxes. The Sandbox marks those characters on the page, violet where the symbol font draws them and red where nothing does.
 
 ## Figure styles
 
@@ -239,6 +248,8 @@ Any `ColorValue` in the configuration can carry an optional `paletteId` field po
 
 **Changed in postext 1.5.** Up to postext 1.4 the palette reached only a fixed list of settings. The others — the colours of the designs (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, the callout label colours and the bold / italic colours of callout bodies — kept the `hex` stored beside their `paletteId`. A document whose stored value differs from the palette entry — every one edited in the Sandbox after the entry changed, and every `:ref` when the Main Color is not `#295AA3` — now prints the palette colour, as the link says. To keep a colour as it was, remove its `paletteId`.
 
+**A tint of a palette entry.** With `paletteId`, `tint` (0–100) paints the entry at that strength: `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` is the main colour at 8 %, a callout ground that follows the main colour when the palette changes. A part's or a section's palette keeps the strength everywhere it recolours: the flow, the page colour, the line numbers, table cells, the design slots and the Word export. The tint keeps the entry's model: a CMYK entry gives its inks scaled (10 % of `100 60 0 10` prints `10 6 0 1`), a spot entry gives a tint of the same ink on its own plate, and a screen colour mixes with the page colour (`page.backgroundColor`, white when unset; under a CMYK tint, a page colour authored in CMYK adds its own inks). `hex` keeps the tinted value, the fallback without the entry. A spot tint carries one ink only: over a coloured page it knocks the page colour out unless it overprints. In the Sandbox, a linked colour's picker has a **Tint** field.
+
 ### How palettes are applied
 
 `buildDocument` runs the palette in two places so referenced colors work both for overrides you spelled out and for defaults that are filled in later:
@@ -290,7 +301,7 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
 | --- | --- | --- | --- |
 | `maxCharsPerLine` | `number` | `70` | Target measure for each rendered column, expressed in characters of the body font. The viewport samples a representative prose string at that length to derive the actual pixel width — so the result adapts to any proportional font and font-size combination. |
 | `columnGap` | `number` | `50` | Horizontal gap, in CSS pixels, between columns when the viewer is in multi-column mode. Ignored in single-column mode. |
-| `optimalLineBreaking` | `boolean` | `false` | Enable Knuth–Plass line breaking in the HTML viewer. Off by default because the viewer reruns layout on every resize and font-size change — the greedy first-fit algorithm is fast enough to feel instantaneous. Turn it on when you want the same optimal breaks the canvas backend uses. |
+| `optimalLineBreaking` | `boolean` | `true` | Break the lines of the HTML viewer with Knuth–Plass, the same optimal breaks the canvas and the PDF make: the screen edition gives up nothing in quality to the printed one. With `true` the viewer follows `bodyText.optimalLineBreaking`, so a document that sets its text line by line keeps that on screen. Set it to `false` to fill each line before the next, which is faster on a very long book. A configuration stored under `configVersion` 21 or older that does not set it reads as `false`, as it was laid out then. |
 | `overrides` | `HtmlViewerOverrides` | — | A partial document config that applies on screen only. The HTML viewer merges it over the document config before laying out (`applyHtmlViewerOverrides`); canvas and PDF ignore it. Objects merge recursively; a `levels` array (headings, lists, contents) merges entry by entry on `level`; every other array — a design slot's `elements`, `calloutStyles`, `colorPalette`… — replaces the base array wholesale. Typical use: a chapter opener without the print bands, or a part page whose title wraps against the number instead of a fixed trim-box width. The sandbox edits it as JSON. |
 
 ```ts
@@ -313,7 +324,7 @@ import {
 } from 'postext';
 
 const resolved = resolveHtmlViewerConfig(config.htmlViewer);
-// => { maxCharsPerLine: 70, columnGap: 50, optimalLineBreaking: false }
+// => { maxCharsPerLine: 70, columnGap: 50, optimalLineBreaking: true }
 
 const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined when everything matches the defaults
@@ -362,11 +373,11 @@ A value that is not a whole number from 0 to 200 is read as the nearest such num
 
 ## PDF generation (config)
 
-The `pdfGeneration` property controls how the PDF backend emits the final document. These settings are consumed by the `postext-pdf` package at export time; the canvas and HTML viewers ignore them.
+The `pdfGeneration` property controls how the PDF backend emits the final document. These settings are consumed by the `postext-pdf` package at export time; the canvas and HTML viewers ignore them. `forms` is the exception: the canvas reads it too, so its form fields match the PDF's.
 
 `buildDocument` carries them in the VDT, as `doc.config.pdfGeneration`, and `renderToPdf` takes each setting from the first place that gives it:
 
-1. its own options (`outlines`, `accessible`, `colorSpace`);
+1. its own options (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`);
 2. the `pdfGeneration` of the first document it renders (in a book, the first chapter's settings apply to the whole file);
 3. the defaults: bookmarks and tagging on, RGB colour.
 
@@ -380,6 +391,8 @@ interface PdfGenerationConfig {
   forceColorSpace?: boolean;   // Convert every colour to `colorSpace`.
   colorSpace?: PdfColorSpace;  // Target space used when `forceColorSpace` is true.
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
+  baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
+  forms?: PdfFormsConfig;      // Form fields: currency, separators, face.
 }
 ```
 
@@ -389,6 +402,8 @@ interface PdfGenerationConfig {
 | `forceColorSpace` | `boolean` | `false` | When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources. |
 | `colorSpace` | `'rgb' \| 'cmyk' \| 'grayscale'` | `'cmyk'` | Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says. |
 | `accessible` | `boolean` | `true` | Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number as a `Lbl`, its title and page as a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element, and a list inside a floated or fixed box (`placement: 'fixed'`) is one list. Turn off only for print masters where the extra structure is unwanted. |
+| `baselineGrid` | `boolean` | `true` | Draws the baseline grid in the PDF while `page.baselineGrid` is on. On by default, as before; `false` keeps the grid a guide for checking the page on screen, out of the PDF, while the canvas and the HTML viewer keep showing it. In the Sandbox it is **Baseline grid in the PDF**, in the PDF section. |
+| `forms` | `PdfFormsConfig` | `undefined` | How form fields write numbers and the face they show values in: `currency` (default `€`), `currencyBefore` (default `true`), `separatorStyle` (`0` to `3`; from the document language when unset) and `font` (`'chip'`, the default, `'helvetica'` or `{ family, weight?, style? }`). The `forms` option of `renderToPdf` and of the canvas wins field by field. Output only: it changes no layout. See [Form fields](Programmatic-Usage-PDF#form-fields). |
 
 ```ts
 pdfGeneration: {
@@ -434,6 +449,9 @@ interface PrintConfig {
   inkLimit?: number;                       // Total area coverage, percent.
   black?: PrintBlackConfig;
   preflight?: PrintPreflightConfig;
+  inks?: PrintInk[];                       // The ink table: renames, aliases, process.
+  plates?: PrintPlatesConfig;              // The plates the job prints on: two-ink printing.
+  imageColor?: PrintImageColorConfig;      // How pictures are read: profiles, greyscale.
 }
 
 interface CustomOutputProfile {
@@ -454,7 +472,7 @@ interface CustomOutputProfile {
 | `convertImages` | `boolean` | `true` | Separate RGB pictures into CMYK with the profile. PDF/X-1a always does. In PDF/X-4, `false` keeps them RGB, tagged sRGB through the pages' `/DefaultRGB`, for the printer's RIP to convert. CMYK and grey JPEGs are always embedded as they are. |
 | `inkLimit` | `number` | the profile's | The highest total of C+M+Y+K, in percent, the preflight accepts. Defaults to the limit the profile separates to (300 % for most offset conditions, 230 % for IFRA26 newsprint). |
 | `black` | `PrintBlackConfig` | see [Black](#black) | K-only greys, overprint and rich black. |
-| `preflight` | `PrintPreflightConfig` | see [Preflight](#preflight) | What the preflight checks and its thresholds. |
+| `preflight` | `PrintPreflightConfig` | see [Preflight](Programmatic-Usage-PDF#preflight) | What the preflight checks and its thresholds. |
 
 ```ts
 print: {
@@ -532,65 +550,8 @@ interface PrintBlackConfig {
 | `kOnlyNeutrals` | `boolean` | `true` | A neutral colour (`#000000`, `#808080`…) prints with black ink alone, its K picked so the lightness matches, never as a four-colour grey that shifts with registration. Pictures keep the profile's own black generation. |
 | `overprint` | `boolean` | `true` | Whatever paints in 100 % K alone (black text, rules, strokes, small black shapes) overprints (`op`/`OP` with `OPM 1`), so a plate shifting on press never opens a white edge round it. Everything else knocks out; pictures and shadings never overprint. |
 | `richBlack` | `boolean` | `true` | A black fill whose smaller side reaches `richBlackMinSize` (a background, a band, a box) prints in `richBlackColor` and knocks out, so it looks deep instead of dark grey. Text never turns rich. |
-| `richBlackColor` | `CmykPercent` | `{ 0 }` | The rich-black recipe, in percent. Keep its total under the ink limit; the preflight checks it. |
+| `richBlackColor` | `CmykPercent` | `{ c: 60, m: 40, y: 40, k: 100 }` | The rich-black recipe, in percent. Keep its total under the ink limit; the preflight checks it. |
 | `richBlackMinSize` | `Dimension` | `6mm` | The smaller side a black area needs to print in rich black. |
-
-### Colours authored in CMYK
-
-A colour written in CMYK keeps its exact values: `ColorValue.cmyk` (percent) is set as it is in a print render, and `hex` is its screen rendering. A palette entry authored in CMYK covers every colour linked to it.
-
-```ts
-colorPalette: [
-  { id: 'brand', name: 'Brand', value: { hex: '#00a0e3', model: 'cmyk', cmyk: { c: 100, m: 0, y: 0, k: 0 } } },
-],
-```
-
-### Preflight
-
-```ts
-interface PrintPreflightConfig {
-  enabled?: boolean;
-  minImageResolution?: number;       // ppi at the printed size.
-  criticalImageResolution?: number;
-  minRuleWidth?: Dimension;
-  smallTextSize?: Dimension;
-  safeZone?: Dimension;
-  bleedSnap?: Dimension;
-  checkFonts?: boolean;
-}
-```
-
-| Property | Type | Default | Description |
-| --- | --- | --- | --- |
-| `enabled` | `boolean` | `true` | Run the checks. |
-| `minImageResolution` | `number` | `300` | A placed bitmap under this many pixels per inch at its printed size, crop included, gets a warning: figures, table-cell pictures, design images, comic panels. A bitmap with no resolution of its own prints at `page.dpi` at its natural size, so a page laid out at 150 dpi prints every such picture at 150 ppi; one with a resolution (`bitmap.resolution`, `layout.bitmapResolution`) prints at that resolution at its natural size. |
-| `criticalImageResolution` | `number` | `150` | Under this the warning is critical. Never above `minImageResolution`. |
-| `minRuleWidth` | `Dimension` | `0.25pt` | Rules, borders, column rules, table rules and comic panel borders thinner than this. |
-| `smallTextSize` | `Dimension` | `9pt` | Text under this size set in more than one ink (a process colour, rich black): it blurs when the plates shift. Black text, K only, never counts. |
-| `safeZone` | `Dimension` | `5mm` | Text closer than this to the trim, where the guillotine may cut it. |
-| `bleedSnap` | `Dimension` | `3mm` | A box or picture that stops this close to the trim without reaching the bleed: run it into the bleed or pull it in. |
-| `checkFonts` | `boolean` | `true` | Report fonts a placed PDF does not embed (the Sandbox inspects each print master with `inspectPrintMaster`). Postext embeds every font it sets. |
-
-`preflightDocument(doc, options)` runs the checks on a laid-out document and returns a list of issues, each with a `kind`, a `severity` (`'critical'`, `'warning'` or `'info'`), the book-absolute `pageIndex`, the offending `rect` (page px) and, when the element has one, its source range. The kinds are `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` and `nearTrim`. Without a `transform` a neutral counts one ink and any other colour three, and coverage is not checked; with one, the counts and the coverage are exact. The resolution of a picture is worked out from the pixels its resource declares, or from the file's own when `imageSize(fileId)` gives them (`bitmapInfo` on the bytes, or the decoded image): a declaration more than a pixel away from the file is reported once as `declaredPixelsMismatch`, a warning when it claims more pixels than the file has. `placedImageResolutions(doc, { resources, imageSize })` lists every placed bitmap with its effective ppi, whether the preflight is on or not. The labels of a figure count as text for `smallProcessText`, `inkLimit` and `safeZone`.
-
-```ts
-import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
-import { inspectPrintMaster } from 'postext-pdf';
-
-const print = resolvePrintConfig(config.print);
-const transform = outputTransform(parseIccProfile(fogra51Bytes), { intent: print.renderingIntent });
-const issues = preflightDocument(doc, {
-  print,
-  transform,
-  resources,                                    // pixel sizes of the bitmaps
-  imageSize: (fileId) => bitmapInfo(bytesOf(fileId)),  // the files' real pixels
-  imageColor: (fileId) => colourOf(fileId),     // 'rgb' | 'cmyk' | 'gray', from the file
-});
-if (issues.some((i) => i.severity === 'critical')) process.exit(1);
-
-const master = await inspectPrintMaster(masterBytes);
-// => { nonEmbeddedFonts: ['Helvetica'], rgb: true, transparency: false }
-```
 
 ### Print preview
 
@@ -1001,6 +962,7 @@ These mistakes in the configuration itself are never silent, and no toggle hides
 - **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](Configuration-Notes-and-References#line-numbers)).
 - **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](Document-Format-Resources#text-wrap)). A `wrap` that names no side is an unknown setting value.
 - **Box style based on another** — a callout style whose `extends` names no style of `calloutStyles` (`calloutStyleExtendsUnknown`, with the closest id as `suggestion`), or whose `extends` chain comes back to it (`calloutStyleExtendsCycle`, `value` the loop `a → b → a`). The style stands alone, with the built-in values for what it leaves unset (see [Styles based on another](Configuration-Callout-Boxes#styles-based-on-another)).
+- **Book setting in a chapter style** — a chapter style whose `config` sets what the whole book shares: the trim, resolution, cut lines or binding of `page`, the language, the registered fonts, print production, PDF generation, the viewers or the checks. The style keeps the book's value there; `path` points at the setting (`chapterStyles[0].config.locale`) and `value` names it (`chapterStyleBookSetting`; see [Chapter styles](Configuration-Styles#chapter-styles)).
 - **Page templates and label styles** — a problem in `pageTemplates` or `labelStyles`: an id or a name used twice, `extends`, anchors or chained frames that loop, a style, frame or template that does not exist, a minimum above its maximum, an anchor's label style that `labelStyles` lacks (checked when the resources are given: `collectConfigWarnings(config, { resources })`). Their `path` is a JSON pointer (`/pageTemplates/3/frames/2/style`); each kind is listed with its cause and fix in [Page template warnings](Configuration-Composed-Pages#page-template-warnings).
 - **Content in a design** — a design text element whose text, beyond its placeholders, is longer than a short label: the book's text kept in the configuration. One warning per setting (a heading style, the header, a part design), with the path of each text (`contentInConfig`; see [Content check](#content-check-config)). Unlike the others, it can be turned off: `checks.contentInConfig.enabled: false`.
 

@@ -14,6 +14,8 @@ A composed page is laid out from a template defined in the configuration under `
 
 This page covers the Markdown and how the page is set from it. The template itself (its frames, sizes, styles and decoration) is described in [Configuration › Composed pages](Configuration-Composed-Pages). A document without composed pages lays out exactly as before.
 
+> [Composed pages in Postext: textbooks, activity books and infant worksheets, by hand or with AI](https://youtu.be/b2O_H_cO8do) · 5:07
+
 ## The page fence
 
 ```md
@@ -64,7 +66,7 @@ A single block can name its own slot:
 | --- | --- |
 | A heading | `## Retos {slot="retos-titulo"}` |
 | A resource embed | `::resource{id="dinero-pago" slot="dinero-fotos"}` (the two attributes, in any order) |
-| A code listing | `````js {slot="codigo"}`` |
+| A code listing | ```` ```js {slot="codigo"} ```` |
 | A box or any other container | `:::callout{type="nota" slot="aside"}`: the whole box goes to the slot |
 | A figure | `:::figure{resource="mapa" slot="mapa"}` (see below) |
 

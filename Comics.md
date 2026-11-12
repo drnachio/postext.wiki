@@ -14,6 +14,8 @@ A comic in Postext is a set of pictures and a script. The pictures are ordinary 
 
 Comics are opt-in: a document without `:::page` or `:::strip` lays out exactly as before. The settings live in the [`comics` section of the configuration](Configuration-Comics#comics), and the markup is summed up in [Document format › Comics](Document-Format-Directives#comics).
 
+> [Comics in Postext: pages, panels and balloons lettered by the engine, by hand or with AI](https://youtu.be/E9skE9VdrNA) · 7:27
+
 ## Comic pages
 
 A `:::page` block is one comic page. It opens with a line `:::page{…}`, holds one `::panel` line per panel, each followed by that panel's script, and closes with a bare `:::`:

@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-bundles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-bundles-en.mdx) (updated 2026-10-23). Read it on [postext.dev](https://postext.dev/en/docs/configuration-bundles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-bundles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-bundles-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-bundles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Bundles (`.postext` files)
 
@@ -54,7 +54,7 @@ A payload's **`fileId` is its path inside the bundle**. `resource.svg.fileId`, `
 
 #### Bundles written by postext 1.4 or earlier
 
-Every manifest that `createBundle` or the Sandbox writes carries `configVersion: 21`, which names the configuration rules its `config` was written for. A manifest without it was written by postext 1.4 or earlier, which set nineteen things differently:
+Every manifest that `createBundle` or the Sandbox writes carries `configVersion: 22`, which names the configuration rules its `config` was written for. A manifest without it was written by postext 1.4 or earlier, which set nineteen things differently:
 
 - **Heading breaks** (rules 3): up to 1.4, a `headings` object with no H1 break had none (see [Per-level overrides](Configuration-Headings#per-level-overrides)).
 - **The maths size** (rules 4): up to 1.4, formulas came out 1.131 times larger than `fontSizeScale` says (see [Formula size](Configuration-Lists-and-Maths#math)).
@@ -80,7 +80,7 @@ Every manifest that `createBundle` or the Sandbox writes carries `configVersion:
 
 The split under a heading (`pinLegacyHeadingSplit`) is written as `headings.keepWithNextSplit: 'fill'` on the `headings` the layers leave in force, when a chapter read has a heading and the configuration names no value of its own, keeps `headings.keepWithNext` on and does not turn `bodyText.avoidOrphans` off. The compound breaks (`pinLegacyHyphenBreaks`) are written as `bodyText.breakAfterHyphens: false` on the `bodyText` in force, when a chapter read sets a hyphen between two letters and the configuration neither sets it already nor turns `optimalLineBreaking` off. The space under containers (`pinLegacyParagraphContainerSpacing`) is written as `bodyText.paragraphContainerSpacing: 'add'` on the `bodyText` in force, when the configuration declares a paragraph style (in `paragraphStyles` or the HTML viewer's overrides), a chapter read opens a `:::paragraphs` container on a line of its own, and the configuration does not set it already. The dash breaks (`pinLegacyDashBreaks`) are written as `bodyText.breakAfterDashes: false` on the `bodyText` in force, when a chapter read sets an em or en dash closed between words (a letter, a digit or closing punctuation before it, a letter, a digit or an opening bracket or quote after it; a quotation mark before it counts when a letter, a digit, closing punctuation or a no-break space stands before the quote, as in `"no"—and`, not in `said "—Hola`; an inline mark touching the dash or the quote, such as the `**` of `**riddles.**—I`, counts on either side) and the configuration does not set it already. The ragged breaking (`pinLegacyRaggedBreaking`) is written as `bodyText.optimalRagged: false` on the `bodyText` in force, when the configuration sets some running text ragged (a `textAlign` other than `'justify'` on the body text, a paragraph style, a box body, the body of a part or the body of a section style (`headingStyles[].bodyStyle`), or in the HTML viewer's overrides), does not set it already and does not turn `optimalLineBreaking` off. The gap in boxes (`pinLegacyBoxResourceGap`) is written as `layout.inlineResourceGapInBoxes: false` on the `layout` in force, when a resource is embedded on its own line inside a `:::callout` of the chapters read and the configuration does not set it already. The box cut (`pinLegacyBoxChildCut`) is written as `layout.boxChildSplitMinLines: 1` on the `layout` in force, when a chapter read opens a `:::callout` on a line of its own and the configuration does not set it already. The heading marks (`pinLegacyHeadingMarks`) are written as `headings.inlineMarks: false` on the `headings` the layers leave in force, when a heading of the chapters read carries a mark (`*`, `_`, `^`, `~`, `:smallcaps[` or a link in its title) and the configuration names no value of its own. The drop caps (`pinLegacyDropCapSize`) get their 1.4 size written out as `dropCap.fontSize`, wherever they sit: in the unit of the element's leading when that is a length, else in the unit of its font size. The colon-line room (`pinLegacyColonListRoom`) is written as `bodyText.colonListRoom: 'line'` on the `bodyText` in force, when a list of the chapters read follows a line ending in a colon (blank lines between them allowed) and the configuration neither names a room nor turns `keepColonWithList` off. The inline gap (`pinLegacyInlineGap`) is written as `layout.inlineResourceGap: 'above'` on the `layout` the layers leave in force, when a line of the chapters read embeds a resource (`::resource{id="…"}` alone on its line, as the parser reads it: a mention in running text or in a code span does not count) and the configuration names no gap of its own. The size is pinned on the `math` the layers leave in force (a locale's own `math` replaces the shared one), and only when the chapters read have a `$`: a bundle without maths keeps its `config` as written. When neither the manifest nor the locale names a `math`, the one in force is `readBundle`'s `baseConfig` (the reader's own), and it is pinned too, since 1.4 set the bundle's formulas at that size: a base `fontSizeScale: 1.5` reads as 1.5 × 1.1312. The base's heading breaks are taken as they are.
 
-An old bundle therefore keeps what these rules laid out, and `bundle.config` shows the breaks, the maths size, the gaps, the heading marks, the drop-cap sizes, the colon-line room, the box cut, the dash breaks, the compound breaks, the ragged breaking, the split under a heading and the space under containers it is laid out with. The layout fixes of 1.5 have no pin and apply to it as to any book, so a page they touch can still move (see [Formula size](Configuration-Lists-and-Maths#math) for the list). A `preset.json` written by hand for today's rules sets `"configVersion": 21`; stamping an old bundle's manifest with it is also the one-line way to read it with today's rules (an unversioned bundle then loses its heading-break pin too).
+An old bundle therefore keeps what these rules laid out, and `bundle.config` shows the breaks, the maths size, the gaps, the heading marks, the drop-cap sizes, the colon-line room, the box cut, the dash breaks, the compound breaks, the ragged breaking, the split under a heading and the space under containers it is laid out with. The layout fixes of 1.5 have no pin and apply to it as to any book, so a page they touch can still move (see [Formula size](Configuration-Lists-and-Maths#math) for the list). A `preset.json` written by hand for today's rules sets `"configVersion": 22`; stamping an old bundle's manifest with it is also the one-line way to read it with today's rules (an unversioned bundle then loses its heading-break pin too).
 
 A manifest stamped `8`, written by postext 1.5 to 1.22, gets the four pins of rules 9 alone, as every older one does too: the verse layout (`pinLegacyVerseLayout`) is written as `bodyText.verse.layout: 'bayt'` on the `bodyText` in force, when a chapter read sets a `:::verse` poem whose fence names no layout and whose lines carry no hemistich separator and the configuration does not set it already; the paired indents (`pinLegacyPairedIndents`) drop the `firstLineIndent` of every paragraph style (in `paragraphStyles` or the HTML viewer's overrides) that also sets a non-zero `hangingIndent`; the forced line breaks (`pinLegacyHardBreaks`) are written as `bodyText.hardLineBreaks: false` on the `bodyText` in force, when a chapter read ends a line of a paragraph, a quotation or a list item with a backslash and the block goes on below it, or sets `\\` before a space and more text (inline code and maths, display formulas, headings and `:::verse` poems aside), and the configuration does not set it already; and the code fences (`pinLegacyCodeBlocks`) are written as `codeStyle.blocks: false`, when a chapter read opens a ```` ``` ```` or `~~~` fence (three or more, up to three spaces in) and the configuration does not set it already.
 
@@ -109,6 +109,8 @@ A manifest stamped `15` or `16` was written by postext 1.34 to 1.51 (the rules o
 The rules of 19 (#1164) let a line of formatted text end after a slash between two words, and divide a word too wide for its line there first, where up to 1.51 a line of formatted text broke after a slash only inside a web address. A manifest stamped `18` or older gets `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`) on the `bodyText` in force, whatever its chapters hold, when the configuration does not name the setting: such a slash may stand in a caption, a table cell or a bibliography, which the chapters read do not show.
 
 The rules of 21 (#1209) change how a bundle in several languages stores the settings of each language (see [General settings and per-language overrides](#general-settings-and-per-language-overrides)): a `localized[…].config` is merged over the shared `config` field by field, where up to postext 1.57 each of its top-level keys replaced the shared one whole. Nothing is pinned. A manifest stamped `20` or older is read the old way, key by key, so each edition lays out as it did; when it is written again, each language's settings are written as an override under 21.
+
+The rules of 22 (#1400) break the lines of the HTML viewer, the screen edition, with Knuth–Plass by default (`htmlViewer.optimalLineBreaking: true`), the same breaks the canvas and the PDF make, where up to postext 1.67 the viewer filled each line before the next unless the configuration turned it on. A manifest stamped `21` or older gets `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) on the `htmlViewer` in force, whatever its chapters hold, when the configuration does not name the setting, so its screen edition breaks as it did. The canvas and the PDF are not touched.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
@@ -142,10 +144,11 @@ Four helpers connect an opened bundle to the engine and the backends:
 - **`registerBundleImages(bundle)`** decodes the pictures for the canvas backend (`renderPage`, `renderToCanvas`), video posters included. **`bundleImageUrl(bundle)`** is the `resourceImageUrl` resolver for `renderToHtml`, and **`bundleVideoUrl(bundle)`** its `resourceVideoUrl` resolver for the video files a bundle carries. Both recolour SVG figures when `diagramStyle.singleInk` is on, once: they recolour the markup and flag the pictures so that no backend tints them again (see [Single ink on canvas and in HTML](Configuration-Resources#single-ink-on-canvas-and-in-html)). Both also embed in each SVG the faces its text names, from the bundle's own fonts first, then from the faces registered with the engine (see [Fonts in SVG text](Configuration-Resources#fonts-in-svg-text)); `registerBundleImages(bundle, { onWarning })` and `bundleImageUrl(bundle, { onWarning })` report a family with no face.
 - **`buildBundle(bundle)`** lays the chapters out in order and returns one `VDTDocument` per chapter. Each chapter continues the one before it: heading and resource counters, the open part, page parity and page numbering. A chapter that prints the contents (`:::toc`) or the index (`:::index`) receives the whole book's outline. It takes the same options as `buildDocument`, plus `config` to override the bundle's configuration, `cache` to share a measurement cache, `metadata` (see below), `onChapter(index, doc)`, called after each chapter is laid out, and `layoutCache`. A `layoutCache` from `createBundleLayoutCache()`, handed to every build of the same book, lays out again only the chapters whose inputs changed and takes the others from the build before; its `stats.laidOut` says which chapters were laid out (since postext 1.32). The fonts are not part of what it compares: drop it with the measurement cache when the faces change. A story that jumps to a page of a later chapter file (`overflow.continueIn: 'page:<id>'`, see [Composed pages › Jumping to a later page](Composed-Pages#jumping-to-a-later-page)) is handed over between chapters: each chapter is laid out knowing the page ids of the chapters after it (`laterPageIds`); the stories it sends come back on its document (`pendingJumps`); the chapter that has the page receives them (`continuation.jumps`); and `resolveJumpMarks` writes the page numbers into the marks that name a page of another chapter (since postext 1.41). A host that lays chapters out one at a time does the same with `pageFenceIds` and `laterPageIdsOf`.
 - **`bundleResourceBytes(bundle)`** and **`bundleFontProvider(bundle, { decodeWoff2, fallback })`** are the `resourceBytes` and `fontProvider` options of `postext-pdf`'s `renderToPdf`. The font provider picks the nearest weight of the requested style from the bundle. For a `.woff2` face it needs `decompressWoff2`, and for a family the bundle does not carry it calls `fallback` with the renderer's arguments, `request` included, and passes on whatever it returns. A fallback that fetches only a family's `latin` file prints a Chinese family the bundle does not embed as empty boxes; one that answers with slices, such as `sliceFontProvider` in [Chinese, Japanese and Korean fonts](Programmatic-Usage-PDF#chinese-japanese-and-korean-fonts), prints it whole. For a family that names a `fallback` (since postext 1.42), the faces of a slant it has no file for come from the fallback's faces in the bundle, or else from `fallback` called with the fallback's name, so the PDF embeds the open face under the licensed family.
+- **`bundlePreviewBytes(bundle)`** is the `previewBytes` option: the PNG preview of each picture that has a TIFF or Photoshop original, printed when the original cannot be decoded.
 
 ```ts
 import { openBundle, loadBundleFonts, registerBundleImages, buildBundle, renderPage,
-  bundleResourceBytes, bundleFontProvider } from 'postext';
+  bundleResourceBytes, bundlePreviewBytes, bundleFontProvider } from 'postext';
 import { renderToPdf, decompressWoff2 } from 'postext-pdf';
 
 const bundle = await openBundle(bytes);
@@ -158,6 +161,7 @@ const firstPage = renderPage(docs[0].pages[0], docs[0]); // a <canvas>
 const pdf = await renderToPdf(docs, {                    // the whole book
   fontProvider: bundleFontProvider(bundle, { decodeWoff2: decompressWoff2, fallback: fontsource }),
   resourceBytes: bundleResourceBytes(bundle),
+  previewBytes: bundlePreviewBytes(bundle),
 });
 ```
 
@@ -221,7 +225,7 @@ const { bytes, manifest, warnings } = await createBundle({
 | `name`, `id`, `description`, `locale` | The manifest's metadata. `id` defaults to a slug of `name`. |
 | `chapters` or `markdown` | The book, one `{ title?, markdown }` per chapter, or a single document. |
 | `config` | The `PostextConfig`. Values equal to the defaults are left out of the manifest. |
-| `resources` | The resources. A picture names its payload by `bitmap.fileId` / `svg.fileId` (and `svg.pdfFileId` for a print master). |
+| `resources` | The resources. A picture names its payload by `bitmap.fileId` / `svg.fileId` (and `svg.pdfFileId` for a print master; `bitmap.printFileId` for the TIFF or Photoshop original of a picture whose `bitmap.fileId` is its PNG preview, stored as `resources/<name>.tif` or `.psd`). |
 | `files` | The payloads by `fileId` (an object or a `Map`): the pictures the resources reference and the font files the `config.customFonts` variants reference. Values may be a `Uint8Array`, an `ArrayBuffer`, a `Blob` or a string (SVG markup). |
 | `thumbnail` | `{ data, mime }`: a cover picture (PNG, JPEG, WebP, GIF or SVG). |
 | `canvasScope` | `'book'` asks viewers to lay the whole book out as one canvas. |
@@ -266,7 +270,7 @@ const es = await openBundle(bytes, { locale: 'es' });   // Spanish chapters, con
 
 - **`chapters`**: the book in that language. The chapter files go into one folder per locale (`chapters/en/01-dusk.md`, `chapters/es/01-anochecer.md`) and the manifest's `chapters` becomes a locale → chapters map. A locale without `chapters` reads the primary ones; when no locale has chapters of its own, they stay a single list.
 - **`config`**: the configuration for that language. Each top-level key you pass replaces the shared key for that language, so `headings` above replaces the whole `headings` object. Keys left out, or equal to the shared ones, are shared, so passing the locale's full configuration works as well as passing the few keys that change. The manifest stores only the difference: `localized[…].config` holds the fields the language sets differently from the shared `config`, and is merged over it field by field when the bundle is read (see [General settings and per-language overrides](#general-settings-and-per-language-overrides)). A key set to its defaults while the shared one is not (`layout: {}`) resets the shared value for that language. Fonts are shared: the families of a locale's `customFonts` join the bundle's `fonts`.
-- **`resources`**: the wording of the shared resources, matched by `id`: `caption`, `note`, `altText` and a table's `table`. A picture with words in it can have its own artwork: `bitmap.fileId` or `svg.fileId` (and `svg.pdfFileId`) name another payload in `files`, written as `resources/es/lantern.svg`. Other fields, such as the type or the placement, are shared. An id that is not among `resources` is left out with a warning, and a missing locale picture leaves the locale on the shared one, also with a warning.
+- **`resources`**: the wording of the shared resources, matched by `id`: `caption`, `note`, `altText` and a table's `table`. A picture with words in it can have its own artwork: `bitmap.fileId` or `svg.fileId` (and `svg.pdfFileId` or `bitmap.printFileId`) name another payload in `files`, written as `resources/es/lantern.svg`. Other fields, such as the type or the placement, are shared. An id that is not among `resources` is left out with a warning, and a missing locale picture leaves the locale on the shared one, also with a warning.
 - **`name`**, **`description`**: the book's title and description in that language, written as `localized[…].name` and `description` when they differ from the shared ones. `openBundle` returns them as `bundle.name` and `bundle.description` for that locale, the Sandbox lists the edition under that title (on import and in its library), and `postext info` and `postext check` print them. An `index.json` entry of a preset source may copy them under `localized` (`localized.ca.name`) so the library names each edition before it is opened. A locale without them keeps the manifest's `name` and `description`.
 
 The manifest lists every language in `locales` (`['en', 'es']`), keeps the primary one as `locale` and stores the rest under `localized`. `openBundle` without a locale reads the primary language.
@@ -276,6 +280,8 @@ The manifest lists every language in `locales` (`['en', 'es']`), keeps the prima
 ### General settings and per-language overrides
 
 The editions of a book in several languages usually share most of the design: the page, the grid, the box styles, the palette. A few settings belong to one language: the typefaces of its script, what depends on the direction of the text, the wording of a label. A bundle written for configuration rules 21 (`configVersion: 21`) keeps the two apart. The manifest's `config` holds the **general settings**, which every edition reads, and `localized[<lang>].config` holds that language's **override**, with only the fields it sets differently. A change to a general setting reaches every edition that does not set the same field itself.
+
+> [One book in every language: shared design, each edition’s own settings, by hand or with AI](https://youtu.be/jERgKQFceKQ) · 3:54
 
 An override is merged over the general settings field by field:
 
@@ -293,7 +299,7 @@ A Spanish and Arabic edition of the same book share the page, the body size of t
 ```jsonc
 {
   "version": 2,
-  "configVersion": 21,
+  "configVersion": 22,
   "id": "el-farol",
   "name": "El farol",
   "locale": "es",
@@ -361,6 +367,31 @@ const own = leastConfigOverride(shared, arabic, stripConfigDefaults);
 - **`REMOVE_ENTRY`** is the `"$remove"` key, and **`ConfigOverride`** the type of an override.
 
 `openBundle` returns the served edition's merged `config`. `readBundle` also returns `sharedConfig`, the general settings read under the same rules and with the same fonts, for a bundle with `localized` entries. `planBundle` takes `sharedConfig` in its content: the manifest's `config` is then written from it, and every edition, the primary one included, as an override in `localized`.
+
+### Design bundles
+
+A design file is a bundle with no chapters: a design, the way a book looks and nothing of what it says. Its manifest marks it with `design: { parts: [...] }` and an empty `chapters`, its `config` holds only the settings of those parts, and it carries the font files (`fonts/`) and the colour profile (`profiles/`) the settings name, as any bundle does; a family marked `redistributable: false` stays behind. The Sandbox's Design panel and `postext design` write these files, and they are read through the same reader as a book, `configVersion` migration included. The Sandbox of postext 1.78 kept designs as templates (`.postext-template.json`), not as bundles; the Sandbox now reads them as designs.
+
+The parts are the Design panel's groups, listed in `DESIGN_PARTS`: `page`, `writing`, `colors`, `text`, `headings`, `lists`, `figures`, `callouts`, `exercises`, `comics`, `running`, `parts`, `output`, `folio`, `advanced`. `DESIGN_PART_KEYS` says which settings each holds. A setting shared by several groups is split by field: `page.binding` and `layout.writingMode` go with `writing`, `page.cutLines` with `output`, `page.baselineGrid` with `advanced`, and the rest of `page` and `layout` with `page`. The custom fonts the parts use and the chapter styles (cut down to the parts) come along. The settings of the book as a whole (`BOOK_OWN_KEYS`: language, direction, numerals, resource types, checks, debug) are never part of a design; the types make every key of `PostextConfig` belong to a part or to that list.
+
+- `extractDesign(config, parts?)` takes a book's design, defaults stripped.
+- `applyDesign(config, design, parts?)` sets a book in it: a setting the design leaves unset goes back to its default, named styles merge by id (the book's other styles stay), fonts merge by family, and the palette colours the design names come with it.
+- `revertDesign(current, before, applied)` takes it off again, restoring only the settings it replaced.
+- `designMissingStyles(chapters, before, after, resources)` lists the style ids the text names that a design leaves without a definition.
+- `createDesignBundle({ name, design, files, locale, localized })` writes a design file; `openDesignBundle(bytes, { locale, maxBytes })` reads one (64 MB at most by default, zipped or unzipped; only fonts and profiles besides the manifest), or the design of a whole book's bundle (`fromBook: true`).
+
+```ts
+import { DESIGN_PARTS, applyDesign, extractDesign } from "postext";
+import { createDesignBundle, openDesignBundle } from "postext/bundle";
+
+// A book's design, three of its parts, as a design file.
+const design = extractDesign(book.config, ["page", "text", "headings"]);
+const { bytes } = await createDesignBundle({ name: "Lean", locale: "en", design, files });
+
+// Read it and set another book in it.
+const opened = await openDesignBundle(bytes, { locale: "es" });
+const config = applyDesign(otherBook.config, opened.design);
+```
 
 ### Live example: create a bundle
 

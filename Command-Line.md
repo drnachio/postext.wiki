@@ -2,7 +2,7 @@
 
 > A single self-contained executable for macOS, Linux and Windows. It turns a .postext book, a book folder or loose Markdown into PDF, HTML, EPUB, page images and Word, packs bundles, checks books, and gives JSON output for scripts and agents
 
-*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/command-line-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/command-line-en.mdx) (updated 2026-11-06). Read it on [postext.dev](https://postext.dev/en/docs/command-line), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -24,6 +24,24 @@ package or library to install, and the layout is the Sandbox's: the same book
 breaks into the same pages.
 
 ## Get it
+
+With [Homebrew](https://brew.sh), on macOS or Linux:
+
+```bash
+brew install drnachio/postext/postext
+```
+
+With [Scoop](https://scoop.sh), on Windows:
+
+```powershell
+scoop bucket add postext https://github.com/drnachio/scoop-postext
+scoop install postext
+```
+
+Both install the executable of the newest release as a `postext` command,
+checked against its checksum, and `brew upgrade postext` or
+`scoop update postext` brings the next one. Without a package manager,
+download the file yourself.
 
 Every release of Postext publishes the executables on its
 [GitHub Release](https://github.com/drnachio/postext/releases/latest), with
@@ -132,8 +150,11 @@ own configuration. A multilingual bundle is read in its own language unless
 | `epub` | An EPUB 3 book, with fixed pages as printed or reflowable text. |
 | `image` | One page as a PNG, JPEG or WebP picture. |
 | `images` | Every page, or a range, as pictures in a folder. |
-| `docx` | The chapters as a Word document that imports back unchanged. |
-| `import-docx` | A Word document as a Postext book (a folder or a `.postext`). |
+| `docx` | The chapters as a Word document: semantic (the content alone, in plain Word styles), formatted (the same editable text with the book's design) or a page facsimile (every line in a fixed text box). |
+| `idml` | The pages as an InDesign package (IDML), for finishing in InDesign. |
+| `import-docx` | The corrections made in an exported Word file, back into the book; any other Word document as a new book (a folder or a `.postext`). |
+| `import-idml` | An InDesign document saved as IDML, or a zipped InDesign package, as a new book (a folder or a `.postext`). |
+| `design` | The design of a book (some of its parts, or all) as a design file, a `.postext` with no chapters. |
 | `pack` | A book folder or loose Markdown as one `.postext` file. |
 | `unpack` | A `.postext` file as a folder. |
 | `info` | The book's chapters, languages, resources and fonts, and with `--pages` its page count. |
@@ -225,19 +246,92 @@ going through a PDF.
 
 ```bash
 postext docx book.postext -o book.docx
+postext docx book/ --variant semantic -o words.docx
+postext docx book/ --variant facsimile -o pages.docx
+postext import-docx book.docx book/ --dry-run
+postext import-docx book.docx book/
 postext import-docx manuscript.docx -o manuscript/ --locale es --report
-postext import-docx manuscript.docx -o manuscript.postext
 ```
 
-`docx` writes the chapters with Word styles for headings, paragraphs, boxes,
-quotes, lists and notes. Whatever Word cannot express stays verbatim in the
-*Postext Markup* styles, and the import template travels inside the file, so
-the document imports back unchanged after an editor has worked on it.
-`import-docx` turns a Word document into a book: a chapter at each level-1
-heading (`--no-split` keeps one), pictures and tables as resources, and
-`--report` prints the quality report the Sandbox shows (styles in use, direct
-formatting, typed numbering…). `--template` takes an import template (a
-`.json` saved from the Sandbox or a `.docx` that carries one).
+`docx` writes the Word documents the Sandbox exports (see
+[Sandbox › Word documents](Sandbox-Books-Word-and-Saving#word-documents)), and a
+third one. `--variant formatted`, the default, builds an editable document from
+the Markdown, with Word's own headings, lists, footnotes, tables, equations and
+sections, set with the book's design as far as Word allows and with the book's
+faces embedded (`--no-embed-fonts` only names them); what Word has no structure
+for travels as its source in *Postext Source* content controls.
+`--variant semantic` writes the same text as content only: a plain document (A4,
+one column, Arial) in Word styles that name each part, with none of the page
+design and no fonts embedded. Neither needs a layout; both open in Word and in
+Google Docs, and both come back through `import-docx`. `--variant facsimile`
+lays the book out as `pdf` does and writes each page as a Word section, every
+line in a fixed text box, with the faces embedded: a file for looking at the
+layout in desktop Word, not for editing and not for Google Docs. A family the
+book may not hand on (`redistributable: false` in `customFonts`) is left out and
+its open fallback goes in, as in the EPUB; a face whose licence forbids
+embedding, one with PostScript outlines and a variable font are reported and
+only named. In `build`, `--docx FILE` writes the same file, with
+`--docx-variant` and `--no-docx-fonts`. Since postext 1.68; `--template` no
+longer applies to `docx` or `build`.
+
+With a book after the file, `import-docx` brings back the corrections made in
+a document `docx` exported from that book. It reads the map the file carries,
+compares the text with the copy of the chapters made at the export, and merges
+each correction into the book as it is now: the chapter files of a folder, a
+`.postext` or loose Markdown, and the wording of the resources (captions,
+notes, alternative text, table cells) in `preset.json`, or in the
+`resources.json` of `--resources DIR` for loose Markdown. For a book in
+several languages, `--locale` names the edition the file was exported from,
+and a correction to a resource's wording goes into that edition's `localized`
+block. Every correction is reported on a line of its own:
+
+- `applied`, with the file and line it went to;
+- `conflict`: the text also changed in the book since the export, the chapter
+  or resource is gone, or two corrections overlap;
+- `rejected`: text the book makes itself (numbers, caption labels, what a
+  citation style writes from the bibliography), or formatting that crosses
+  Postext markup.
+
+A correction inside a citation goes back into it when it falls in a part the
+author wrote: the locator, or the words before or after the work. In
+`[see also @simmons1991, 346–47]` a page range corrected to `346–48` in Word
+becomes `[see also @simmons1991, 346–48]`. The line names the citation
+(`citation simmons1991: locator "7" → "8"`). A change to the author's name,
+the title or *Ibid.* is rejected, and a part printed otherwise than it is
+written (`346--47` printed `346–47`) is rejected with its place in the book,
+to be changed there.
+
+Tracked changes are taken as accepted, and comments are listed with their
+author and place but not written. The exit code is 3 when a correction was not
+applied. `--dry-run` (`-n`) prints the report and a unified diff of every file
+it would change, and writes nothing. Each file is written beside its target and
+renamed over it, so an interrupted run never leaves half a chapter; a chapter
+file that changed while the import ran is left alone with a `docx.fileChanged`
+warning. `-o` does not go with a book. With `--json` the answer has `variant` (the
+writer its properties name), `exportId`, `edits` (each with `status`, `reason`,
+`kind`, `before`, `after` and `at`, and inside a citation `citation` and
+`citationPart`), `comments`, `files` and, on a dry run, `diff`.
+
+A file edited in Google Docs and downloaded as `.docx` comes back too. Docs
+leaves out the map and the copy of the chapters; the import writes the map again
+from the book, and says so in the report. Because that file carries no copy of
+the exported text, it is compared with the book as it is now. If the book
+changed since the export, the report warns about it, and a change made in the
+book meanwhile may show as an edit that undoes it. Import a Docs file into the
+book it was exported from, before changing that book; a file saved by Word keeps
+its map and merges with later changes to the book. Docs also removes the hidden
+bookmark of a text that is replaced whole (a heading, a table cell, a caption, a
+box title, a footnote). The import finds such a text by its place between its
+neighbours, so a heading stays a heading and a caption goes to its resource.
+When that cannot be decided, for example because a paragraph was also typed
+beside it and nothing tells the two apart, the report shows a deletion and an
+addition instead. Importing the same file a second time brings nothing.
+
+Without a book, `import-docx` turns any Word document into a new book: a
+chapter at each level-1 heading (`--no-split` keeps one), pictures and tables
+as resources, and `--report` prints the quality report the Sandbox shows
+(styles in use, direct formatting, typed numbering…). `--template` takes an
+one).
 
 Character spacing is a property of a style, not of the text, so it is not in the
 Markdown. `docx` writes the `letterSpacing` of paragraph styles, heading styles
@@ -247,6 +341,62 @@ styles that have none (the paragraph and heading styles of the `--config` file
 that the Word styles map to, and the heading levels), and leaves any tracking the
 book already sets as it is. With `--json`, `styleTracking` lists what was set
 (`applied`) and what was left (`skipped`). Since postext 1.39.
+
+### idml
+
+```bash
+postext idml book/ -o book.idml
+postext idml book.postext -o book.idml --images link
+postext idml book/ -o out/book.idml --lines reflow --fonts
+```
+
+`idml` lays the book out as `pdf` does and writes the pages as an InDesign
+Markup package, for finishing in InDesign: the pages in spreads about the
+spine for a book with facing-page margins (one page per spread for any other),
+rules, boxes, paths and pictures as page items, tables as InDesign tables,
+each composed-page frame's text as a text frame with its own story (frames
+chained by `next` share one), callout styles as paragraph styles and authored
+CMYK colours as swatches. Chips that carry a form field become InDesign form
+fields. `--lines keep` (the default) ends every line where Postext ended it,
+so InDesign shows the same lines as the PDF; `--lines reflow` leaves the
+paragraphs to InDesign's composer, and line breaks may differ. `--spreads facing`
+or `--spreads single` pairs the pages, or not, whatever the margins say. `--images link`
+puts the pictures beside the file in `Links/` instead of inside it. `--fonts`
+writes the font files of the faces used beside the package, in `Document
+fonts/`, where InDesign finds them for that document; it needs `-o` to name a
+file, and a family the book may not redistribute is left out with a warning.
+What the package cannot carry as the book has it (emphasis dots in vertical text, a
+table's rounded frame) is reported as an `idml.*` warning. The writer is the
+`postext-idml` package: see [Programmatic usage › InDesign
+packages](Programmatic-Usage#indesign-packages-postext-idml).
+In `build`, `--idml FILE` writes the same package, with `--idml-images`, `--idml-lines`, `--idml-spreads` and `--idml-fonts`.
+Since postext 1.71; `--lines` and `--fonts` since 1.76, `--spreads` since 1.78.
+
+### import-idml
+
+```bash
+postext import-idml book.idml -o book/
+postext import-idml book.idml -o book.postext --layout flow --links pictures/
+postext import-idml book.idml --report --json
+postext import-idml package.zip -o book.postext
+postext import-idml package.zip --document Book/Book.idml -o book/
+```
+
+`import-idml` reads an InDesign Markup package and writes a new book, a folder or a `.postext`: the chapters as Markdown, the configuration the document's styles and pages give, and its pictures and tables as resources. An `.indd` is not read: save it from InDesign as InDesign Markup first. `--layout pages` follows the document page for page as composed pages, each frame where it stood; `--layout flow` writes a flowing book, the text in reading order under the document's styles, for Postext to set again; `auto` (the default) picks one and says why. The file may also be a zipped InDesign package, the folder **File › Package** makes with **Include IDML** ticked, sent as one `.zip`: the command imports its IDML with the pictures of its `Links/` folder and puts the font files of its `Document fonts/` folder into the book. When the zip holds several IDML documents, `--document` names the one to import by its path in the zip (`--document Book/Book.idml`); without it, the command lists them. A package that holds only the `.indd` is refused, with how to get the IDML. Linked pictures are read from `--links` first, then from the package, then from beside the file and its `Links/` folder, and the ones not found are listed. The fonts the document names are listed too: a bare `.idml` carries no font files, so give them with `--font-dir` when the book is built. With a package, a face found in `--font-dir` goes into the book instead of the package's file.
+
+A book exported from Postext comes back with the same lines. A document made in InDesign is read with losses: the command prints the verdict (`faithful`, `approximate` or `lossy`), the counts and what was lost or approximated; `--report` adds the notes and how each paragraph style was read, and `--json` carries all of it as data. `--hidden`, `--pasteboard` and `--non-printing` also read hidden layers and objects, the pasteboard and non-printing objects; `--conditions all` reads all the conditional text, `--changes reject` reads tracked changes as rejected, and `--no-masters` leaves out master-page items. `--name` and `--locale` give the title and the language. The importer is `idmlToPostext` of the `postext-idml` package: see [Programmatic usage › InDesign packages](Programmatic-Usage#indesign-packages-postext-idml). The import copies the document as it is; to port a book you will keep, with its layout rules worked out, use the agent skill instead (see [InDesign: import, export and porting](InDesign-Import-and-Export)).
+
+### design
+
+```bash
+postext design book.postext -o novel.postext
+postext design book/ --parts page,text,headings -o type.postext
+postext pdf other/ --design novel.postext -o other.pdf
+```
+
+A design file holds a book's design and none of its text: the settings of the parts asked for (the Design panel's groups, see [Design bundles](Programmatic-Usage-Bundles#design-bundles)) with the font files and colour profile they name. A font marked as not redistributable is left out. `--parts` takes some parts only, comma separated; `--design-name`, `--id` and `--description` name the design. The same book always gives the same bytes.
+
+`--design FILE`, an option of every command that reads a book, sets the book in a design file or in another book's design, before `--config` and `--set`: the settings of its parts replace the book's, named styles merge by id and the design's fonts join the book's. `--design-parts` takes some of its parts only. The Sandbox's Design panel imports and exports the same files.
 
 ### pack and unpack
 
@@ -301,7 +451,7 @@ postext build chapters/ --pdf book.pdf --watch
 ```
 
 `build` lays the book out once and writes every output you name (`--pdf`,
-`--html`, `--epub`, `--images`, `--docx`), with the options of each command.
+`--html`, `--epub`, `--images`, `--docx`, `--idml`), with the options of each command.
 `--watch` stays running: when a chapter, the configuration or a picture
 changes, the book is laid out again with the fonts and the engine still
 loaded, typically in a fraction of a second for a chapter, and the outputs are
@@ -316,6 +466,7 @@ good files.
 | `--chapters LIST` | Lays out some chapters only: `2`, `1,3-5`, `4-`. Faster on a long book; their pages are numbered from their own first page. |
 | `--set PATH=VALUE` | Changes one setting for this run, as a dotted path: `--set page.dpi=150`, `--set bodyText.fontFamily=Lora`, `--set headings.levels.0.italic=true`. The value is read as JSON when it can be (numbers, true and false, objects), otherwise as text. Repeatable. |
 | `--config FILE` | A configuration (or a `preset.json`) for loose Markdown, or merged over a book's own. |
+| `--design FILE`, `--design-parts LIST` | Sets the book in the design of a design file (from `postext design` or the Sandbox) or of another book's `.postext`, before `--config` and `--set`. `--design-parts LIST` takes only some of its parts. |
 | `--resources DIR`, `--fonts DIR`, `--name TEXT` | Pictures, fonts and title for loose Markdown. |
 | `--font-dir DIR` | A folder to look in for fonts the book does not carry. Repeatable. |
 | `--offline` | Never download fonts. |
@@ -396,7 +547,8 @@ agents.
 ```
 
 - **Exit codes**: `0` done, `1` failed, `2` wrong usage (an unknown option, a
-  missing input), `3` `check` found errors (or warnings with `--strict`).
+  missing input), `3` `check` found errors (or warnings with `--strict`), or `import-docx`
+  left a Word correction out.
 - **No questions.** It never waits for input; a folder that is not empty is
   refused instead of asked about.
 - **Standard output**: `-o -` writes a PDF, an image or a bundle there, to be
@@ -410,6 +562,50 @@ agents.
 
 The [agent skill](Agent-Skill) uses the command line to render the pages it
 is working on and to check a port.
+
+## Python
+
+`pip install postext` makes the command line a Python library. The package is
+pure Python, with no dependencies, and its version is postext's. The first
+time it runs a command it downloads the executable of your system from the
+GitHub Release of that version, checks it against `SHA256SUMS` and keeps it in
+the cache folder above, under `bin/<version>/`. Set `POSTEXT_BIN` to an
+executable you already have (from Homebrew, Scoop or your own build) and
+nothing is downloaded.
+
+```python
+import postext
+
+report = postext.pdf("book.postext", out="book.pdf", set={"page.dpi": 300}, locale="es")
+print(report.output.pages)
+for warning in report.warnings:
+    print(warning.kind, warning.at, warning.message)
+
+pdf = postext.pdf_bytes(open("book.postext", "rb").read())
+```
+
+- **One function per command**: `pdf`, `html`, `epub`, `image`, `images`,
+  `docx`, `import_docx`, `pack`, `unpack`, `info`, `check` and `build`. The
+  options keep their names, with underscores (`color_space`, `font_dirs`,
+  `dry_run`). `set` takes a dict, `config` a file or a dict, `chapters` a
+  number, a list, a `range` or `"1,3-5"`.
+- **Reports as objects.** Each function runs its command with `--json` and
+  returns the report: `outputs`, `pages`, `timings` and `warnings`, each a
+  `Diagnostic` with `kind`, `severity`, `message`, `at` and `page`. `info` adds
+  `chapters`, `resources` and `fonts`; `check` adds `passed`, `error_count` and
+  `warning_count`.
+- **Errors as exceptions.** A failure raises `PostextError`, a wrong option
+  `UsageError`. When `check` finds errors it raises `ProblemsFound`, whose
+  `report` lists them; with `raise_on_problems=False` it returns the report.
+- **Bytes.** A book can be given as the bytes of a `.postext` bundle. With
+  `out="-"` the file comes back in `report.content`; `pdf_bytes`,
+  `html_bytes`, `epub_bytes`, `image_bytes`, `docx_bytes` and `pack_bytes`
+  return it directly.
+- `postext.Postext(binary, cwd=…, timeout=…)` runs a given executable, and
+  `python -m postext …` is the command line itself.
+
+Each call starts the executable again. The package's
+[README](https://github.com/drnachio/postext/tree/main/packages/postext-python) lists every option.
 
 ## How it is made
 

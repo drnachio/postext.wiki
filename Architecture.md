@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-10-26). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-04). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -84,6 +84,7 @@ interface PostextContent {
   outline?: OutlineEntry[];    // the book's headings with their page labels, for :::toc / :::index
   citations?: CitationContext; // this chapter's share of the book's citations
   laterPageIds?: Record<string, number>; // page fences of later chapters a story may continue on
+  chapters?: { start: number; end: number }[]; // a whole book as one document: where each chapter lies, each set in its own chapter style
 }
 
 interface Resource {
@@ -393,7 +394,7 @@ Because binary resource payloads live out-of-band, each backend resolves `fileId
 | **Folio** (3D viewer) | Consumes the VDT already measured with Pretext | Each page painted by the canvas backend (`renderPageToCanvas`) and shown as the texture of a three.js leaf, only around the open spread (`createFolioFromDocument` in `postext-folio`) | **Shipping** |
 | **Command line** | Pretext over Skia (`@napi-rs/canvas`), in place of the browser's canvas | The PDF, HTML and EPUB writers, page images and Word, run from a terminal with no browser (`postext-cli`) | **Shipping** |
 
-The four backends and the Folio viewer consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books; `postext-scorm` builds on it, packaging the EPUB writer's content for learning platforms, so it is no backend of its own. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser. Word files are not one either: `postextToDocx` (from `postext/word`) writes the Markdown chapters and their styles to a `.docx`, with no layout, and `readDocx` with `wordToPostext` reads one back into Markdown.
+The four backends and the Folio viewer consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books; `postext-scorm` builds on it, packaging the EPUB writer's content for learning platforms, so it is no backend of its own. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser. Word files sit beside them (`postext/word`): `semanticDocx` writes the Markdown chapters and their styles to a `.docx` with no layout, `formattedDocx` writes the pages of the same `VDTDocument` chain the PDF is drawn from, and `applyDocxEdits` brings the corrections made in either back into the Markdown; `readDocx` with `wordToPostext` reads any other Word file into Markdown.
 
 **Where layout runs:** The engine measures text on a canvas, so it runs wherever it is given one. In a browser the pipeline runs either on the main thread (`buildDocument`) or inside a dedicated Web Worker (`createLayoutWorker` from `postext/worker`) — the worker path is the recommended integration for UI-driven apps because it keeps measurement and the placement passes off the main thread, supports last-wins cancellation via `AbortSignal`, and owns its own measurement cache and math raster cache so successive rebuilds stay cheap. See [Configuration → Running layout in a Web Worker](Programmatic-Usage#running-layout-in-a-web-worker) for the full integration pattern. Outside a browser, the [command line](Command-Line) runs the same pipeline with Skia standing in for the browser's canvas, so a book breaks into the same pages in a terminal, a script or a build server.
 

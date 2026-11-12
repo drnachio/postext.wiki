@@ -62,7 +62,7 @@ Postext recognises seven prose block types and code listings, plus the [directiv
 | Ordered list | `1. item`, `2) item` | Digits followed by `.` or `)`: European digits, or the Arabic-Indic (`١.`) and Persian (`۱.`) ones an Arabic or Persian keyboard types. The start number is preserved (so a list can begin at 5, or at 0). The separator rendered in the output comes from `orderedLists.separator`, not from the source. |
 | Task list (GFM) | `- [ ] todo`, `- [x] done` | An unordered item with a bracketed checkbox. Accepts lowercase `x` or uppercase `X`. The engine draws its box, with a tick when the item is done; a character named in `taskCheckboxChar` / `taskCheckedChar` is set as text in its place. |
 | Display math | `$$ … $$` | A LaTeX formula set as its own block. Rendered centred on the column, snapped to the baseline grid like a heading, and kept vectorial in the PDF output. The single-line and fenced multi-line forms are described under [Mathematical formulas](Document-Format-Inline-Formatting#mathematical-formulas). |
-| Code block | ` 0 `, `~~~` … `~~~` | A listing, kept as written: every space, tab and line break, nothing read as Markdown. Set line by line in the code face, in a box. See [Code blocks](#code-blocks). |
+| Code block | ```` ```js ```` … ```` ``` ````, `~~~` … `~~~` | A listing, kept as written: every space, tab and line break, nothing read as Markdown. Set line by line in the code face, in a box. See [Code blocks](#code-blocks). |
 
 A single blank line between two list items is tolerated — the list stays together. Two or more blank lines terminate the list.
 
@@ -163,7 +163,6 @@ Postext does not recognise the following CommonMark features. They are either tr
 - **Reference-style links** — `[text][id]` plus a definition block.
 - **Autolinks** — `<https://example.com>`.
 - **Hard line breaks made with two trailing spaces** — the spaces are trimmed. End the line with a backslash instead (see [Line breaks](Document-Format-Directives#line-breaks)).
-- **Strikethrough** — `~~text~~`. The strikethrough renderer is currently reserved for completed task items.
 - **Margin notes** — not implemented, and `PostextContent.notes`, which the types accept, is ignored by the engine. Footnotes and chapter-end notes are written with `[^id]` (see [Footnotes](Document-Format-Notes-and-References#footnotes)); up to postext 1.5 they had to be set as text.
 
 This list will shrink over time. Until then, anything not explicitly listed in the supported section above should be assumed to be literal text.

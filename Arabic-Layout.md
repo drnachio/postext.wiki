@@ -14,6 +14,8 @@ Postext sets Modern Standard Arabic and Classical Arabic from the same Markdown 
 
 The rules follow the W3C *Arabic & Persian Layout Requirements* ([alreq](https://www.w3.org/TR/alreq/)) and the Unicode Bidirectional Algorithm ([UAX #9](https://www.unicode.org/reports/tr9/)), and, for the book conventions, the printed books of Cairo, Beirut and the Būlāq press. The sources are listed at the end.
 
+> [One manuscript, every script: Japanese, Chinese and Arabic editions in Postext, by hand or with AI](https://youtu.be/B-UpSYHC1-A) · 4:45
+
 ## Starting an Arabic book
 
 Set the document language and the face; everything else on this page follows from them or has a default for Arabic:

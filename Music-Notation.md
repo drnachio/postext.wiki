@@ -14,14 +14,16 @@ A score in Postext is written as notation, not drawn. A fenced block in the chap
 
 Music is opt-in: a document with no notation fence lays out as before, and the engraver (about 3.7 MB) is loaded only by books that have music.
 
+> [Music in your books: songbooks, scores and chords as text, engraved by Postext, by hand or with AI](https://youtu.be/ow3sikXX0Rs) · 4:33
+
 ## Formats
 
 | Fence | Format | Best for |
 | --- | --- | --- |
-| `````abc`` | ABC 2.1 | Melodies and one-voice examples, songs with words under the notes. Compact and easy to write by hand. The engraver reads **one voice** of an ABC tune: write parts in one of the other formats. |
-| `````musicxml`` | MusicXML 4.0 | Anything exported from Dorico, Sibelius, Finale or MuseScore. Long, so better kept in a resource file. |
-| `````mei`` | MEI | Critical and scholarly editions, early music. |
-| `````humdrum``, `````kern`` | Humdrum (kern) | Chorales and four-part harmony, analysis examples: one tab-separated column per voice, the lowest first. |
+| ```` ```abc ```` | ABC 2.1 | Melodies and one-voice examples, songs with words under the notes. Compact and easy to write by hand. The engraver reads **one voice** of an ABC tune: write parts in one of the other formats. |
+| ```` ```musicxml ```` | MusicXML 4.0 | Anything exported from Dorico, Sibelius, Finale or MuseScore. Long, so better kept in a resource file. |
+| ```` ```mei ```` | MEI | Critical and scholarly editions, early music. |
+| ```` ```humdrum ````, ```` ```kern ```` | Humdrum (kern) | Chorales and four-part harmony, analysis examples: one tab-separated column per voice, the lowest first. |
 
 A plain ````xml` fence stays a code listing. A notation fence with `{listing}` stays a listing too, to show the source of a tune in a tutorial.
 

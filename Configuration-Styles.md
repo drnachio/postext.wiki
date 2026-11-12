@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-styles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-styles-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-styles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-styles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-styles-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-styles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Paragraph styles
 
@@ -60,6 +60,7 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
 | `marginTop` | `Dimension` | `0` | Space above the container's first paragraph. Collapses with the spacing already pending and vanishes at the top of a column, like any other margin. |
 | `marginBottom` | `Dimension` | `0` | Minimum space below the container's last paragraph. How it meets the space of the block after the container is `bodyText.paragraphContainerSpacing`. |
 | `snapToGrid` | `boolean` | `true` | Snap the flow back onto the baseline grid under the container, treating the space below as a minimum. `false` keeps the exact space: the text after the container stays off the grid until the next block that snaps (a heading, the end of a list, display maths), for a document that runs off the grid or a group whose leading is its own. Inside a callout, which has no grid, it changes nothing. |
+| `snapTopToGrid` | `boolean` | `false` | Open the container's first paragraph on a grid line, however the block before it ended; `marginTop` is then a minimum. Off, the paragraph starts where the block before left it. In the Sandbox: **Open on a grid line**. |
 | `containerSpacing` | `'collapse' \| 'add'` | unset | The rule for the space under the containers of this style, in the running text and inside a box: one of the two values of `bodyText.paragraphContainerSpacing`, for the containers that name the style. Unset: they follow the document. With `'add'` the style's groups end on its own space, with no line of paragraph spacing added, while the rest of the document keeps `'collapse'`. Since postext 1.28. |
 | `textTransform` | `'none' \| 'uppercase'` | `'none'` | Letter case of the paragraphs: `'uppercase'` sets them in capitals (a cast list, a line of stage business), the words of a chip and the label of a `:ref` included. Each letter is replaced by one capital, so the editor's source map stays one to one: a letter whose capital is longer (`ß`) is left as written. Maths is left alone, and a running head that reads the paragraph as a mark (`{firstMark.<em>style</em>}`) takes the text as written; a design text's own `textTransform` sets it in capitals. |
 | `letterSpacing` | `Dimension` | `0` | Tracking after every letter of the paragraphs, as CSS `letter-spacing`: positive spreads the letters (a page title set in capitals, `{ value: 0.015, unit: 'em' }` for +15/1000 em), negative tightens a display size. An `em` value counts the style's own `fontSize`. Measured into the lines, so a tracked paragraph breaks where its wider words fall; justified lines spread their word spaces on top of it, and a runt the layout tightens (`bodyText.maxRuntTracking`) takes its tracking from this value. Painted the same by canvas, HTML, PDF and EPUB, and written to a Word export as the style's character spacing. Words of a joining script (Arabic, Syriac, N'Ko) stay untracked and raise `joiningScriptLetterSpacing`. Since postext 1.37. |
@@ -194,6 +195,8 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
 
 Em lengths of the box (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) are relative to the chip's own font size. The box is a band 0.8 em above and 0.25 em below the baseline, grown by `paddingY` and the outline; it paints outside the line box and never changes the leading, so the baseline grid holds. When the box ends up taller than the line pitch, a chip can run into a chip on the line above or below — the sandbox lists a "Chips touch the next line" warning when two chips on different lines overlap, with the overlap in points, so `paddingY`, the outline or `fontSize` can be reduced. A tall chip with no chip above or below it is not flagged.
 
+A chip with a `field` attribute is a fillable form field in the PDF and an InDesign form field in the IDML export. Its style gives the field its look, and `minWidth` the room left for typing (see [PDF output › Form fields](Programmatic-Usage-PDF#form-fields)).
+
 In the VDT a chip is a line segment of `kind: 'chip'` whose `chip` field carries the text runs (each with its font string and width), the box geometry (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius`, the gap margins) and its colours; the segment's `text` is a one-character placeholder, so plain-text offsets and source maps count a chip as one character.
 
 ```ts
@@ -207,9 +210,83 @@ const style = pickChipStyle(resolved, 'key');
 // => the `key` style, else the first one
 ```
 
+## Character styles
+
+The `characterStyles` property declares the named looks of a run of words. A run is given one with the `:span` directive, `:span[some words]{style="id"}`, which is the only way to give a run a named look. A character style sets the text: a face (family, size, weight, slant), a colour, tracking, capitals or small capitals. A band behind the words or a line under or through them belongs to a [highlight style](#highlight-styles), which the character style names with `mark`. Unlike a chip, a styled run breaks across lines and hyphenates like the text around it. No style ships by default, and a book has none until it declares them. A run whose id no style declares is set as the text around it, and the Review panel reports it (*Unknown character style*).
+
+```ts
+const config: PostextConfig = {
+  markStyles: [
+    { id: 'mark' },
+    {
+      id: 'pen',
+      name: 'Marker pen',
+      background: { hex: '#ffe14d', model: 'hex' },
+      opacity: 70,
+      paddingTop: { value: -0.35, unit: 'em' },
+      rough: 30,
+    },
+    { id: 'struck', backgroundEnabled: false, line: { position: 'through', color: { hex: '#b23a2a', model: 'hex' } } },
+  ],
+  characterStyles: [
+    { id: 'marker', name: 'Marker', mark: 'pen' },
+    {
+      id: 'drug',
+      name: 'Drug name',
+      fontFamily: 'Source Sans 3',
+      fontWeight: 600,
+      color: { hex: '#1f4e79', model: 'hex' },
+      letterSpacing: { value: 0.02, unit: 'em' },
+    },
+    { id: 'wrong', name: 'Wrong answer', mark: 'struck' },
+  ],
+};
+```
+
+```md
+The :span[first line of treatment]{style="marker"} is :span[metformin]{style="drug"}, never :span[insulin first]{style="wrong"}.
+```
+
+Properties (unset ones keep the text's):
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | required | Identifier written in the directive: `:span[…]{style="id"}`. Letters, digits, `-` and `_`. |
+| `name` | `string` | `id` | Human-readable name, for editor UIs only. |
+| `fontFamily` | `string` | the text's | Family of the run. |
+| `fontSize` | `Dimension` | the text's | Size of the run; `em` is relative to the text around it. A larger size never changes the leading: the lines keep their grid, so a much larger size may touch the line above. |
+| `fontWeight` | `number` | the text's | Weight of the run's regular words (100–900, rounded to a hundred); its bold words keep the bold. |
+| `italic` | `boolean` | `false` | Set the run in italic. |
+| `color` | `ColorValue` | the text's | Colour of the run, bold and italic words included. Paint only: it never changes the layout. A highlight that sets its own text colour (the style's `mark`, or a `:mark[…]` around the run) wins over it. |
+| `letterSpacing` | `Dimension` | none | Tracking added after every character of the run (`em` of the text around it; negative tightens). Measured with the run, so the line breaks where it is painted. |
+| `textTransform` | `'none' \| 'uppercase'` | `'none'` | `uppercase` sets the run in capitals by the rules of the language it is in (a Turkish *i* becomes *İ*, Greek capitals drop their accents). The source keeps its letters: search and the source map read it as written, and the PDF gives the capitals the written word as their text (`/ActualText`), so copying them gives the words as typed. The HTML and the EPUB hold the capitals themselves. |
+| `smallCaps` | `boolean` | `false` | Set the run in small capitals, as `:smallcaps[…]` does. |
+| `mark` | `string` | none | The id of a [highlight style](#highlight-styles) drawn with the run: its band, its line, its text colour. An id no highlight style declares is dropped, so the run takes no highlight. |
+
+**One mechanism for each thing.** A character style sets the letters; a highlight style draws what goes with them, a band or a line, the same as for `:mark[…]`. A plain underline is still `:underline[…]`, a plain strike-through `~~…~~` and a plain highlight `:mark[…]`; a character style is for a look the book names and reuses. The bracket-and-bars form some other tools use (`[words]|id|`) is not Postext syntax: it stays text as written.
+
+**Nesting.** A run may hold other inline marks (`:span[a **bold** word]{style="marker"}`, a link, a reference, a formula), and other runs: the innermost style wins (`:span[a :span[b]{style="drug"} c]{style="marker"}`). A run cannot cross a paragraph.
+
+**Where.** Paragraphs, list items, quotations, callouts, footnotes, captions, notes and table cells, and headings while `headings.inlineMarks` is on. Running heads, the contents and index entries take the words without the style. Down a vertical page (Chinese and Japanese books set vertically) the run is set like the text around it, and the line of its highlight runs on the right of the characters, as a side line.
+
+**Output.** The canvas, the PDF, the HTML and the vector outputs (SVG, IDML) draw the highlight a style names from the same geometry as every `:mark[…]`. The EPUB sets each style as a class (`pt-cs-<id>`) with its face, size, weight, slant, colour, tracking and small capitals; it draws no highlight, as it draws no `:mark[…]`. A Word export makes each style a Word character style named *Postext Style: …*, with the highlight's band as shading and its line as Word's nearest underline or a strike-through, and a Word import maps a character style named like a book style, or *Postext Style: …* in any of the site's languages, back to it.
+
+In the VDT a styled segment carries `charStyle: { id, style }` (the run and the style's id); its face and tracking are already in `fontString` and `tracking`, its colour in `color`, and a segment the style set in capitals carries the written text in `sourceText`.
+
+```ts
+const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
+// => every field filled; a `mark` that names no highlight style dropped
+
+const minimal  = stripCharacterStylesDefaults(config.characterStyles);
+// => static defaults dropped; undefined for an empty list
+
+const style = pickCharacterStyle(resolved, 'drug');
+// => the `drug` style, or undefined when no style has that id
+```
+
 ## Highlight styles
 
-The `markStyles` property declares the named styles of the inline `:mark[text]{style="…"}`: the coloured band behind a phrase, as a textbook highlights its key words (the syntax and its line-breaking rules are in the document format reference). One style, `mark`, ships by default (a pale yellow band reaching a little past the phrase, its ends square, the text in its own colour), so `:mark[…]` works without any configuration; declaring `markStyles` replaces that default list. A mark without `style`, or with an id no style declares, takes the first style (the Sandbox flags an unknown id).
+The `markStyles` property declares the named styles of the inline `:mark[text]{style="…"}` (and the highlights character styles name with `mark`): the coloured band behind a phrase, and a line under or through it, as a textbook highlights its key words (the syntax and its line-breaking rules are in the document format reference). One style, `mark`, ships by default (a pale yellow band reaching a little past the phrase, its ends square, the text in its own colour), so `:mark[…]` works without any configuration; declaring `markStyles` replaces that default list. A mark without `style`, or with an id no style declares, takes the first style (the Sandbox flags an unknown id).
 
 ```ts
 const config: PostextConfig = {
@@ -240,10 +317,27 @@ The sun warms the sea and :mark[water rises into the air as vapour].
 | `borderRadius` | `Dimension` | `0` | Radius of the band's two ends, clamped to half its height. Square ends are the print norm. Up to postext 1.51 the default was `0.2em`; a configuration stored then whose text sets a mark is read with `0.2em` written on every style that names no radius. |
 | `paddingX` | `Dimension` | `0.15em` | How far the band reaches past the first and the last letter of the phrase, into the space beside it. |
 | `paddingY` | `Dimension` | `0.05em` | Room above and below the text band. |
-| `paddingTop`, `paddingBottom` | `Dimension` | `paddingY` | Room above and below, each in place of `paddingY`. |
+| `paddingTop`, `paddingBottom` | `Dimension` | `paddingY` | Room above and below, each in place of `paddingY`. Either may be negative: a negative `paddingTop` brings the band's top edge down into the letters (about `-0.35em` covers their lower half, as a marker stroke does), a negative `paddingBottom` lifts its bottom edge above the descenders. A band left with no height is not drawn. |
+| `backgroundEnabled` | `boolean` | `true` | Paint the band. `false` leaves the style its line and its text colour, for a mark that only underlines or strikes through. |
+| `opacity` | `number` | `100` | The band's opacity, percent (0–100). The band is painted behind the text, so the letters keep their colour. See the note on transparency below. |
+| `rough` | `number` | `0` | 0–100: `0` a clean band; higher values wobble its top and bottom edges and cut its ends on a slant, like a marker drawn by hand. The wobble follows a seed taken from the mark and its place, so it is the same on every render, in the canvas, the PDF, the HTML and the vector outputs. Word draws a clean band. |
+| `line` | `MarkLineConfig` | none | A line drawn with the mark, under the words or through them (below). |
 | `decorationBreak` | `'slice' \| 'clone'` | `'slice'` | How the band of a phrase that wraps onto another line is cut, as CSS `box-decoration-break`. `'slice'`: one band, square where the line breaks, with the padding and the rounded corners only at the phrase's true start and end. `'clone'`: each line piece gets a whole band, `paddingX` and the corners on both of its ends, for a heading set on a colour band cut per line. The layout is the same either way. |
 
-Em lengths (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) are relative to the marked text's size. The band takes no room: the text is laid out as it would be without the mark, the band is painted under it, and its padding reaches into the word spaces and the line gap. In the VDT the marked words' segments carry a `mark` (`{ style, id, start?, end?, from?, to? }`) and each line holds its bands in `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight }`, relative to the line's `bbox.x` and baseline), which the canvas, PDF and HTML backends paint before the line's text.
+`line` (em lengths are of the marked text's size):
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `'under' \| 'through'` | `'under'` | Under the words, where the face puts its underline, or through them, where it puts its strikeout. In Chinese and Japanese text a line through runs on the central axis of the em box; down a vertical page a line under runs on the right of the characters, as a side line. |
+| `style` | `'solid' \| 'double' \| 'dotted' \| 'dashed' \| 'wavy'` | `'solid'` | How the line is drawn. A double line moves its second stroke away from the letters; dots, dashes and waves are sized from the thickness and the text's size. |
+| `color` | `ColorValue` | the marked text's | Line colour. |
+| `thickness` | `Dimension` | the face's | Stroke width; unset, the face's own underline or strikeout thickness. |
+
+The line runs on under the word spaces of the phrase and stops at its last letter where the phrase breaks onto the next line. The same lines `:underline[…]` and `~~…~~` draw are used, so a mark line sits where those do.
+
+**Transparency.** A band under 100 % opacity is translucent in the canvas, the HTML, a digital PDF and a PDF/X-4, which allow transparency. A PDF/X-1a allows none: there the band is set as it prints over white paper, a tint of its colour, on its ink's own plate when it is a spot colour. The Word export and the vector outputs (SVG, IDML) set it the same way, over white; on a coloured page or over a picture that tint differs from the translucent band.
+
+Em lengths (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) are relative to the marked text's size. The band takes no room: the text is laid out as it would be without the mark, the band is painted under it, and its padding reaches into the word spaces and the line gap. In the VDT the marked words' segments carry a `mark` (`{ style, id, start?, end?, from?, to? }`) and each line holds its bands in `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relative to the line's `bbox.x` and baseline), which the canvas, PDF and HTML backends paint before the line's text; the lines go into the line's `marks`, flagged `markLine`, and are painted after it.
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
@@ -458,6 +552,8 @@ parts: {
 
 A `:::part{number="…" title="…"}` line opens the part and a bare `:::` closes it; both attributes are optional (they default to `''`). The blocks in between — typically the chapter list — flow in the part page's single column with `bodyStyle`, starting at `margins.top`; a body longer than the page continues on ordinary pages. The page is classified `role: 'part'` (`VDTPage.partInfo` carries the number and title), so header and footer elements can target or skip it with `pages: 'part'` / `pages: 'body'`; the PDF backend adds the part to the outline above its chapters. An empty body (`:::part{…}` directly followed by `:::`) is the common case and still produces the page — consecutive parts never share one. A `:::part` nested in another part is flattened into the outer one.
 
+Two more attributes act on the chapters of the part. `style="<id>"` sets them in one of the book's chapter styles (see *A part in a chapter style* below). `page=false` (also `no`, `0` or `off`) prints no divider page for this part, as `parts.page: false` does for every part: the container's body is not set, and the part's number, title, palette and style take effect from the next content on, with no break of their own. It suits a part that runs on without a divider, such as the back matter of a book whose other parts have one. The attribute can only turn the page off: where `parts.page` is `false`, no `:::part` line opens one.
+
 A third attribute, `palette="<id>=<hex>[, <id>=<hex>…]"`, gives the part its own colours: on the part page and on every page that follows it — until the next part — each design colour (header, footer, opener band, part and verso designs) linked to one of those palette ids takes the part's value instead of the document palette's. That is how a book's sections recolour the corner tab, the running-head dot and the chapter-opener band without a second design: `:::part{number="II" title="…" palette="band=#f6c297"}`. The text flow follows too: on the same pages, every flow colour equal to the base value of an overridden palette entry — headings, bold, italic and reference colours, bullets and list numbers, caption labels and caption bars, table text, rules and fills (header, body, zebra rows and a cell's own fill), callout boxes (background, border, stripe, title) and chips (fill, outline and text) — takes the part's value, so `headings.levels[1].color` linked to `band` sets each section's headings in its own colour. Inline swatches keep the colour written in them. Pairs are separated by commas, semicolons or spaces, `=` or `:` joins id and colour, the `#` is optional. A part stays in effect after its fence closes: `{partTitle}`, `{partNumber}` and the palette follow the flow into the chapters after it and — through `continuation.part`, which `continuationAfter()` reports — into chapters laid out on their own, so the second chapter of a section shows the section in its running heads exactly as the first does.
 
 Two palette entries may share a base value and still take different values in a part, when the part overrides one and not the other or gives them different colours. The value alone does not say which entry a flow colour came from, so each colour of the flow is matched with the settings it can come from, and takes the value those settings link to. These are told apart:
@@ -513,7 +609,7 @@ const config: PostextConfig = {
 | `toc` | `boolean` | `true` | Whether `:::toc` lists the heading. A heading overrides it with `{toc="false"}` / `{toc="true"}`. |
 | `runningChapter` | `boolean` | `true` | Whether a level-1 heading of this style becomes the running chapter: the chapter that `{chapterTitle}`, `{chapterNumber}`, `{attr.<key>}` and their `…AtTop` forms name on its page and the pages after it. `false` for a plate, a map or a cover set as an H1 inside a chapter: the running heads pass over it, on its own page too, and keep naming the chapter it interrupts; it sets no `h1` guide word either. The heading still counts when `numbered` (its own design reads its own `{chapterNumber}`) and is still listed by `:::toc` when `toc`. With `toc: false` as well it gets no PDF bookmark: a chapter's plate on the page before its opener leaves the bookmarks to the chapters. Headings of other levels ignore it. With the default, the pages after a plate print the plate's title. A preface or a prologue with `numbered: false` is still a chapter of its own and keeps the default. The option changes only which chapter the placeholders name: the style still opens a section of its own, as every heading style does, so up to the next level-1 heading the pages take the plate style's running-head slots, margins, columns, body style and palette (the document's where the style sets none), not those of a styled section the interrupted chapter opened. In a book laid out chapter by chapter, the running heads do not carry over from one chapter file to the next, so a plate that opens a file shows empty chapter placeholders until the file's first chapter heading. |
 | `sectionEnd` | `'level' \| 'heading'` | `'level'` | Where the section the style opens ends. `'level'`: at the next heading of the same or a higher level. `'heading'`: at the next heading of any level. A cover or a title page set as the book's only level-1 heading, with the chapters at level 2, takes `'heading'`: its running heads (often empty), margins, columns, body style and palette stop at the first chapter instead of running over the whole book. The heading's own design, numbering and running chapter do not change. See the example below this table. Since postext 1.45. |
-| level fields | as in `headings.levels[]` | the level's values | `fontFamily`, `figureStyle`, `fontSize`, `lineHeight`, `fontWeight`, `italic`, `color`, `marginTop`, `marginBottom`, `snapToGrid`, `numberSeparator`, `numberPosition`, `breakBefore`, `span`, `spanBreak`, `advancedDesign`, `textTransform`, `letterSpacing`, `lineSpan`, `indent`, `firstLineIndent`, `jidori`, `dropCap`, `hidden`: each one set replaces the heading level's value for headings of this style (`dropCap: false` takes the level's drop cap off). `breakBefore` merges field by field over the level's: a style that only sets `parity` keeps the level's `enabled`, and one that only sets `enabled: true` keeps its parity (up to postext 1.4, the missing field came from the no-break default instead). A `figureStyle` set here applies to the family of the level the style is used on (see [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles)). |
+| level fields | as in `headings.levels[]` | the level's values | `fontFamily`, `figureStyle`, `fontSize`, `lineHeight`, `fontWeight`, `italic`, `color`, `marginTop`, `marginBottom`, `snapToGrid`, `regainGrid`, `snapTopToGrid`, `numberSeparator`, `numberPosition`, `breakBefore`, `span`, `spanBreak`, `advancedDesign`, `textTransform`, `letterSpacing`, `lineSpan`, `indent`, `firstLineIndent`, `jidori`, `dropCap`, `hidden`: each one set replaces the heading level's value for headings of this style (`dropCap: false` takes the level's drop cap off). `breakBefore` merges field by field over the level's: a style that only sets `parity` keeps the level's `enabled`, and one that only sets `enabled: true` keeps its parity (up to postext 1.4, the missing field came from the no-break default instead). A `figureStyle` set here applies to the family of the level the style is used on (see [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles)). |
 | `numberingTemplate` | `string` | the level's | Template the style's headings are numbered with, in place of their level's (same tokens as [`levels[].numberingTemplate`](Configuration-Headings#per-level-overrides)). The counter stays the level's: an appendix style with `'Appendix {1:A}'` after five chapters would print *Appendix F*, so restart the count with `{startAt=1}` on the first appendix. `''` prints no number while the heading still counts: not even the chapter ordinal the contents and `{chapterNumber}` show for a level-1 heading without a template. The number shows in the flow, the `{number}` of the style's design, the contents and `{chapterNumber}`. |
 | `header`, `footer` | `DesignSlot` | the document's | Running heads of the section's pages, replacing `header` / `footer` there (element `parity` and `pages` filters still apply). An empty slot removes them. |
 | `margins` | `PageMargins` | page margins | Body area of the section's pages; each side inherits the page margin when unset, `mirror` included. Takes effect on the pages the section opens — pair it with `breakBefore`. |
@@ -596,6 +692,61 @@ const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, 
 const minimal = stripHeadingStylesDefaults(config.headingStyles);
 // => undefined when no style remains
 ```
+
+## Chapter styles
+
+A book whose chapters do not all look alike (appendices on two columns with narrower type, a part printed in another colour, a glossary with its own running heads) declares **chapter styles**, and a chapter takes one by naming it in its front matter:
+
+```ts
+interface ChapterStyleConfig {
+  id: string;              // What a chapter's front matter names.
+  name?: string;           // A name to show for it.
+  config: ConfigOverride;  // The settings it changes.
+}
+```
+
+```ts
+chapterStyles: [
+  {
+    id: 'appendix',
+    name: 'Appendix',
+    config: {
+      layout: { layoutType: 'double' },
+      page: { margins: { left: { value: 15, unit: 'mm' }, right: { value: 15, unit: 'mm' } } },
+      bodyText: { fontSize: { value: 9, unit: 'pt' } },
+      header: { elements: [] },
+    },
+  },
+],
+```
+
+```markdown
+---
+chapterStyle: appendix
+---
+# Appendix A
+```
+
+A style's `config` is merged over the book's configuration the way a language's layer is (see `mergeConfigLayers`): objects key by key, a colour or a length whole, lists of styles entry by entry on their `id`, and `null` takes a book value out. So columns and margins, typography and paragraph, heading and box styles, colours and inks, running heads and folio formats can all change from one chapter to the next, while what the style does not name stays the book's. What the whole book shares stays the book's: the trim size, resolution, cut lines and binding of `page`, the language and writing direction, the numerals, the registered fonts and the symbol font, the resource types, print production, PDF generation, the viewers and the checks. A style that sets one of them is ignored there, with a `chapterStyleBookSetting` warning among the configuration warnings. In the Sandbox, a change to one of them made while a style is edited goes to the book.
+
+The chapter's page numbers, counters, notes and contents run on through it like any other chapter. Every output reads it: the canvas, the PDF, the EPUB, the HTML and a bundle laid out with `buildBundle`, and a chapter laid out on its own with `buildDocument` too, since the engine applies the style its text names. In a book, only the first chapter's front matter is the book's; a later chapter's is blanked but for its `chapterStyle:` line. A heading's `{style="…"}` still layers on top of the chapter's style, for one section.
+
+The Word export reads it as well. In the formatted document each chapter is a Word section with its style's margins, columns and page numbering, and a paragraph or character style whose text the chapter style changes gets a version of its own, named after it (*Normal (Appendix)*), which a round trip through Word keeps; the `chapterStyle:` lines and the `:::part` lines come back from Word as they were. The semantic document keeps its plain A4 page and names apart only the styles the plain design still sets otherwise. In the Sandbox, the HTML viewer reading the whole book sets each chapter in its style too. A host that lays a whole book out as one document says where each chapter lies (`content.chapters`): the engine lays the chapters of one style out together, and those of the next style from a new page.
+
+In the Sandbox, the "Chapter style" bar at the top of the Design panel chooses what the panel edits: the book, or one of its styles. While a style is chosen the panel shows it over the book, and what you change is kept in the style as its difference from the book; the bar renames the style, deletes it and goes back to the book, and its + button makes a new one. A chapter takes a style from its menu in the Chapters panel, which writes the `chapterStyle:` line for it; its row shows the style's name. While a style is edited, a field the style sets carries its mark, whose menu takes the book's value back or makes the style's the book's. In a book in several languages, the styles are kept in the layer the panel edits: every language's settings, or the edition on screen. A chapter set in its part's style shows that style on its row, and the first item of its menu reads “The part's style: …”.
+
+### A part in a chapter style
+
+A part can set all its chapters in one style: the `:::part` line names it with `style`, and the chapter that line opens and every chapter after it, until the next part, are set in that style.
+
+```markdown
+:::part{number="IV" title="Appendices" style="appendix"}
+:::
+
+# Appendix A
+```
+
+A chapter's own `chapterStyle:` wins over its part's, and a part that names no style sets its chapters in the book's settings. The `:::part` line goes at the top of the chapter that opens the part, before its heading: when it names a style after the chapter's text has started, it raises a `partStyleMidChapter` warning and the style starts with the next chapter. A chapter laid out on its own takes the style of its part from its continuation (`continuation.part.style`, which `continuationAfter()` reports), as it takes the part's title and palette. A style that `chapterStyles` does not have, named by `chapterStyle:` or by a part, raises a `chapterStyleUnknown` warning, and the chapter is set in the book's settings. The `::section{style="…"}` line of postext 1.78, which changed the style inside a chapter, is no longer read: its text stays in the chapter, in the chapter's settings, and the line raises a `partStyleMidChapter` warning; make that text a chapter of its own in a part with that style, or give it `chapterStyle:`.
 
 ---
 

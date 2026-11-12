@@ -2,11 +2,56 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-programmatic-usage-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-programmatic-usage-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/configuration-programmatic-usage), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-programmatic-usage-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-programmatic-usage-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-programmatic-usage), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Programmatic Usage
 
 > **Recommended path: use the Web Worker.** In a browser, drive the layout through `createLayoutWorker()` from `postext/worker` rather than calling `buildDocument` on the main thread. The worker keeps the page responsive during a build, keeps text measurements cached between rebuilds, and cancels a build in flight when a newer one starts, so a keystroke never waits for the layout of older text. The recipe is in [Running layout in a Web Worker](#running-layout-in-a-web-worker). The rest of this section (direct `buildDocument`, resolvers, strippers, caches) still applies: the worker takes the same inputs and returns the same outputs. Call `buildDocument` on the main thread only for one-off exports, server-side rendering (Node) or tests.
+
+### Installing
+
+The libraries are on npm and on [JSR](https://jsr.io/@postext), with the same code and the same version numbers in both.
+
+| Library | npm | JSR |
+| --- | --- | --- |
+| The engine | `postext` | `@postext/postext` |
+| PDF | `postext-pdf` | `@postext/pdf` |
+| EPUB 3 | `postext-epub` | `@postext/epub` |
+| The 3D book viewer | `postext-folio` (with `three`) | `@postext/folio` |
+| Citations | `postext-citeproc` | `@postext/citeproc` |
+| SCORM | `postext-scorm` | `@postext/scorm` |
+
+```bash
+# From npm
+npm install postext
+
+# From JSR
+deno add jsr:@postext/postext   # Deno
+pnpm add jsr:@postext/postext   # pnpm 10.9 or later
+npx jsr add @postext/postext    # npm
+bunx jsr add @postext/postext   # Bun
+```
+
+From JSR, the import names are the JSR names: `import { buildDocument } from '@postext/postext'`, and `postext/worker` becomes `@postext/postext/worker`. The examples in these docs use the npm names. The ICC profiles (`postext/icc/*`) are only on npm.
+
+- **Citations with npm and Bun.** `npx jsr add` and `bunx jsr add` install `@postext/postext` as an alias of `@jsr/postext__postext`, which `@postext/citeproc` also depends on, and the two names end up as two copies of the engine. `@postext/citeproc/register` registers the citation engine in the copy citeproc uses, so a document built with the other copy keeps its citations unformatted. Import the engine as `@jsr/postext__postext` there. Deno and pnpm install one copy and need nothing.
+- **Outside a browser.** The engine measures text on an `OffscreenCanvas`. Node, Bun and Deno have none, so give them one before the first build, for instance from `@napi-rs/canvas`, and register the fonts the book sets text in:
+
+```js
+import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+
+GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+```
+
+`postext-folio` can be imported in Node, but the 3D book viewer itself needs a browser.
 
 ### Building a document
 
@@ -44,6 +89,7 @@ console.log(`Document has ${vdt.pages.length} pages`);
 | `fullwidthMarkup` | A line holds markup typed with a Chinese or Japanese input method: a `：：：` fence, a `＃` heading, a `［＾…］` footnote marker, `｛…｝` attributes after a fence or heading, or `＊＊…＊＊` bold. `typed` is the markup as written, `ascii` the form to type. One per line. | The line is set as text; nothing is converted. |
 | `attributeKeyInvalid` | An attribute key holds letters outside ASCII (`作者=曹雪芹`); points at the key. | The attribute is ignored. |
 | `unknownParagraphStyle` | `:::paragraphs{style}` names no paragraph style. | The paragraphs are set as body text. |
+| `chapterStyleUnknown`, `partStyleMidChapter` | [Chapter styles](Configuration-Styles#chapter-styles) | — |
 | `unknownCalloutType` | `:::callout{type}` names none of the `calloutStyles` — only raised once some are configured. | The box takes the first callout style. |
 | `columnsFlowUnknown` | `:::columns{flow}` is neither `snake` nor `parallel`; `value` is what it says. | The group takes the default: `parallel` with `breaks`, `snake` without. |
 | `templateUnknown` | A composed page (`::::page{template}`) names no `pageTemplates` entry, or no template at all; `template` is the id as written and `fenceIndex` the page's place among the chapter's composed pages. | Its slots are not checked. Until templates are laid out, its content is set in the running text on pages of its own. |
@@ -81,6 +127,8 @@ console.log(`Document has ${vdt.pages.length} pages`);
 | `dropCap` | A paragraph opened by a [drop cap](Configuration-Text#drop-caps) that it cannot take as configured. `reason`: `'shortParagraph'` (fewer lines than the initial sinks; `handling` is what `shortParagraph` did, `lines` the lines a shrunk initial spans), `'split'` (it breaks before the initial's last line, alone in a column too short), `'joiningScript'` (its first letter joins the next), `'verticalText'` or `'noLetter'` (it opens with a reference, a formula or a note mark). `text` is its first line. `'inBox'`: a `:::paragraphs` group or a paragraph style asks for one inside a `:::callout` box, where none is set. | The room is kept, the initial shrinks or is left out, as the warning says. |
 | `codeOverflow` | A [code listing](Configuration-Styles#code-listings) has lines wider than its box. `mode` is what `codeStyle.overflow` did (`'wrap'`, `'shrink'`, `'clip'`), `lines` how many source lines were too wide, `scale` the size a shrunk listing was set at (a share of `fontSize`), `lang` the fence's language. Points at the listing. | The lines are turned over, set smaller or cut, as `mode` says. |
 | `floatShrunk` | A floated picture was set smaller than its size to fit the room of its slot (`placement.shrink`). `resourceId` names it, `scale` is the share of its width it keeps, and `overflowPx`, when present, how far it still runs past the foot of the text block at its smallest scale (`placement.minScale`), on a fresh page where it had nowhere else to go. Points at the paragraph that first cites it. | The picture is printed at that scale; past the text block only when `overflowPx` says so. |
+| `floatCropped` | A floated picture was cropped within its safe area (`Resource.safeArea`) to stay on the page that cites it, by `layout.pullFloatsToCitation`. `resourceId` names it, `share` is the share of its height cropped, `pageIndex` the page. Points at the paragraph that first cites it. | The picture is printed cropped, never past its safe area. `pullFloatsToCitation` is not recommended: `placement.citingPage` and `placement.shrink: 'slot'` keep a picture by its citation without cropping it. |
+| `floatPinMissed` | A float set by hand (`placement.pin`) is not where its pin asks. `resourceId` names it, `pageIndex` is the page it went to and `requestedPage` the page the pin names. `reason`: `notTaken` (the slot could not hold it: too tall for the room left, taken, above its citation, or the chapter ended first), `tooFar` (more than `MAX_PIN_PAGE_OFFSET`, 3, pages after the citing one), `column` (that page has no such column) or `unsupported` (a resource set in the text, a side-column or turned float, a plate). Points at the paragraph that first cites it. | The float is placed as without the pin, on the page the pin names when a slot there holds it. Pins are not recommended: `placement.citingPage`, `position` and `shrink` keep a figure near its text in every edition. |
 | `pictureBelowPrintSize` | A bitmap with a print size (its own `bitmap.resolution`, or a number in `layout.bitmapResolution`; not a resolution read from the file) set in a column that holds it at less than half that size, on a page whose text block is wider than the column. `resourceId` names it, `scale` is the share of its print width it keeps, `printWidthPx`, `widthPx` and `pageWidthPx` the print, column and text block widths. A picture narrowed by `placement.width`, shrunk to its slot, turned or set in a composed page's frame is not reported. Points at the paragraph that first cites it. Since postext 1.37. | The picture is printed at its column's width. A picture in the flow is never wider than its column and the default page has two (`layout.layoutType: 'double'`): set the page in one column, float it across the page (`placement.span: 'page'`), or raise its resolution if that size is the one wanted. |
 | `emptyCaption` | A resource of a type with a caption prefix has no caption of its own, so its caption line prints the label and number alone. `resourceId` names it, `label` is the line printed. Information: reported once per resource, at the paragraph citing it or its embed. Since postext 1.52. | The label is printed. Write the caption, or keep the label alone if a numbered plate is meant. |
 | `resourceMoved` | A resource set in the text (`position: 'here'`) was too tall for the room left in its column and moved on to the next whole. `resourceId` names it, `emptyPx` and `emptyMm` give the room it left empty, `pageIndex` the page. Reported when that room is two lines of the body grid or more; a picture with text wrap says it with `textWrap` `'moved'`. Points at the embed. Since postext 1.52. | The resource stands at the head of the next column. Make it smaller, move its `::resource` line, or float it (`placement.position: 'auto'`). |
@@ -88,12 +136,17 @@ console.log(`Document has ${vdt.pages.length} pages`);
 | `columnsTooNarrow` | The sub-columns of a `:::columns` group are narrower than six ems of their text: `columns` of them, `widthPx` each. Points at the group's fence. | The group is set as asked, with few words to a line. |
 | `afterText` | A `span: 'side'` box, or a figure or table of the side column (`resourceId`), set on a page that holds no text: the text of its chapter, or of the document, ended while it still waited for room in the side column. One per box or float; points at the box (at the block citing the float), with its page. Since postext 1.25. | It stands in the side column of a page opened after the text, the boxes in the order of their fences. |
 | `unplaced` | A box or a floated resource (`resourceId`) still waiting for a slot when the layout ended: the pages opened for it could not take it (a side box where those pages have no side column, say). Points at the box or at the block citing the resource; no page. Since postext 1.25. | It is on no page. Up to postext 1.24 it dropped out without a warning. |
+| `paragraphCitedInNote` | A resource placed after the paragraph that cites it (`position: 'paragraph'`) that only footnotes cite, chapter-end notes included: no `:ref` in the running text, no `::resource` line, and no earlier chapter placed it. A note is set apart from the flow, so there is no paragraph to follow. `resourceId` names it. Points at its first `:ref` in a note; no page. | It is on no page. Cite it in the running text too, embed it with `::resource`, or give it a floating position. |
 | `shortListSplit` | A list of `items` items, short by `bodyText.shortListMaxItems`, cut between two columns or pages. Under `bodyText.shortListSplit: 'warn'` every such list is reported; under `'avoid'`, only one no column could hold whole. One per list; points at the list, with the page of its first item. Since postext 1.28. | The list is cut where the column ends. |
-| `tocGroupSplit` | A block of the contents kept together (`toc.groups.keepTogether`, `:::toc{keep="…"}`), headed by `title`, set in `columns` columns: it is taller than a full column, or the column it starts in is short (under a page-span box, beside a float). One per block; points at the `:::toc` directive, with the page the block starts on. To clear it, list fewer levels (`levels="1"`), head the blocks with a lower level (`toc.groups.head: 2`), or make the entries smaller or tighter. Since postext 1.34. | The block is cut; with `toc.groups.continuation` each column it goes on in opens with its head row and the continuation mark. |
+| `stack`, `citationBreak`, `operatorBreak` | Two lines in a row of a paragraph, in one column, that end (`edge: 'end'`) or start (`'start'`) on the same word or the same `bodyText.stackMinCharacters` characters (`stack`, 1.73); a line that starts with a numbered citation after a word, or a piece of one (`citationBreak`, 1.79); a line that ends or starts on a lone sign, `=` or `±` (`operatorBreak`, 1.79). `text` is the repeat, citation or sign; `lines`, the two lines. `'warn'` (`bodyText.stacks`, `citationBreaks`, `operatorBreaks`) reports all; `'avoid'`, those kept. One per break, at the two lines and their page. | The lines are set as they are. |
+| `hyphenLadder` | More than `max` lines in a row of a paragraph ending on a hyphen (`bodyText.hyphenation.maxConsecutive`): `lines` is how many, `text` the lines. Under `bodyText.hyphenation.ladders: 'warn'` every ladder is reported; under `'avoid'`, the ones the line breaker kept. One per ladder; points at its lines, with the page of the first. Since postext 1.74. | The lines are set as they are. |
+| `lastWordDivided` | The last line of a paragraph holds only the rest of a word divided on the line before: `word` is the word as the two lines print it, hyphen included. Under `bodyText.hyphenation.lastWord: 'warn'` every one is reported; under `'avoid'`, the ones the line breaker kept. Points at the last two lines, with their page. Since postext 1.74. | The lines are set as they are. |
+| `tocGroupSplit` | A block of the contents kept together (`toc.groups.keepTogether`, `:::toc{keep="…"}`), headed by `title`, set in `columns` columns: it is taller than a full column, or the column it starts in is short (under a page-span box, beside a float). One per block; points at the `:::toc` directive, with the page the block starts on. Since postext 1.34. | The block is cut; with `toc.groups.continuation` each column it goes on in opens with its head row and the continuation mark. |
 | `openerFloat` | A float set on an opener page under `layout.openerFloats: 'warn'`: a figure, a table or a strip (`resourceId`), or a floated box. One per float; points at the block citing it (at the box), with its page. Since postext 1.28. | The float stands on the opener page; `'avoid'` moves it to the first slot after it. |
 | `headingClaimsColumn` | An in-column heading (`span: 'column'`) whose design reserves the whole of its column, so the text after it starts in the next column or page (`level`, `element`: the design element that reaches lowest, absent when `minHeight` sets the height). One per heading; points at the heading, with its page. A page-span opener, a heading on a page of one column and a heading followed by an explicit break are not reported. Since postext 1.43. | The text after the heading starts in the next column or page. `reserve: false` on the element, a lower `minHeight` or `span: 'page'` clears it. |
 | `fontFallback` | A face the text was set in (`family`, `weight`, `style`) that the font set could not give when the build ran: `reason: 'missing'`, no face of the family was loaded nor installed, or the one that answers for that weight and slant had not loaded yet; `'synthesized'`, the family has no face of that weight or slant and the browser takes it from another one, as it is or drawn bolder or slanted (a 600 set from the 700, a 700 italic asked of a family with only a 400 regular). Checked where there is a font set (`document.fonts`, a worker's `self.fonts`, or `BuildDocumentOptions.fontSet`), behind `debug.warnings.missingFont`. No page and no source range. | The text is measured and drawn with the fallback face, or with another face of the family, as it is or made bolder or slanted; its line breaks change once the face arrives. See [Loading fonts before layout](#loading-fonts-before-layout). |
 | `glyphFallback` | Characters the text sets in a face (`family`, `weight`, `style`) that has no glyph for them: `characters` lists the first 24, each once, `count` says how many there are in all, and `supplier` names the family that drew them (a generic family such as `serif`), absent when a face the system picked drew them. One per face. In a browser or a worker the engine asks a probe face it declares in the font set (`installGlyphProbe`, which `prepareFonts` and the layout worker call); elsewhere it reads the `cmap` of the files registered with `registerFontCoverage`, as the command line does. Behind `debug.warnings.missingFont`. No page and no source range. Since postext 1.52. | The characters are drawn from another face, whose design and widths may not match the text face. Choose a family that covers them. |
+| `glyphFallbackAt` | A block that sets characters its face has no glyph for: the place a `glyphFallback` does not give. One per block, face, page and family that draws them (at most 200 a document): `characters` lists them, `supplier` the family of the font list that draws them (the `symbolFont`), absent for those no family has. Points at the block, named by `blockId`. Characters the `symbolFont` draws are not reported as `glyphFallback`. | They are drawn from `supplier`; without it the PDF prints them as empty boxes. Name a `symbolFont` that covers them. |
 
 The table lists the kinds any document can raise. The kinds of one feature are described with it: comics (`comicPanelCount`, `comicBalloonOverflow`…) on the [Comics](Comics) page, videos (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) under [Resources](Document-Format-Resources), citations and the index (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) under [Notes and references](Document-Format-Notes-and-References), Chinese, Japanese and Arabic text (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) on the pages of those scripts, and the line breaker's (`raggedLine`, `unbreakableWordOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) under [Justification](Hyphenation-and-Justification).
 
@@ -363,10 +416,44 @@ The simplest isolation is a realm per document: an iframe per live example (a Co
 
 ### Word documents (`postext/word`)
 
-The `postext/word` subpath reads and writes Word documents (`.docx`) without a DOM. The Sandbox's Word import and export and the command line's `import-docx` and `docx` are built on it (see [Command line › docx and import-docx](Command-Line#docx-and-import-docx)).
+The `postext/word` subpath writes and reads Word documents (`.docx`) without a DOM, in the browser, a Worker or Node. The Sandbox's Word dialogs and the command line's `docx` and `import-docx` are built on it (see [Command line › docx and import-docx](Command-Line#docx-and-import-docx) and [Sandbox › Word documents](Sandbox-Books-Word-and-Saving#word-documents)). Since postext 1.68.
 
 ```ts
-import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext, postextToDocx } from 'postext/word';
+import { buildDocument } from 'postext';
+import { semanticDocx, facsimileDocx, planWordFonts, isExportedDocx, applyDocxEdits } from 'postext/word';
+import { decompressWoff2 } from 'postext-pdf';
+
+const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // the same ids at export and import
+
+// Formatted: flowing text with the book's design, its faces embedded.
+const fonts = await planWordFonts(faces, { decompressWoff2 });   // faces: { family, weight, style, files }[]
+const formatted = await semanticDocx({ chapters, config, resources, resourceBytes, fonts, title: 'Field notes' });
+
+// Semantic: the same text as content only, in plain Word styles.
+const semantic = await semanticDocx({ chapters, config, resources, resourceBytes, design: 'plain', title: 'Field notes' });
+
+// Page facsimile: the laid-out pages, every line in a fixed text box.
+const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
+const facsimile = await facsimileDocx({ docs, chapters, resources, resourceBytes, fonts });
+
+// The corrected file, merged into the book as it is now.
+if (isExportedDocx(edited)) {
+  const result = applyDocxEdits(edited, { chapters: current, resources });
+  for (const e of result.edits) console.log(e.status, e.reason ?? '', e.before, '→', e.after);
+  if (result.changed) save(result.chapters, result.resources);
+}
+```
+
+- **`semanticDocx(options)`** resolves to the `.docx` bytes (a `Uint8Array`). It takes `chapters` (`{ id, title?, markdown }`), `config`, `resources` with `resourceBytes(fileId)` for the bytes of their pictures, `rasterizeSvg(svg, width, height)` for the PNG Word needs beside an SVG (without it an SVG is left out), `fonts` (a plan from `planWordFonts`), `title`, `author`, `date` (a fixed ISO date makes the bytes reproducible) and `onWarning` for what Word sets its own way (`{ code, message, chapter? }`). Equations need the TeX-to-Word converter, loaded on first use; without it they stay TeX, with a `mathUnavailable` warning. `design` chooses the look: `'book'` (the default) sets the text with the book's design as far as Word allows, and `'plain'` writes the content alone (A4, one column, Arial) in Word styles that name each part.
+- **`facsimileDocx(options)`** takes `docs`, one `VDTDocument` per chapter in the order of `chapters` (the print chain the PDF is drawn from), and the same `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date` and `onWarning`. `onProgress(done, total)` counts the pages written. It writes the page facsimile: every line in a fixed text box, as the PDF prints it, for looking at the layout in desktop Word. `formattedDocx` is its old name, kept.
+- **`planWordFonts(faces, options)`** turns the book's faces (`{ family, weight, style, files }`: WOFF2 or sfnt, any number of unicode-range slices) into the static TrueType faces Word embeds. `decompressWoff2` from `postext-pdf` reads WOFF2; `usedText` and `fontStrings` leave out the slices and faces the export does not use; `familySuffix` (default `' PTX'`) is added to every embedded family. Its `warnings` name the faces left out (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) and those embedded for preview and print only (`preview-print`).
+- **`isExportedDocx(bytes)`** says whether a file carries the export map, and never throws. `readExportMap(files)` reads the map itself from the unzipped parts (fflate's `unzipSync`): `exportId`, `variant`, `engine`, the chapters with their hashes, and the copy of the exported text.
+- **`applyDocxEdits(bytes, { chapters, resources })`** is synchronous. It returns every chapter with the corrections applied (`chapters`), deep copies of the resources whose wording changed (`resources`), `edits`, `comments`, `variant` (`formatted`, `semantic` or `facsimile`), `writer`, `design`, `exportId` and `changed`. Each edit has `chapter`, or `resourceId` and `field` (`caption`, `note`, `alt`, `cell:<row>:<col>`); `start` and `end` in the current text; `before`, `after`; `kind` (`text`, `format`, `paragraph`, `tracked`); and `status` with its `reason`: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) or `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`). An edit inside a citation also has `citation` and `citationPart`. Each comment has its `author`, `text` and place (`start` is -1 for a comment on no exported text). A file that is not an exported `.docx` throws a `DocxReadError`. Chapter ids must be those of the export: an edit to an unknown chapter is reported, not applied.
+
+Any other Word file is read into Markdown with a style template:
+
+```ts
+import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
 
 const word = readDocx(bytes);                                    // a Uint8Array or an ArrayBuffer
 const template = parseTemplate(word.embeddedTemplate) ?? emptyTemplate();
@@ -374,15 +461,46 @@ const report = analyzeDocx(word, template, config);              // report.verdi
 const { chapters, pictures, tables } = wordToPostext(word, {
   template, config, chapters: 'split', existingIds: new Set(), untitledChapter: 'Untitled',
 });
-
-const docx = postextToDocx(chapters, { template, config, book: chapters.length > 1, title: 'Field notes' });
 ```
 
-- **`readDocx(bytes)`** reads the file into a Word model: its styles, paragraphs, notes and pictures, the document's `title`, and the import template a Postext export carries (`embeddedTemplate`). A file that is not a Word document throws a `DocxReadError`.
+- **`readDocx(bytes)`** reads the file into a Word model: its styles, paragraphs, notes and pictures, the document's `title`, and the import template the file carries (`embeddedTemplate`, written by the Word exports of postext 1.67 and earlier). A file that is not a Word document throws a `DocxReadError`.
 - **`wordToPostext(word, settings)`** turns the model into chapters (`{ title, markdown }`), pictures and tables. The template maps each Word style to a heading, a paragraph style, a box, a quotation or a caption of the configuration. `chapters: 'split'` opens a chapter at each level-1 heading, `'single'` keeps one. The pictures (`id`, `media.bytes`, `caption`, `alt`) and tables (`id`, `model`, `caption`) are the host's to store as resources; `skippedPictures` names the EMF, WMF and TIFF pictures left out.
 - **`analyzeDocx(word, template, config)`** is the quality report the Sandbox shows before an import: the styles in use, how many paragraphs are styled, and findings such as `directFormatting`, `manualHeadings` and `typedNumbering`, each with a count and examples.
-- **`postextToDocx(chapters, settings)`** writes chapters as a `.docx` (a `Uint8Array`) with Word styles for headings, paragraphs, boxes, quotes, lists and notes. What Word cannot express is kept verbatim in the *Postext Markup* styles, and the template goes inside the file, so the document imports back unchanged. `book: true` opens each chapter with a `Postext Chapter` paragraph, from which the import rebuilds the chapters.
 - **`wordStyleTracking(word, template, config)`** and **`applyStyleTracking(config, tracking)`** carry the character spacing of Word's styles onto the styles of the configuration that set none.
+
+### InDesign packages (`postext-idml`)
+
+The `postext-idml` package writes the laid-out pages as an InDesign Markup package (`.idml`), for a designer to finish the book in InDesign, and reads an `.idml` into a Postext book. Like the page facsimile for Word, the export is built on the page display list, without a DOM. The command line's `idml` is built on it (see [Command line › idml](Command-Line#idml)). It is a package of its own since postext 1.76 (`npm install postext-idml`; on JSR, `@postext/idml`); from 1.71 to 1.75 the export was the `postext/idml` subpath, which 1.76 no longer has.
+
+```ts
+import { buildDocument } from 'postext';
+import { idmlDocument } from 'postext-idml';
+
+const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
+const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'Field notes' });
+```
+
+- **`idmlDocument(options)`** returns the package's bytes (`bytes`, a `Uint8Array`) and, with `images: 'link'`, the pictures to write beside it (`links`: `{ path, bytes }`, paths such as `Links/photo.jpg` relative to the `.idml`). It takes `docs` (one `VDTDocument` per chapter, in book order), `resourceBytes(fileId)` for the bytes of the pictures, `images` (`'embed'`, the default, or `'link'`), `title`, `fontStyleName(family, weight, italic)` for InDesign's name of a face (the default derives `Regular`, `Bold Italic`… from weight and slant; give the faces' own style names when they differ, such as `Roman`), `styleNames` for the paragraph styles of text outside composed frames (by role: `body`, `heading`, `list`…), `forms` (default `true`: chips with a form field become InDesign form fields) and `onWarning` (`{ code, message }`).
+- `lineBreaks` is `'keep'` (the default) or `'reflow'`. With `'keep'` every line ends where Postext ended it, so InDesign shows the same lines as the PDF. With `'reflow'` InDesign's composer breaks the paragraphs again and the line breaks may differ. `spreads` is `'facing'` (two pages to a spread about the spine, the first one alone) or `'single'`; the default is `'facing'` for a book with facing-page margins (`page.margins.mirror`). `fontFile(family, weight, italic)` returns the font file of a face (TrueType or OpenType bytes): the package then names each face as the file's name table does, which is how InDesign finds it, and the result carries `fonts` (`{ path, bytes }`, to write as `Document fonts/<file>` beside the `.idml`). `inlineObjects: false` leaves inline maths, music and colour swatches out, with a `text.inline` warning.
+- The pages stand at their trim size in spreads (`spreads`), in sections that carry the folio style (arabic or roman), with the bleed of the first page as the document's. Rules, boxes, paths and pictures become lines, rectangles, polygons and graphics frames; authored CMYK colours become process swatches, under their palette names when `colorPalette` names them.
+- The text of each composed-page frame is one text frame with one story, under a paragraph style named after the frame's callout style; frames chained by `next` share one story through linked text frames, and a paragraph a frame break split stays one paragraph. Text outside composed frames is one text frame per block, at the place Postext set it. A frame whose text the fit shrank (`fit.shrinkText`) keeps the shrunk sizes and leading, and its indents, tab stops and paragraph spacing shrink with them (the frame's padding does not). A list item's marker opens its paragraph, followed by a tab, with a hanging indent. A paragraph keeps its indents (left, first-line and right, read from where Postext set its lines), its tab stops with their alignment and leaders, and the space after it; its paragraph style takes those of its first paragraph, and a frame's padding is the text frame's inset. A forced line break stays one. A chip's words stay in the text, its box (fill and outline) is a rectangle behind it, and an empty chip is room in thin spaces.
+- A chip that carries a form field (`field="…"`, see [PDF output › Form fields](Programmatic-Usage-PDF#form-fields)) becomes an InDesign form field on its box, drawn with the chip's fill and outline: a text box for text and numbers (named after the field, at the chip's text size, with `multiline`, `readonly`, `required` and `tooltip`), a combo box for a choice (with its options) and a check box with its two appearances (ticked by default when its value says so). The field's words are left out of the text, which keeps the room. InDesign's form fields hold no default value, number format, calculation or alignment: these travel as the field's script labels (`postext:value`, `postext:format`, and `postext:calc` written as the `calc` attribute is, numbers and nested calculations included), with a `field.value` or `field.script` warning. `forms: false` writes such chips as any other chip, the value as text.
+- A table is an InDesign table; a table's rounded frame is written square (`table.radius`). Inline maths, music and colour swatches are anchored inline objects in their line. Links are InDesign hyperlinks, to a URL or to a page. Right-to-left text is written in right-to-left stories (left to right under `lineBreaks: 'reflow'`, with a `text.rtl` warning). Vertical text goes in vertical stories; `text.vertical.*` warnings say what cannot. An SVG picture is placed as SVG, which InDesign 2020 and later read (`image.svg`).
+
+In the other direction, `idmlToPostext` reads an `.idml` as the chapters, configuration and resources of a Postext book, with a report of what Postext has no equivalent for:
+
+```ts
+import { createBundle } from 'postext/bundle';
+import { idmlToPostext, importBundleInput } from 'postext-idml';
+
+const result = idmlToPostext(bytes, { layout: 'auto', linkBytes: (link) => pictures.get(link.name) });
+console.log(result.report.verdict, result.report.findings);
+const { bytes: book } = await createBundle(importBundleInput(result));
+```
+
+- **`idmlToPostext(bytes, options)`** is synchronous. `layout` is `'pages'` (composed pages that follow the source page for page), `'flow'` (a flowing book) or `'auto'` (the default; the result gives its `reason`). `linkBytes(link)` supplies a linked picture; links left without bytes are listed in `missingLinks`. The result holds `chapters`, `config`, `resources` with their `files`, the names of the `fonts` the book needs and `report`: a `verdict` (`faithful`, `approximate` or `lossy`) and `findings` with their `severity`, `message` and `count`. **`importBundleInput(result)`** is the input of `createBundle` from `postext/bundle`.
+- Lines the source ends with forced line breaks stay the lines of the book (the importer turns on `bodyText.justifyHardBreaks`), so a book exported from Postext comes back with the same lines. A document made in InDesign is read with losses, which the report lists. To port an InDesign book, use the [agent skill](Agent-Skill) (see [InDesign](InDesign-Import-and-Export)). The command line takes `spreads` as `--spreads` since postext 1.78.
+- **`readIdml(bytes)`** and **`inspectIdml(doc)`** are the typed reader on its own. **`openIdmlArchive(zip)`** reads a zipped package.
 
 ## Running layout in a Web Worker
 

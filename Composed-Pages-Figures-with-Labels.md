@@ -10,6 +10,8 @@ A map or a diagram in a book often has words on it: the names of seas and towns,
 
 This page covers the figures of a composed page, or of the running text, that set words on their picture. How a composed page is written is on [Composed pages](Composed-Pages); the label styles and the label fields of an anchor are on [Configuration › Composed pages](Configuration-Composed-Pages#label-styles).
 
+> [Labelled maps and drawings in Postext: names in Markdown, set on the picture, by hand or with AI](https://youtu.be/BXlImsBjp14) · 5:19
+
 ## Figures with labels
 
 ```md

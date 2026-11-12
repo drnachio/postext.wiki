@@ -2,7 +2,7 @@
 
 > What a Postext configuration is, and where each group of settings is explained in the twenty pages of the reference
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -69,7 +69,7 @@ The reference is split into twenty pages. Each group below is one page, followed
 - [Line numbers](Configuration-Notes-and-References#line-numbers) — `lineNumbers`: a number in the margin on every fifth line of verse, or of the text: what is counted, where the count starts again, and which side the numbers go on.
 - [Cross-references](Configuration-Notes-and-References#cross-references) — `crossRefs`: the words printed around the number or the page of a `:ref`, and its default style.
 - [Citations](Configuration-Notes-and-References#citations) — `citations`: the citation style, and the look of citations and of the bibliography.
-- [Links in print](Configuration-Notes-and-References#links-in-print) — `links`: what a printed page shows of a link's address: nothing, the address in parentheses, or a note with the address and a QR code.
+- [Links in print](Configuration-Notes-and-References#links-in-print) — `links`: what a printed page shows of a link's address: nothing, the address in parentheses, or a note with the address and a QR code; and the colour and underline of links in the outputs you choose.
 - [Table of contents](Configuration-Notes-and-References#table-of-contents) — what `:::toc` prints: entry typography, leaders, page numbers, author lines, part rows.
 - [Back-of-book index](Configuration-Notes-and-References#back-of-book-index) — what `:::index` prints: entry typography, indents, page-number separators and ranges, letter groups, sorting language.
 
@@ -89,10 +89,12 @@ The reference is split into twenty pages. Each group below is one page, followed
 
 - [Paragraph styles](Configuration-Styles#paragraph-styles) — named styles for `:::paragraphs` containers: bibliographies, glossaries, notes.
 - [Chip styles](Configuration-Styles#chip-styles) — `chipStyles`: named styles for the inline `:chip[…]`: the box of a word bank, a keyboard key, a tag.
-- [Highlight styles](Configuration-Styles#highlight-styles) — `markStyles`: named styles for the inline `:mark[…]`: the band behind a highlighted phrase that breaks across lines.
+- [Character styles](Configuration-Styles#character-styles) — `characterStyles`: named looks for a run of words written `:span[…]{style="id"}`: a face, a size, a colour, tracking, capitals, and a highlight style to go with them.
+- [Highlight styles](Configuration-Styles#highlight-styles) — `markStyles`: named styles for the inline `:mark[…]`: the band behind a highlighted phrase that breaks across lines, and a line under or through it.
 - [Code listings](Configuration-Styles#code-listings) — `codeStyle`: the face, box, tab width, long lines, line numbers and token colours of ```` ``` ```` listings, the syntax colouring and its highlighter hook, and inline code in a code face.
 - [Parts](Configuration-Styles#parts) — part-divider pages for `:::part` containers: parity, body area, opener design, body typography.
 - [Heading styles](Configuration-Styles#heading-styles) — named styles for `{style="…"}` headings: unnumbered chapters, front matter with its own running heads, geometry and palette.
+- [Chapter styles](Configuration-Styles#chapter-styles) — `chapterStyles`: a whole design (page, typography, colours, running heads) that a chapter takes by naming it in its front matter (`chapterStyle:`), or that a part gives all its chapters (`:::part{style="…"}`).
 
 **[Callout boxes](Configuration-Callout-Boxes)**
 
