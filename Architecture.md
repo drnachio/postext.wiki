@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-04). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-16). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -392,7 +392,7 @@ Because binary resource payloads live out-of-band, each backend resolves `fileId
 | **EPUB** | Consumes the VDT already measured with Pretext | EPUB 3 file: one XHTML document per printed page (fixed layout) or per chapter (reflowable), fonts embedded (`renderToEpub` in `postext-epub`) | **Shipping** |
 | **SCORM** | Consumes the VDT already measured with Pretext | A SCORM 1.2 or 2004 zip for a learning management system: the EPUB writer's pages or text as HTML5, a player per SCO, and exercises that report their score, completion and pass or fail (`renderToScorm` in `postext-scorm`) | **Shipping** |
 | **Folio** (3D viewer) | Consumes the VDT already measured with Pretext | Each page painted by the canvas backend (`renderPageToCanvas`) and shown as the texture of a three.js leaf, only around the open spread (`createFolioFromDocument` in `postext-folio`) | **Shipping** |
-| **Command line** | Pretext over Skia (`@napi-rs/canvas`), in place of the browser's canvas | The PDF, HTML and EPUB writers, page images and Word, run from a terminal with no browser (`postext-cli`) | **Shipping** |
+| **Command line** | Pretext over Skia (`@napi-rs/canvas`), in place of the browser's canvas | The PDF, HTML and EPUB writers, page images and Word, run from a terminal with no browser (`postext-cli`); `pip install postext` and `cargo add postext` drive it from Python and Rust | **Shipping** |
 
 The four backends and the Folio viewer consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books; `postext-scorm` builds on it, packaging the EPUB writer's content for learning platforms, so it is no backend of its own. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser. Word files sit beside them (`postext/word`): `semanticDocx` writes the Markdown chapters and their styles to a `.docx` with no layout, `formattedDocx` writes the pages of the same `VDTDocument` chain the PDF is drawn from, and `applyDocxEdits` brings the corrections made in either back into the Markdown; `readDocx` with `wordToPostext` reads any other Word file into Markdown.
 
@@ -460,9 +460,11 @@ Consider what the engine is up against: thousands of text blocks across hundreds
 
 ### Laying Out Again
 
-There is no incremental entry point: no call takes a finished VDT and updates it. When the content or the configuration changes (a keystroke, another page size), the host calls `buildDocument` again and gets a new document.
+When the content or the configuration changes (a keystroke, another page size), the host calls `buildDocument` again and gets a new document. Two things carry over from one build to the next: the measuring, and, for a document being edited, the layout before.
 
-What carries over from one build to the next is the measuring. Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too. Composed pages carry over as well: a composed page whose template,
+**Tapes.** `createLayoutTapes(options?)` returns `LayoutTapes`, the checkpoints of one document's layout. Pass them as `BuildDocumentOptions.tapes` on every build of that document. After an edit, each placement pass starts from its last checkpoint before the edited block and stops where its layout rejoins the one before; the pages after that point are taken with their places in the source moved. The document is the one a build without tapes gives. With `options.restBelowPages`, a document of fewer pages is laid out without them until it has as many again, since on a short chapter recording costs more than it saves. `tapes.stats` says where each pass of the last build started, and why it could not start sooner. One set of tapes serves one document, whose content, configuration and resources must not be changed in place between builds. The layout worker keeps one set, for the build whose `tapesKey` names the chapter being edited, and sends only the pages that changed.
+
+**Measuring.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. The lines read from the cache share their word segments with it, so code that changes a segment of a laid-out document (its colour, say) puts a copy in the line's `segments` instead of writing to the one it found. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too. Composed pages carry over as well: a composed page whose template,
 Markdown, styles and fonts did not change is reused from the build before (`composed/pageMemo.ts`),
 so an edit on one page of a chapter of composed pages sets that page alone. A page that holds a
 footnote, a cross-reference, a citation, a contents or index listing or a comic strip is always set
@@ -490,6 +492,16 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 ```
 
 A caveat for honesty: there is no canvas in Node, so the benchmarks stub text measurement and their absolute times are not the browser's. The ratio of cold to warm and the number of passes are, and a regression in either shows here before it shows in the Sandbox. The chapter and composed-page benchmarks report numbers and do not break the build; the Chinese one asserts that the characters measured stay under three times the length of the longest paragraph. None runs in CI: regressions are caught by comparing the numbers across runs when a hot path changes (as was done for the Knuth-Plass active-node rewrite). No build fails on a slower time yet: a slowdown is found by measuring and in review.
+
+A fourth benchmark times whole books with real text measurement (Skia, as the CLI measures). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, run in `packages/postext-cli`, lays a book out cold, chapter by chapter, and prints the time of each run, the memory, a hash of the pages and the share of each stage: measuring, line breaking, placement and the work after the passes. The Layout timing workflow runs it on five showcase books on a GitHub runner after each release and writes the table to the run's summary; it reports and fails nothing. Each run also lays out the commit before the push on the same runner, in turns with the new one: two runners differ by more than most changes save, so the difference to read is the one inside a run. These are its numbers for 1.88.1 (16 November 2026, median of three runs, one thread); the last three columns are shares of the run.
+
+| Book | Pages | Time | Per page | Measuring | Line breaking | Placement |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Don Quijote | 142 | 0.58 s | 4.1 ms | 22 % | 20 % | 18 % |
+| Paradise Lost | 402 | 2.12 s | 5.3 ms | 29 % | 8 % | 25 % |
+| Física universitaria (OpenStax) | 122 | 0.91 s | 7.5 ms | 25 % | 12 % | 35 % |
+| ألف ليلة وليلة | 2,700 | 26.6 s | 9.8 ms | 49 % | 5 % | 23 % |
+| 紅樓夢 | 2,030 | 3.55 s | 1.8 ms | 48 % | 0 % | 12 % |
 
 ## Data Flow
 

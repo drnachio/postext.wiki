@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-resources-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-resources-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-resources), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-resources-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-resources-en.mdx) (updated 2026-11-12). Read it on [postext.dev](https://postext.dev/en/docs/configuration-resources), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Resource types
 
@@ -195,6 +195,7 @@ const config: PostextConfig = {
 | `continuedSuffix` | `string` | `'(cont.)'` | Appended, in italics, to the caption of every continued part of a split table, after a space; a suffix that opens with a Chinese or fullwidth character (`'（续）'`) is set solid against the caption. |
 | `continuesMarkerEnabled` | `boolean` | `true` | Set a marker under every part that continues on the next page. |
 | `continuesMarker` | `string` | `'Continued'` / `'Continúa'` | Text of that marker, set flush right under the part in the note typeface (see [caption style](#caption-style)). The default follows the document locale (listed per language under [Document language](Configuration-Hyphenation-and-Language#document-language)). |
+| `hyphenation` | `boolean` | `false` | Set the cells as running text, as `captionStyle.hyphenation` sets a caption: each cell is broken whole on the optimal line breaker. Cells are ragged, so their words are divided only when `bodyText.hyphenation.ragged` is on. `false` breaks the cells line by line and divides no word. Since postext 1.81. |
 
 Border widths are kept fractional: a `0.5pt` rule is stroked as a hairline in the PDF and on screen rather than being rounded up to a full pixel (the floor is 0.25px).
 
@@ -325,7 +326,7 @@ A table the document uses whose grid has such issues is reported in `doc.content
 
 ## Caption style
 
-The `captionStyle` property controls resource captions (the `Figure 1 — …` line under — or above — images, SVGs, and tables). The numbered label and the description share the same typeface and size — an engine constraint — but the label can carry its own weight, italics, and color. Font family, size, and color inherit the body text when unset. The caption can sit **above** the resource (the usual convention for tables) and be set on a coloured **bar** spanning the block width; an optional smaller **note** (source line, credits — `Resource.note`) is styled through the `note` sub-object. A resource type can override any of these fields for its own resources via `ResourceType.captionStyle` (see [Resource types](#resource-types)).
+The `captionStyle` property controls resource captions (the `Figure 1 — …` line under — or above — images, SVGs, and tables). The numbered label and the description share the same typeface and size — an engine constraint — but the label can carry its own weight, italics, and color. Font family, size, and color inherit the body text when unset. The caption can sit **above** the resource (the usual convention for tables) and be set on a coloured **bar** spanning the block width; an optional smaller **note** (source line, credits — `Resource.note`) is styled through the `note` sub-object. A resource type can override any of these fields for its own resources via `ResourceType.captionStyle` (see [Resource types](#resource-types)). Since postext 1.82 the reflowable EPUB sets a type's captions and notes in its caption style as well, through a class on the box of the figure or table (`pt-type-<id>`), and the Word export keeps the words of a caption or note whole unless its `hyphenation` is on, as in print.
 
 ```ts
 const config: PostextConfig = {
@@ -349,6 +350,8 @@ const config: PostextConfig = {
 | `fontSize` | `Dimension` | body text size | Caption font size (label and description). |
 | `color` | `ColorValue` | body text color | Description text color. |
 | `align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'left'` | Horizontal alignment of the caption lines. `'justify'` spreads every line but the last to the full width. On a caption bar the lines align inside its padding; a side caption aligns within its own width. |
+| `hyphenation` | `boolean` | `false` | Hyphenate the caption as a paragraph style with `hyphenation: true` does: when justified, and when ragged if `bodyText.hyphenation.ragged` is on, with the body's dictionary and hyphen rules, also when `bodyText.hyphenation.enabled` is off. The caption is then broken whole on the optimal line breaker (`bodyText.optimalLineBreaking`), within the body's word-spacing limits when justified, under the body's stack and line-edge rules (`bodyText.stacks`, `citationBreaks`, `operatorBreaks`). The numbered label is never divided. `false` breaks the caption line by line and divides no word. Since postext 1.81. |
+| `lineHeight` | `Dimension` | the body's leading, in proportion | The caption's leading. `em` is relative to the caption's own size. Since postext 1.81. |
 | `gap` | `Dimension` | `0.75em` | Vertical gap between the resource and its caption. |
 | `labelBold` | `boolean` | `true` | Render the numbered label (e.g. `Figure 1`) in bold. |
 | `labelItalic` | `boolean` | `false` | Render the numbered label in italics. |
@@ -371,6 +374,8 @@ The `note` sub-object styles `Resource.note`, a short run (source, credits, a re
 | `note.italic` | `boolean` | `false` | Render the note in italics. |
 | `note.gap` | `Dimension` | `0.35em` | Gap between the note and what precedes it (caption or body). |
 | `note.align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'left'` | Horizontal alignment of the note lines, as `align` for the caption. |
+| `note.hyphenation` | `boolean` | `false` | Hyphenate the note, as `hyphenation` does for the caption. Since postext 1.81. |
+| `note.lineHeight` | `Dimension` | the body's leading, in proportion | The note's leading. `em` is relative to the note's own size. Since postext 1.81. |
 
 Per-type overrides are merged with `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`, exported for hosts that need the same resolution outside the pipeline.
 

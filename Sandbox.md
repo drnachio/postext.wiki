@@ -30,6 +30,7 @@ A narrow strip on the left edge has one button per panel. Each button shows an i
 - **Resources** (`FolderOpen` icon): images, SVG drawings and tables used in the book
 - **Fonts** (`Type` icon): the typefaces the book uses, and your own font files
 - **Design** (`Settings2` icon): page, typography, headings, figures, boxes and export settings
+- **Cover** (`BookMarked` icon): the book's print versions, the cover sheet with its spine, its design and its texts (see [Print covers](Print-Covers#in-the-sandbox))
 - **Checks** (`AlertTriangle` icon): typesetting problems found in the layout. The icon carries a live count badge of current warnings, capped at `99+`.
 
 Clicking the active panel's button collapses the sidebar, and clicking a different button switches to that panel. The bar is a single tab stop: the arrow keys (↑ / ↓, wrapping), **Home** and **End** move focus between the buttons, and Enter or Space opens the focused panel.
@@ -195,8 +196,8 @@ A preset that was open in an earlier session but is no longer listed by any sour
 
 A design is how a book looks and nothing of what it says: the page and columns, the type and styles, the colours, the running heads, the print settings. It never holds the text, the resources or the settings that belong to the book as a whole (language, direction, numerals, resource types, checks). Designs live in the **Design** panel: the **Designs** row of its overview opens them, and its header exports and imports design files.
 
-- **Parts.** A design is cut by the Design panel's groups (page and columns, writing system, colours, body text, headings…). Saving, trying, applying or exporting one, you choose the groups it takes.
-- **Gallery.** Your saved designs, the four the Sandbox ships (*Novel*, *Technical manual*, *Two-column magazine*, *Two-colour book*) and the design of each sample book, each with a drawing of its page and the parts it holds.
+- **Parts.** A design is cut by the Design panel's groups (page and columns, writing system, colours, typography, composition, headings…). Saving, trying, applying or exporting one, you choose the groups it takes.
+- **Gallery.** Your saved designs, the four the Sandbox ships (*Novel*, *Technical manual*, *Two-column magazine*, *Two-colour book*), the five composition conventions (*Spanish (traditional)*, *English (US)*, *English (UK)*, *French*, *German*), which hold the Composition part alone and leave the type as it is, and the design of each sample book, each with a drawing of its page and the parts it holds.
 - **Try.** The chosen parts replace the book's. A bar offers **Keep** and **Discard**: Discard brings back only the settings the design replaced, and every other edit made in the meantime stays. Trying another design replaces the first. The trial belongs to the book it began on, and opening another book drops it. The bar lists the styles the text names (paragraph, heading, box, chip, character, mark and table styles) that the design does not define, so you see them before you keep it. Trying, keeping, discarding and applying are steps of the history (⌘Z / Ctrl+Z).
 - **Named styles** merge by id: a style of the design replaces the book's style with the same id, and the book's other styles stay. Fonts merge by family, and the palette colours the design's settings name come with it.
 - **A book in several languages** takes a design in its general settings, whichever scope the switch at the top of the panel shows; each language keeps its own overrides.
@@ -215,7 +216,7 @@ Manages the book's resources: bitmap images, SVG figures, tables and videos. The
 - **New table**: starts as a 2×2 grid with one header row
 - **Add video**: a YouTube or Vimeo video, a video file, or the address of one (an MP4 or an HLS stream; see *Video* below). A book whose resource types predate videos gets the built-in *Video* type when it adds its first one.
 
-You can also drag and drop files from disk onto the panel, video files (MP4, WebM, Ogg, QuickTime) included. They upload in bulk, with ids slugified from their filenames. Unsupported files are skipped, and a short note reports how many were added and how many were skipped.
+You can also drag and drop files from disk onto the panel, video files (MP4, WebM, Ogg, QuickTime) included. A PDF, or an Illustrator file saved with PDF compatibility, becomes one picture per page (up to 20) at 300 ppi on a clear background; TIFF and PSD files keep their full size. An EPS file is not read: a note asks for it saved as PDF. They upload in bulk, with ids slugified from their filenames. Unsupported files are skipped, and a short note reports how many were added and how many were skipped.
 
 **Detail view.** Selecting a resource opens its editor:
 

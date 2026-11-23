@@ -33,6 +33,8 @@ The reference is split into twenty pages. Each group below is one page, followed
 
 - [Page](Configuration-Page-and-Layout#page) — size, margins, baseline grid, cut lines, [numbering](Configuration-Page-and-Layout#numbering), [binding](Configuration-Page-and-Layout#binding).
 - [Layout](Configuration-Page-and-Layout#layout) — column count, gutters, rules, [vertical writing](Configuration-Page-and-Layout#vertical-writing).
+- [Die-cuts](Special-Inks-and-Die-Cuts#die-cuts) — `dieCuts`: holes cut through one or more leaves, rounded corners and shaped books, with text kept clear of each hole. The guide is [Special inks and die-cuts](Special-Inks-and-Die-Cuts), which also covers the finishes of spot inks (`finish`) and the die line (`print.dieLine`).
+- [Print covers](Print-Covers) — `production`: the versions a book is printed in, each with its binding, ISBN and spine, and the printer's binding and paper profiles; `cover`: the design of the cover sheet, its text boxes and its finishes.
 
 **[Headers and footers](Configuration-Headers-and-Footers)**
 

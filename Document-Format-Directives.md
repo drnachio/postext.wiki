@@ -76,6 +76,7 @@ Five container names are recognized in the text flow; `:::frame` and `:::module`
 | `:::paragraphs{…}` … `:::` | A run of paragraphs typeset with a named paragraph style (a lead-in, an epigraph, a set of small-print notes) instead of the body style. `align`, `indent` and `endIndent` set the alignment and indents with or without a style: `:::paragraphs{align=end endIndent=1}` sets a date one character up from the end of the line (地から1字上げ). `dropcap` switches a [drop cap](Document-Format#drop-caps) on its first paragraph. |
 | `:::part{…}` … `:::` | A part or section opener: the enclosed heading and prose form the opener page of a major division. |
 | `:::paper{…}` … `:::` | A run of pages printed on another paper stock, such as a section of gloss plates in a matte book. Only the Folio viewer shows it. |
+| `:::diecut{die=…}` … `:::` | A run of pages cut by a die of the configuration: a window, a hole through several leaves. See [`:::diecut`](#diecut) below. |
 | `:::columns{…}` … `:::` | Blocks set in several columns of their own: inside a box, in the text column, or across a page of several columns. See [`:::columns`](#columns) below. |
 
 The attributes accepted by each container, and how it is styled, are documented in [Configuration](Configuration). Attribute values follow the same grammar as directives. A `:::callout` fence takes `type` (the id of a configured callout style — unknown or missing types fall back to the first style), `title` (overrides the style's default title), and `span` / `placement` (`column`, `page` or `side`; `here`, `top`, `bottom` or `fixed`) to override the style's extent and position for that box:
@@ -238,6 +239,19 @@ The attributes are those of the `folio.paper` settings, and all of them are opti
 | `showThrough` | `true` or `false`: whether the reverse page shows faintly through. A bare `showThrough` means `true`. |
 
 A `:::paper` inside another one overrides only the attributes it sets, and it also starts and ends on a page break. Inside a `:::callout` the fences are ignored. A value the engine cannot read is dropped, and the sandbox lists it as an **Invalid paper attribute** warning (`paperAttributeInvalid` in the document's `contentWarnings`).
+
+### `:::diecut`
+
+A die-cut belongs to the form of the book: its shape, its size and where it sits on the page are a die shape of the configuration (`dieCuts.shapes`, see [Special inks and die-cuts](Special-Inks-and-Die-Cuts#die-shapes)). When the content decides which pages are cut, wrap it in a `:::diecut` container that names the die:
+
+```md
+:::diecut{die=window}
+## The house
+Through the window, the garden of the next page.
+:::
+```
+
+Every page set with content from inside the container is cut by the die, and so is the other side of each leaf it lands on, mirrored. As with `:::paper`, the content starts on a new page and whatever follows the closing `:::` starts on a new page too. A `:::diecut` inside another cuts the inner one's die. `die` is the only attribute. A die that `dieCuts.shapes` does not have cuts nothing: the pages are still set on their own, and the Sandbox lists an **Unknown die shape** warning (`dieCutUnknown` in the document's `contentWarnings`). To cut pages by number instead, use `dieCuts.pages`.
 
 ### `:::pagebreak`
 

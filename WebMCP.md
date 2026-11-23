@@ -1,8 +1,8 @@
 # WebMCP: an agent at work in the Sandbox
 
-> What an AI agent in the browser can do with the Sandbox through its 64 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
+> What an AI agent in the browser can do with the Sandbox through its 71 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers
 
-*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/webmcp-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/webmcp-en.mdx) (updated 2026-11-23). Read it on [postext.dev](https://postext.dev/en/docs/webmcp), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -18,7 +18,7 @@ picture of page 12, sets `bodyText.fontSize` to 10.5 pt, sees that the chapter
 went from 18 to 19 pages, and puts it back. It does what you do by eye, and
 it does it with your book, in your browser.
 
-There are 64 tools whose names start with `sandbox_`, registered while the
+There are 71 tools whose names start with `sandbox_`, registered while the
 Sandbox is on screen, and 8 tools of the site, `site_*`, on every page of
 postext.dev. This page sorts them by what you would ask an agent to do, and
 gives the call for each one.
@@ -34,7 +34,7 @@ finds them there. Nothing has to be installed or set up on the Postext side.
 WebMCP is still a draft. Chrome offers it as an origin trial, and behind the
 flag `chrome://flags/#enable-webmcp-testing`. The tools follow the page: on
 the home page or in the docs the agent has the `site_*` tools; once the
-Sandbox is on screen, the 55 `sandbox_*` tools appear as well.
+Sandbox is on screen, the 71 `sandbox_*` tools appear as well.
 
 ### In any other browser: `window.postextWebMcp`
 
@@ -532,7 +532,7 @@ What the agent changes, you see. To point you at something:
 
 `sandbox_set_view` also chooses the viewer (`canvas`, `pdf`, `folio`, `html`,
 `epub`, `scorm`), the Content or Design mode (`mode`), the side panel, chapter or whole book, zoom, the reader's type size,
-the print preview and the Design panel's group, and on the SCORM tab the
+the print preview, the Canvas's die lines (`dieLines`) and special-ink view (`finishes`: `flat`, `sheen` or `map`), the Design panel's group, and on the SCORM tab the
 content (`scormLayout`), the version (`scormVersion`) and the chapters and
 sections the package takes (`scormPick`, ids from the tab's `contents`). `sandbox_go_to_page` turns
 pages by `step`, `page`, `position`, a `text` passage, an `anchor` or an
@@ -582,6 +582,7 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
+- **A book from the Books panel.** `sandbox_export` with `format` `pdf`, `epub` or `html` and `book: { "kind": "project", "id": "…", "language": "en" }` writes a project as its row's **Download as …** does (since postext 1.81): the whole book in that language, laid out apart from the book on screen, which is saved first and left as it is. `html` without `book` writes the project on screen. The answer gives the file, its pages, the language written and the warnings; `epubLayout` chooses the rendition of an EPUB.
 - **Import a `.postext` file** with `sandbox_import_book` (`inspect: true` says
   which languages it carries without importing it).
 - **Make a book from an InDesign document** with `sandbox_import_idml`. With
@@ -625,6 +626,52 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
   such a file and names this tool. Since postext 1.68.
 
 - **Designs.** `sandbox_list_designs` lists the gallery of the Design panel (saved designs, the ones the Sandbox ships and the sample books' designs) with their parts. `sandbox_save_design` saves the design of a book, `sandbox_try_design` tries one on the book on screen and `sandbox_end_design_trial` keeps or discards it (Discard brings back only what the design replaced), `sandbox_apply_design` applies one at once or as a chapter style, `sandbox_import_design` and `sandbox_export_design` read and write design files, and `sandbox_delete_design` deletes a saved one. Each takes `parts`, the Design panel's groups, and answers with the styles the text names that the design lacks.
+
+### Print covers
+
+The print versions and the cover's design are settings: `sandbox_set_config`
+writes `production.versions`, `production.collection` and `cover`
+(`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Five
+tools read, write and export the rest, as the Cover panel does:
+
+- `sandbox_cover_get` reads the cover of a version (`version`, the first by
+  default) and one of its sheets (`sheet`: `cover`, `jacket`,
+  `endpaperFront` or `endpaperBack`): the versions, the sheet's size and spine
+  in mm with the pages they come from, each panel's rectangle, the slots the
+  cover's text goes in with the text each has (and `sheetText`, the text a
+  case, jacket or endpaper has for itself alone), the design the sheet is
+  drawn with (`design.uses`: `book` or the name of its own in `cover.sheets`;
+  `design.choices`: the designs of its own it may take), the design's items
+  placed on the sheet, the `collection`, and the checks.
+- `sandbox_cover_write_text` writes the Markdown of one slot, a panel or a text
+  box by its name; `text: null` takes it away, and the front and the spine go
+  back to the title, subtitle and author of the metadata. One text serves
+  every version and sheet; with `thisSheetOnly: true` it is written for a
+  case, a jacket or an endpaper alone and takes the shared text's place
+  there. It is one step of the undo history.
+- `sandbox_cover_export` writes the sheet as a PDF for the printer
+  (`format: "pdf"`, with the preflight's findings) or one panel as a JPEG
+  (`format: "jpeg"`, `zone`, `longSide`), downloaded or, with
+  `deliver: "data"`, handed back base64-encoded.
+- `sandbox_cover_sheet_design` chooses the design a sheet of a hardcover is
+  drawn with, as "Design of this sheet" does: `design: "book"` (the book's
+  cover design), `"own"` (the case's or the jacket's, or this endpaper's
+  alone) or `"endpapers"` (one for both endpapers), started as a copy of the
+  book's. `patch` then sets fields of that design (`background`, `image`,
+  `elements`, `textBoxes`…; `null` removes one). One step of the undo history.
+- `sandbox_cover_set_collection` writes the collection the book belongs to:
+  `name`, `isbn`, `catalogue` (the titles in order, each `{ id, title,
+  resource? }`, replacing the whole list) and `volume` (the catalogue id that
+  is this book, `null` for none). A field left out stays as it is.
+  `::catalogue` in the cover's text sets the titles as a list, and a cover
+  element of kind `catalogue` lays out their pictures. One step of the undo
+  history.
+
+```json
+{ "slot": "back", "text": "A city that keeps its books underground.\n\nAnd the girl who reads them aloud." }
+```
+
+See [Print covers](Print-Covers).
 
 ### Questions and notices
 
@@ -726,6 +773,8 @@ each one come with `postextWebMcp.listTools()`.
 - **Resources and fonts**: `sandbox_list_resources`, `sandbox_save_resource`,
   `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Comics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
+- **Composed pages**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
+- **Print covers**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`.
 - **Books and files**: `sandbox_list_books`, `sandbox_open_book`,
   `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`,
   `sandbox_export`.

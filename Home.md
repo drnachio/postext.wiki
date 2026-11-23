@@ -56,10 +56,12 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 - [[Music Notation|Music-Notation]] — scores written as ABC, MusicXML, MEI or Humdrum, engraved by Verovio in the column, and numbered music examples.
 - [[Exercises]] — textbook and workbook exercises in twelve kinds, their solutions and teacher's edition, answered on screen in HTML and EPUB, and reported to an LMS from a SCORM package.
 - [[Composed Pages|Composed-Pages]] — pages built from a template of frames and slots, and spreads of two facing pages.
+- [[Special inks and die-cuts|Special-Inks-and-Die-Cuts]] — metallic and fluorescent inks, hot foil, opaque white and varnish as spot colours with a finish, and die-cuts through one or more leaves.
+- [[Print covers|Print-Covers]] — print versions with their binding, ISBN and spine, the cover sheet with flaps, jacket, case and endpapers, its design, finishes and text, and a collection's catalogue.
 - [[InDesign: import, export and porting|InDesign-Import-and-Export]] — an InDesign document as a Postext book, a Postext book as an IDML package, and when to port with the agent skill instead.
 - [[Agent Skill|Agent-Skill]] — `postext-port`, for turning existing publications into Postext projects with a coding agent.
 - [[Command Line|Command-Line]] — `postext`, one executable for macOS, Linux and Windows: PDF, HTML, EPUB, page images, Word, InDesign, design files, bundles and checks, with JSON output for scripts and agents, and the same commands from Python.
-- [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 64 WebMCP tools (look at the pages, change any setting, edit the text, add resources, apply designs and chapter styles, run the checks, export) and the call for each one, with real arguments and answers.
+- [[WebMCP]] — what an agent in the browser can do with the Sandbox through its 71 WebMCP tools (look at the pages, change any setting, edit the text, add resources, apply designs and chapter styles, run the checks, export) and the call for each one, with real arguments and answers.
 
 ## Using it from code
 
@@ -79,4 +81,4 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese and Arabic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, InDesign, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese and Arabic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, Special inks and die-cuts, Print covers, InDesign, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

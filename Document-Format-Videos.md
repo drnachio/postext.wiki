@@ -10,6 +10,8 @@ This page covers the videos of a book. A video can come from YouTube or Vimeo, o
 
 A video is a resource like a picture: it is declared once, cited in the text and floated to the first free slot after its reference. References, numbering, placement and text wrap are explained on [Document format: pictures and tables](Document-Format-Resources); what follows is particular to videos.
 
+> [Videos in your books: a QR code on paper, a player on screen and a film on the page, with Postext](https://youtu.be/FLlRGWCrnJE) · 4:07
+
 ## Videos
 
 A **video** resource (`kind: 'video'`) is a YouTube or Vimeo video, or a video of your own: a file kept in the book (MP4, WebM) or one at a web address, a file on a server or an **HLS stream** (an `.m3u8` playlist). It is placed, captioned, floated and cited like a picture, and numbered in a sequence of its own: the built-in `video` type prints *Video 1.1*, *Video 1.2*… beside *Figure 1.1* and *Table 1.1* (see [Configuration › Resource types](Configuration-Resources#resource-types)). Each output shows it as it can:

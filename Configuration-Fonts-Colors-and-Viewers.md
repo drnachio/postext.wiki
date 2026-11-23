@@ -449,9 +449,10 @@ interface PrintConfig {
   inkLimit?: number;                       // Total area coverage, percent.
   black?: PrintBlackConfig;
   preflight?: PrintPreflightConfig;
-  inks?: PrintInk[];                       // The ink table: renames, aliases, process.
+  inks?: PrintInk[];                       // The ink table: renames, aliases, process, finishes.
   plates?: PrintPlatesConfig;              // The plates the job prints on: two-ink printing.
   imageColor?: PrintImageColorConfig;      // How pictures are read: profiles, greyscale.
+  dieLine?: PrintDieLineConfig;            // The die line of the book's die-cuts.
 }
 
 interface CustomOutputProfile {
@@ -473,6 +474,7 @@ interface CustomOutputProfile {
 | `inkLimit` | `number` | the profile's | The highest total of C+M+Y+K, in percent, the preflight accepts. Defaults to the limit the profile separates to (300 % for most offset conditions, 230 % for IFRA26 newsprint). |
 | `black` | `PrintBlackConfig` | see [Black](#black) | K-only greys, overprint and rich black. |
 | `preflight` | `PrintPreflightConfig` | see [Preflight](Programmatic-Usage-PDF#preflight) | What the preflight checks and its thresholds. |
+| `dieLine` | `PrintDieLineConfig` | `{ output: 'page', ink: 'Die' }` | The die line of the pages with a die-cut (`dieCuts`): `output` (`'page'` or `'none'`), the plate's name `ink`, its alternate `cmyk` (100 % magenta) and the stroke `width` (0.25 pt). See [The die line in the PDF](Special-Inks-and-Die-Cuts#the-die-line-in-the-pdf). |
 
 ```ts
 print: {

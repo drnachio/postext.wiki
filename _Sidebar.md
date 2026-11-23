@@ -32,6 +32,8 @@
   - [[Books, Word files and saving|Sandbox-Books-Word-and-Saving]]
   - [[Agents, embedding and presets|Sandbox-Agents-Embedding-and-Presets]]
   - [[Composed pages|Sandbox-Composed-Pages]]
+- [[Special inks and die-cuts|Special-Inks-and-Die-Cuts]]
+- [[Print covers|Print-Covers]]
 - [[InDesign|InDesign-Import-and-Export]]
 - [[Agent Skill|Agent-Skill]]
 - [[Command Line|Command-Line]]
