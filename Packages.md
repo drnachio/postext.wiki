@@ -4,15 +4,16 @@ Postext is published as eight npm packages that share one layout, plus a Python 
 
 | Package | Version | JSR | What it does |
 |---|---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.79 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.79 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF, with form fields, spot colours and a print check of a finished file. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.65 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3, fixed layout or reflowable. |
-| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.17 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.68 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.79 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
-| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 0.4 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or a zipped InDesign package as a Postext book. |
-| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.79 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew and in Scoop). |
-| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.79 | — | The command line as a Python library: `pip install postext`. |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.98 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.98 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF, with form fields, spot colours and a print check of a finished file. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.84 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3, fixed layout or reflowable. |
+| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.36 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.87 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.98 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
+| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 0.23 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or a zipped InDesign package as a Postext book. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.98 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew and in Scoop). |
+| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.98 | — | The command line as a Python library: `pip install postext`. |
+| [`postext`](https://crates.io/crates/postext) (crates.io) | 1.98 | — | The command line as a Rust crate: `cargo add postext`. |
 | `postext-sandbox` | — | — | The Sandbox editor as a React component (used by postext.dev, not published). |
 | `@postext/typescript-config` | — | — | Shared TypeScript settings (internal). |
 
@@ -114,6 +115,6 @@ The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a Reac
 
 ## Versions and releases
 
-- `postext`, `postext-pdf`, `postext-citeproc`, `postext-cli` and the Python package share a version number (the command line carries the engine it was built with, and the Python package downloads the executable of its own version); `postext-epub`, `postext-scorm`, `postext-folio` and `postext-idml` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
-- Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm, JSR and PyPI, builds the command-line executables (tested on Linux, Alpine, macOS and Windows and attached to the GitHub Release), updates the Homebrew tap and the Scoop bucket and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
+- `postext`, `postext-pdf`, `postext-citeproc`, `postext-cli`, the Python package and the Rust crate share a version number (the command line carries the engine it was built with, and the Python package and the crate download the executable of their own version); `postext-epub`, `postext-scorm`, `postext-folio` and `postext-idml` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
+- Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm, JSR, PyPI and crates.io, builds the command-line executables (tested on Linux, Alpine, macOS and Windows and attached to the GitHub Release), updates the Homebrew tap and the Scoop bucket and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
 - `.postext` bundles and stored configurations carry a `configVersion`; `migrateConfig` keeps books written by older releases laying out as they did.

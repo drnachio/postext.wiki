@@ -38,7 +38,7 @@ The new page will be a review page: a title band, a short text under it and two 
 7. In `text`, `remember` and `try` set **Width** to *Up to the edge* and **Height** to *Its content*: they then fill the width of the page and are as tall as their text.
 8. Under **Groups** press **Add group**. Name it `column`, leave it *Stacked* and set **Space between frames** to 6 mm. Under **Members, in page order** tick the four frames. Tick them in the order they go, the title first: the list numbers the members and the arrows move one up or down. A group lays its frames one under the other and moves the ones below when a frame grows, so a longer text in the first box pushes the second box down instead of running over it.
 
-![The Design panel open at Page templates, showing the Review page template: its four frames and its group, and the same frames drawn with dashed outlines on the page.](https://postext.dev/docs-shots/en/template.webp)
+![The Design panel open at Page templates, showing the Review page template: its four frames, and the same frames drawn with dashed outlines on the page.](https://postext.dev/docs-shots/en/template.webp)
 
 *The template: four frames and one group. On the page, the dashed boxes are the frames and the green labels say how each one is sized.*
 

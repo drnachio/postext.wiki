@@ -18,6 +18,18 @@ The pages of a book are one thing and the sheet that wraps them is another. The 
 
 From these three, the cover is laid out by the same engine as the pages, and the PDF goes to the printer with the sheet's bleed and fold marks.
 
+## A cover, step by step
+
+The order that takes a book to a sheet for the printer. Each step has its section below.
+
+1. **Give the book its paper.** `folio.paper` takes the grammage and the bulk of the stock the pages are printed on. The spine is calculated from it, so the wrong paper gives the wrong spine.
+2. **Add a version.** One entry in `production.versions` with an `id`, a `name` and a `binding`: `perfect` for a glued paperback, `case-flat` for a hardcover. Its `isbn` prints the barcode, and `flaps: true` adds flaps, or a dust jacket on a hardcover.
+3. **Look at the sheet.** `postext cover book.postext -o cover.pdf`, or the Sandbox's Cover panel, lays it out. The title, subtitle and author already stand on the front and the spine, read from the front matter of the book's first chapter.
+4. **Write the texts.** The back cover's blurb and the flaps go in the cover's Markdown, one `:::frame{slot="…"}` per panel. A front or a spine that should say something else gets a frame too.
+5. **Design it.** Grounds, the picture and the items placed on the panels go in `cover`. A text that needs a place of its own on a panel gets a text box.
+6. **Add the finishes** the printer applies after the inks: varnish, foil, relief.
+7. **Read the checks**, correct what they report and send the PDF. When the printer gives measures of their own, put them in a binding profile and make the sheet again.
+
 ## Versions of a book
 
 A version is the book as one binding makes it. A novel published as a paperback and as a hardcover has two versions over the same pages: each has its own binding, its own ISBN and its own cover sheet.
@@ -35,7 +47,7 @@ const config: PostextConfig = {
         id: 'hardcover', name: 'Hardcover', binding: 'case-flat', isbn: '978-84-0000-001-1',
         flaps: true, // on a case: a dust jacket
         caseMaterial: 'cloth',
-        spineText: { direction: 'topToBottom' },
+        spineText: { direction: 'bottomToTop' },
       },
     ],
   },
@@ -53,7 +65,7 @@ Each version names its binding by a profile's id, or carries the profile itself.
 - `caseMaterial`: on a case, `printed` (the cover printed and laminated over the boards, the default) or `cloth` (stamped, usually under a jacket).
 - `overrides`: measures in mm this version sets for itself over its profile's, when the printer asks for a different joint on this one book.
 - `spineOverride`: the spine in mm as the printer gives it, in place of the calculated one.
-- `spineText`: how the spine is lettered: `direction` rising (`bottomToTop`, the usual way in Spain and the default) or falling (`topToBottom`, as ISO 6357 prefers), and `minSpine`, the narrowest spine that takes text (6 mm by default).
+- `spineText`: how the spine is lettered: `direction` falling (`topToBottom`, as ISO 6357 has it and the default, read the right way up when the book lies face up) or rising (`bottomToTop`, the older Spanish way), and `minSpine`, the narrowest spine that takes text (6 mm by default). Falling is the default since postext 1.93; in 1.92 an unset direction rose, so a book made then that should keep its rising spine names `bottomToTop`.
 
 `production.collection` names the collection or multi-volume work the book belongs to:
 
@@ -255,6 +267,23 @@ textBoxes: [
 - `rotate`: `-90` turns the text a quarter to read up a spine, `90` to read down it.
 - `verticalAlign`: `top`, `middle` or `bottom`.
 
+A text box is a frame of the cover's page, with the abilities of the [frames of a composed page](Composed-Pages) (since postext 1.93): several texts on one panel, each placed against a panel or against another box, text that runs from one box into the next, boxes that grow with their text and text that shrinks to fit.
+
+```ts
+textBoxes: [
+  { name: 'title', rect: { x: 0, y: 0, width: 110, height: 30 }, anchor: { to: 'front', edge: 'top', y: 12 }, maxHeight: 60 },
+  { name: 'blurb', rect: { x: 0, y: 0, width: 110, height: 50 }, anchor: { to: 'title', edge: 'below', y: 6 }, next: 'blurb-2', fit: { minScale: 0.85 } },
+  { name: 'blurb-2', rect: { x: 0, y: 0, width: 110, height: 60 }, anchor: { to: 'back', edge: 'top' } },
+],
+```
+
+- `anchor`: places the box against a zone (its safe area) or another text box, as [a frame anchored to another](Composed-Pages#placing-the-frames). `to` names it and `edge` the point: on a zone one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, which pins the same point of the box there; on a box also `below`, `above`, `right-of`, `left-of`. `x` and `y` move it, in mm. Only the box's size is then read from `rect`. A box hung under one that grows goes down with it, and a box anchored by its foot grows upwards.
+- `next`: the text box the text goes on in when this one is full, cut between lines, as in [chained frames](Composed-Pages#chaining-frames). That box takes no text of its own from the Markdown.
+- `maxHeight`: the box grows with its text up to this height, in mm, before its text shrinks. Not on a turned box. A box with `next` does not grow: it passes the rest of its text on.
+- `fit`: `shrinkText: false` keeps the text at its size; `minScale` (`0.9` by default) is how small it may get when it still does not fit, the last step of the [reflow ladder](Composed-Pages#when-it-still-does-not-fit).
+
+A turned box, and a box anchored to a turned one, stands where its anchor puts it, at its own size.
+
 ### Finishes and technical plates
 
 `finishes` are what the printer adds after the inks, each over a shape of the design:
@@ -326,7 +355,33 @@ A city that keeps its books underground, and the girl who reads them aloud.
 :::
 ```
 
-The text is set in the book's typography: its paragraph styles, character styles and fonts. Six paragraph styles are the cover's own, and the book may redefine them: `cover-title`, `cover-subtitle`, `cover-author` and `cover-spine`, and for the collection's catalogue (below) `cover-catalogue` and `cover-catalogue-current`. The front and the spine the Markdown leaves empty take the book's title, subtitle and author from its metadata, set in these styles, on every build: they are never copied into the cover's text. A `front` or `spine` frame replaces them with its own text.
+The text is set in the book's typography: its paragraph styles, character styles and fonts. Six paragraph styles are the cover's own: `cover-title`, `cover-subtitle`, `cover-author` and `cover-spine`, and for the collection's catalogue (below) `cover-catalogue` and `cover-catalogue-current`.
+
+### The title, the author and the spine
+
+The front and the spine the Markdown leaves empty take their text from the book's metadata, the `title`, `subtitle` and `author` in the front matter of its first chapter, on every build: they are never copied into the cover's text. The front carries the three, a paragraph each, in `cover-title`, `cover-subtitle` and `cover-author`. The spine carries the title and the author on one line with a middle dot between them, in `cover-spine`.
+
+| Style | Without a style of the book's |
+| --- | --- |
+| `cover-title` | 2.4 times the body size, bold, centred |
+| `cover-subtitle` | 1.4 times the body size, centred |
+| `cover-author` | 1.2 times the body size, centred |
+| `cover-spine` | The body size, centred |
+| `cover-catalogue`, `cover-catalogue-current` | The body size from the left; the current title in bold |
+
+None is hyphenated. A paragraph style of the book with one of these ids changes the fields it sets and keeps the rest: a `cover-title` that names only a font and a colour keeps its size and its centring.
+
+A `front` or `spine` frame replaces the metadata's text with its own. The frame's text is plain cover text, so name the style it is set in, or it is set as body text:
+
+```md
+:::frame{slot="spine"}
+:::paragraphs{style="cover-spine"}
+Postext · Open Source MIT License
+:::
+:::
+```
+
+An empty `front` or `spine` frame leaves that panel without text. In the Sandbox, the **own text** switch of each of the two fields writes this frame, starting from the text and the styles the metadata gives.
 
 A frame for a slot the sheet does not have (a flap on a sheet without flaps, a back cover on an endpaper) is left out, and the check says so; a second frame for one slot is left out too. Write the cover's text as paragraphs and paragraph styles: a `#` heading takes the design the book gives its chapter headings.
 
@@ -382,6 +437,7 @@ Building a cover reports what it could not do as asked. The Sandbox shows them i
 | `signatureBlanks` | Rounding to whole signatures adds blank pages. |
 | `spineTooThinForText` | The spine is under `minSpine` and carries no text. On a hardcover it is the case's spine, two boards wider than the pages, that counts. |
 | `coverTextBoxName` | A text box has a name the cover cannot use. |
+| `coverTextBoxAnchor`, `coverTextBoxNext` | A text box is anchored to something the sheet lacks, to itself, in a loop or at a point a zone has not, and stays on its `rect`; or its text continues in no other box, or back into its own chain, and stops there. |
 | `coverSlotUnknown`, `coverSlotRepeated` | The cover's text fills a slot the sheet lacks, or one slot twice. |
 | `coverFrameSheetUnknown` | A frame of the cover's text names a sheet that does not exist (`sheet="…"`). |
 | `coverMirrorSkipped`, `coverMirrorCapped` | The mirrored bleed left out pictures it could not read, or stopped short of the sheet's edge. |
@@ -398,15 +454,15 @@ The cover's PDF goes through the same [preflight](Programmatic-Usage-PDF) as the
 The **Cover** panel, in the sidebar, holds the print versions and their cover:
 
 - **Versions**: **Add paperback** or **Add hardcover**, then each version's name, binding, ISBN, add-on and work ISBN, its flaps or jacket, a case's material, the spine from the printer, the direction of the spine text and the narrowest spine that takes it. **This version's measures** overrides the profile's for this version only.
-- **Sheet**: which sheet is shown (cover, jacket, front or back endpaper), and its pages, spine and size.
-- **Design on the sheet**: **Edit on the sheet** turns the sheet into the designer. Text boxes, colour boxes, veils, pictures, logos and finishes are added from its bar, dragged and resized on the sheet, snapping to folds, safe areas and each other (Alt turns snapping off). The arrow keys move the selected item 1 mm, 10 mm with Shift. **Layers** lists the items under the text, the text boxes, the items over the text, the logos and the finishes, and orders them. The selected item's fields set its place, colour, opacity, how a picture fills its box, its corner radius, border, gradient and shadow, what it does past a mirrored bleed, whether it scales with its panel, and its path, outline or clip. Renaming a text box moves its text in the cover's Markdown with it.
-- **Texts**: one Markdown editor per zone and text box. The front and the spine show what they take from the metadata until they are given **own text**.
-- **Collection**: the collection's name and ISBN.
+- **Sheet**: which sheet is shown (cover or case, dust jacket, front or back endpaper), with its pages, spine and size. On a hardcover's sheets, **Design of this sheet** chooses between the book's cover design and a design of its own (`cover.sheets`), for both endpapers or for one. A design of its own starts as a copy of the book's.
+- **Texts**: one Markdown editor per zone and text box. The front and the spine show what they take from the first chapter's front matter until **own text** is switched on, and then hold a frame's text like the others. On a hardcover's case, jacket and endpapers, **text for this sheet only** writes the field as a frame for that sheet (`sheet="…"`), in place of the shared text there. A box that takes the rest of another box's text shows that instead of an editor.
+- **Design on the sheet**: **Edit on the sheet** turns the sheet into the designer. Text boxes, colour boxes, veils, catalogues, pictures, logos and finishes are added from its bar, dragged and resized on the sheet, snapping to folds, safe areas and each other (Alt turns snapping off). The arrow keys move the selected item 1 mm, 10 mm with Shift. **Layers** lists the items under the text, the text boxes, the items over the text, the logos and the finishes, and orders them. The selected item's fields set its place, colour, opacity, how a picture fills its box, its corner radius, border, gradient and shadow, what it does past a mirrored bleed, whether it scales with its panel, and its path, outline or clip. Renaming a text box moves its text in the cover's Markdown with it. A selected text box can be anchored to a zone or another box (**Anchored to**, the point and the offset), continue its text in another box (**Text continues in**), grow with its text up to a height and shrink its text down to a smallest size.
+- **Collection**: the collection's name and ISBN, and its **Catalogue**: the titles in order, each with its id and picture, and **This book in the catalogue** for the title that is this book (`collection.volume`).
 - **Files for the printer**: **Download sheet PDF**, written with the book's PDF settings (colour space, output profile, PDF/X), and **Download front cover** as a picture.
 - **Checks**: the checks above.
 - **Printer profiles**: binding profiles copied from a built-in one and set to a printer's measures, each by millimetres, by a share of the trim or by steps of trim size, with what it comes to for this book; paper profiles with their supplier and commercial name; and **Export profiles** and **Import profiles** for the `.postext-production.json` file.
 
-The designs of single sheets, the texts for one sheet, the catalogue element and the collection's volume are edited in the Cover panel too.
+While the Cover panel is open, the Canvas view shows the sheet in place of the pages: opening the panel selects the Canvas, and choosing another view (PDF, Folio, HTML, EPUB) closes the panel and goes back to the book.
 
 The Design panel's **Cover design** group holds the grounds, the picture, the zones' text alignment, the barcode size and the mirrored bleed. Every change in the Cover panel is a step of the undo history.
 
@@ -422,7 +478,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. See [Command line](Command-Line).
+`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. With `--json`, the result carries a `cover` entry with the version, the sheet and its measures in mm (`widthMm`, `heightMm`, `spineMm`), to compare the calculated spine with the printer's. See [Command line](Command-Line).
 
 ## From code
 
@@ -469,6 +525,8 @@ A bundle carries the `production` and `cover` settings in its configuration and 
 ## Folio and EPUB
 
 The Folio view binds the book as its first version: a perfect binding or a sewn softcover as a paperback, a case as a hardcover, with the cover's spine painted on the spine. An EPUB written by the command line or the Sandbox takes the print front cover as its cover picture when the book has a print version and names no other.
+
+In the Sandbox the Folio view also prints the cover's front and back on the boards, so the book lies closed on its cover and turns open from it. A book whose own first and last pages are its covers (`binding.cover: 'pages'`) keeps them.
 
 ## Limits
 

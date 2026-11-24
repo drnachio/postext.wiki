@@ -228,7 +228,7 @@ its path. An agent rarely knows the path at first, so it looks for it:
     { "path": "bodyText.avoidOrphans", "effective": true },
     { "path": "bodyText.avoidOrphansInLists", "effective": true }
   ],
-  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "configKeys": ["bodyText"] }]
+  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "settingsSection": "bodyText", "configKeys": ["bodyText"] }]
 }
 ```
 
@@ -323,6 +323,8 @@ change them too, open each one (`sandbox_open_book` with `language`) and write
 the path with `scope: "edition"`: a value equal to the general one stops being
 the edition's own. In a book in one language `scope: "all"` is refused, since
 all its settings are its own.
+
+The other tools that change the design take no `scope`: they write where the Design panel is. They are `sandbox_edit_labels` with `action: "pointer"`, `sandbox_set_view` with `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` and `sandbox_apply_proposal`. With the panel on every language, the change goes into the general settings and the edition on screen takes it, also where it had a value of its own; the edition's language stays its own. In a book in several languages their answers carry `scope`.
 
 A book whose chapters do not all look alike has [chapter styles](Configuration-Styles#chapter-styles). `sandbox_chapter_styles` lists them with the settings each one changes and the chapters set in it, and says where each chapter's style comes from: its front matter (`chapter`), the `:::part` line it opens with (`part`) or the part it belongs to (`partBefore`). It also makes, renames and removes a style. `sandbox_get_config` and `sandbox_set_config` take `chapterStyle`: with it they read and write that style's settings, as the Design panel does while the style is chosen. A path the whole book shares (`page.width`, `locale`, the fonts, print) is written to the book, and `notes` says so. `sandbox_set_chapter_style` gives a chapter its style by writing its `chapterStyle:` line, and `style: null` takes the line out. To set every chapter of a part in a style, write `style="…"` on the part's `:::part` line with `sandbox_edit_text`.
 
@@ -532,7 +534,7 @@ What the agent changes, you see. To point you at something:
 
 `sandbox_set_view` also chooses the viewer (`canvas`, `pdf`, `folio`, `html`,
 `epub`, `scorm`), the Content or Design mode (`mode`), the side panel, chapter or whole book, zoom, the reader's type size,
-the print preview, the Canvas's die lines (`dieLines`) and special-ink view (`finishes`: `flat`, `sheen` or `map`), the Design panel's group, and on the SCORM tab the
+the print preview, the Canvas's die lines (`dieLines`) and special-ink view (`finishes`: `flat`, `sheen` or `map`), the Design panel's group or a section of it (`settingsSection`), and on the SCORM tab the
 content (`scormLayout`), the version (`scormVersion`) and the chapters and
 sections the package takes (`scormPick`, ids from the tab's `contents`). `sandbox_go_to_page` turns
 pages by `step`, `page`, `position`, a `text` passage, an `anchor` or an
@@ -631,8 +633,7 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
 
 The print versions and the cover's design are settings: `sandbox_set_config`
 writes `production.versions`, `production.collection` and `cover`
-(`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Five
-tools read, write and export the rest, as the Cover panel does:
+(`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Six tools read, write and export the rest, as the Cover panel does:
 
 - `sandbox_cover_get` reads the cover of a version (`version`, the first by
   default) and one of its sheets (`sheet`: `cover`, `jacket`,
@@ -666,6 +667,13 @@ tools read, write and export the rest, as the Cover panel does:
   `::catalogue` in the cover's text sets the titles as a list, and a cover
   element of kind `catalogue` lays out their pictures. One step of the undo
   history.
+- `sandbox_cover_text_box` adds or changes a text box of the design the sheet
+  is drawn with, by `name`: its `rect`, its `anchor` to a panel or another box
+  (`to`, `edge`, `x`, `y`), the box its text continues in (`next`), the
+  height it grows to (`maxHeight`), how its text shrinks (`fit`), `rotate`
+  and `verticalAlign`; `null` removes a field and `remove: true` the box.
+  It answers with the box, where it stands on the sheet and the checks. One
+  step of the undo history.
 
 ```json
 { "slot": "back", "text": "A city that keeps its books underground.\n\nAnd the girl who reads them aloud." }
@@ -774,7 +782,7 @@ each one come with `postextWebMcp.listTools()`.
   `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Comics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Composed pages**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
-- **Print covers**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`.
+- **Print covers**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`, `sandbox_cover_text_box`.
 - **Books and files**: `sandbox_list_books`, `sandbox_open_book`,
   `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`,
   `sandbox_export`.
