@@ -23,7 +23,7 @@ Recipes are grouped in twelve chapters in three parts:
 | II · The book | Running heads & folios · Book structure · Boxes & notes · Figures & images · Tables |
 | III · In practice | Complete publications · Output & integration · Comics & manga · Textbooks |
 
-They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in every language of the site (English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese, Japanese and Arabic); a recipe's sample book may hold several editions, and some recipes set a Chinese, Japanese or Arabic book only.
+They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in every language of the site (English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese, Japanese, Arabic, Greek and Russian); a recipe's sample book may hold several editions, and some recipes set a book in one language or script only.
 
 ### Writing a recipe
 
@@ -57,9 +57,9 @@ The Sandbox library opens with these books. Each is a `.postext` bundle in [`app
 | *紅樓夢 · Dream of the Red Chamber* | zh-Hant, zh-Hans, en | 120 chapters with the 1884 plates: Traditional Chinese set vertically and bound on the right, Simplified Chinese, and Joly's English translation. |
 | *こころ · Kokoro* | ja | Natsume Sōseki's 1914 novel set vertically and bound on the right after the Iwanami first edition, with the cover, endpapers and title page Sōseki designed, three of his paintings and furigana over the harder words. |
 | *ألف ليلة وليلة · One Thousand and One Nights* | ar | The Bulaq text, bound on the right, with a double-ruled frame and Sani ol-Molk's watercolours. |
-| *Pepper&Carrot*, episode 8 (David Revoy) | en, es, ca, fr, it, pt-BR, de, ja, zh-Hans, ar | A comic: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left. |
+| *Pepper&Carrot*, episode 8 (David Revoy) | en, es, ca, fr, it, pt-BR, de, el, ru, ja, zh-Hans, ar | A comic: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left. |
 
-The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese and Japanese (set vertically) and Arabic (right to left). It covers every feature and each edition is squared page by page.
+The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Greek, Russian, Chinese and Japanese (set vertically) and Arabic (right to left). It covers every feature and each edition is squared page by page.
 
 ### How they are built
 

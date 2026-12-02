@@ -2,7 +2,7 @@
 
 > Resources in the text: references and embeds, numbering, placement and where a float lands, text wrap, bitmap size, safe areas, comic anchors and symbols in captions
 
-*Generated from [`docs/document-format-resources-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-resources-en.mdx) (updated 2026-11-11). Read it on [postext.dev](https://postext.dev/en/docs/document-format-resources), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-resources-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-resources-en.mdx) (updated 2026-11-11). Read it on [postext.dev](https://postext.dev/en/docs/document-format-resources), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

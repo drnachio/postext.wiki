@@ -36,7 +36,7 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 
 ### Typography
 
-- ✅ Knuth-Plass line breaking and TeX hyphenation in eight languages
+- ✅ Knuth-Plass line breaking and TeX hyphenation
 - ✅ Typed numbering and cross-references for figures, tables and custom types
 - ✅ LaTeX maths
 - ✅ Custom fonts
@@ -45,6 +45,7 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 - ✅ Chinese typesetting, horizontal and vertical ([#203](https://github.com/drnachio/postext/issues/203))
 - ✅ Arabic typesetting, Modern Standard and Classical
 - ✅ Japanese typesetting, vertical and horizontal ([#440](https://github.com/drnachio/postext/issues/440))
+- ✅ Russian and Cyrillic typesetting ([#1747](https://github.com/drnachio/postext/issues/1747))
 - ✅ Music notation engraved by Verovio: scores in the text and numbered music examples ([#1178](https://github.com/drnachio/postext/issues/1178))
 - ✅ Figure styles per text style: old-style, lining, tabular, proportional ([#1237](https://github.com/drnachio/postext/issues/1237))
 - ✅ Printed link addresses: inline URLs, link notes and QR codes ([#1302](https://github.com/drnachio/postext/issues/1302))
@@ -74,7 +75,7 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 - ✅ The Sandbox: books, Design panel, previews, phone layout, find and replace ([#1480](https://github.com/drnachio/postext/issues/1480)), designs to try, save and share ([#1523](https://github.com/drnachio/postext/issues/1523)), a Design panel reworked around the page ([#1692](https://github.com/drnachio/postext/issues/1692))
 - ✅ The Cookbook, the showcase books and the built-in guide
 - ✅ The `postext-port` agent skill
-- ✅ The website in ten languages, at WCAG 2.2 AAA, with the docs' films in each language ([#1374](https://github.com/drnachio/postext/issues/1374))
+- ✅ The website in twelve languages, at WCAG 2.2 AAA, with the docs' films in eleven ([#1374](https://github.com/drnachio/postext/issues/1374))
 
 ---
 

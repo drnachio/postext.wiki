@@ -2,7 +2,7 @@
 
 > How Postext sets Japanese, vertically and horizontally: the Japan region, kinsoku, yakumono spacing, paragraph-start brackets, vertical forms, furigana, emphasis marks and side lines, kanbun, counters, gyōdori headings, notes, a gojūon index, citations, fonts and Aozora Bunko sources
 
-*Generated from [`docs/japanese-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/japanese-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/japanese-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/japanese-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/japanese-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/japanese-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

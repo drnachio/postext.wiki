@@ -2,7 +2,7 @@
 
 > Fifth inks, metallic and fluorescent inks, hot foil, opaque white and varnish as spot colours with a finish, and die-cuts: holes through one or more leaves, rounded corners and shaped books, the die line in the PDF, the preflight and how each viewer shows them
 
-*Generated from [`docs/special-inks-die-cuts-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/special-inks-die-cuts-en.mdx) (updated 2026-11-14). Read it on [postext.dev](https://postext.dev/en/docs/special-inks-die-cuts), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/special-inks-die-cuts-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/special-inks-die-cuts-en.mdx) (updated 2026-11-14). Read it on [postext.dev](https://postext.dev/en/docs/special-inks-die-cuts), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -127,7 +127,7 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` reads the name a swatch, a separation or an ink table gives an ink and returns the finish it suggests, or `undefined`. It knows the words for each finish and sheen in the site's ten languages and in the names swatch books use, and Pantone's numbers: 801 to 814 are fluorescent, 871 to 877, the 8000s and the 10000s metallic. A varnish or foil word wins over a colour word (`Gold foil` is a foil, `Barniz oro` a varnish), a fluorescent word over white, a metal over white (`白金`, platinum). French `or` is left out, because it is also the English conjunction; `Or métallisé` still reads as metallic by its second word.
+`guessInkFinish(name)` reads the name a swatch, a separation or an ink table gives an ink and returns the finish it suggests, or `undefined`. It knows the words for each finish and sheen in the site's eleven languages and in the names swatch books use, and Pantone's numbers: 801 to 814 are fluorescent, 871 to 877, the 8000s and the 10000s metallic. A varnish or foil word wins over a colour word (`Gold foil` is a foil, `Barniz oro` a varnish), a fluorescent word over white, a metal over white (`白金`, platinum). French `or` is left out, because it is also the English conjunction; `Or métallisé` still reads as metallic by its second word.
 
 It is a hint and nothing sets it silently: the Sandbox offers it as a button, and the porting skill reports it.
 

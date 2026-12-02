@@ -2,7 +2,7 @@
 
 > A walk through the Sandbox with a school textbook made of composed pages: build a page template, fill it from the Markdown, label a map, translate the page, fix text that does not fit, select on the page and in the text, then draw a tree with connectors, notes on a map with pointers and a key, a grid of photo cards and a module library for a series
 
-*Generated from [`docs/composed-page-books-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-page-books-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/composed-page-books), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/composed-page-books-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-page-books-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/composed-page-books), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

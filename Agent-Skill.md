@@ -2,7 +2,7 @@
 
 > Install the postext-port skill in Claude Code, Codex or any agent and let it turn a PDF, Word, PowerPoint, EPUB, InDesign or HTML source into a Postext project that follows the original layout
 
-*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-21). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/skill-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/skill-en.mdx) (updated 2026-10-21). Read it on [postext.dev](https://postext.dev/en/docs/skill), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

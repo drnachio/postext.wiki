@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Comics
 
@@ -58,7 +58,7 @@ const config: PostextConfig = {
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `fontFamily` | `string` | by language | The lettering face. Unset: `Comic Neue`; `Zen Antique` in Japanese, `Noto Sans SC` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Playpen Sans Arabic` in Arabic, Persian and Urdu (`defaultComicFont(locale)`). |
+| `fontFamily` | `string` | by language | The lettering face. Unset: `Comic Neue`; `Zen Antique` in Japanese, `Noto Sans SC` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Playpen Sans Arabic` in Arabic, Persian and Urdu, `Comic Relief` in Greek and Cyrillic (`defaultComicFont(locale)`). |
 | `fontSize` | `Dimension` | `7.5pt` | The size of balloon text. Comics are usually lettered at 7 to 9 pt on the printed page. |
 | `lineHeight` | `number` | `1.15` | Distance between lines, a multiple of the size. Left at the default, vertical, Chinese and Japanese balloons take 1.5 and Arabic ones 1.45. |
 | `color` | `ColorValue` | black | Text colour. |
@@ -99,7 +99,7 @@ Each entry of `comics.balloonStyles` is laid over the built-in style of the same
 | `target` | `'mouth' \| 'head'` | `'mouth'` | What the tail points at: the anchor's mouth, or its head (thought balloons). |
 | `position` | `'auto' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'bottom'` | `'auto'` | Where the balloon goes when its line does not pin a position: placed by the lettering, or at a corner or edge of the panel. |
 | `butt` | `boolean` | `false` | Set a corner or edge balloon flush against the panel border (captions). |
-| `fontFamily` | `string` | the lettering face | The face of this style. `sfx` defaults to the sound-effect face of the language: `Bangers`, `Dela Gothic One` in Japanese, `ZCOOL KuaiLe` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Lalezar` in Arabic (`defaultComicSfxFont(locale)`). |
+| `fontFamily` | `string` | the lettering face | The face of this style. `sfx` defaults to the sound-effect face of the language: `Bangers`, `Dela Gothic One` in Japanese, Greek and Cyrillic, `ZCOOL KuaiLe` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Lalezar` in Arabic (`defaultComicSfxFont(locale)`). |
 | `fontScale` | `number` | `1` | The text size, a multiple of the lettering size. |
 | `bold`, `italic` | `boolean` | the lettering's | Bold or italic text. |
 | `color` | `ColorValue` | the lettering's | Text colour. |

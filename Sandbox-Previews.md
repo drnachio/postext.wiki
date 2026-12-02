@@ -2,7 +2,7 @@
 
 > The Canvas, PDF, Folio, HTML, EPUB 3 and SCORM tabs of the main viewport: what each shows and what it can do
 
-*Generated from [`docs/sandbox-previews-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/sandbox-previews-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/sandbox-previews), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/sandbox-previews-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/sandbox-previews-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/sandbox-previews), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

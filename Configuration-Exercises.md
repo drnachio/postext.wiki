@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-exercises-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-exercises-en.mdx) (updated 2026-10-25). Read it on [postext.dev](https://postext.dev/en/docs/configuration-exercises), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-exercises-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-exercises-en.mdx) (updated 2026-10-25). Read it on [postext.dev](https://postext.dev/en/docs/configuration-exercises), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Exercise styles
 
@@ -119,7 +119,7 @@ const config: PostextConfig = {
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `labels` | `[string, string]` | by language | The two answers: `['T', 'F']` in English; V F in Spanish, Catalan, French, Italian and Portuguese; R F in German; √ × in Chinese; ○ × in Japanese; صح خطأ in Arabic. |
+| `labels` | `[string, string]` | by language | The two answers: `['T', 'F']` in English; V F in Spanish, Catalan, French, Italian and Portuguese; R F in German; √ × in Chinese; ○ × in Japanese; صح خطأ in Arabic; Σ Λ in Greek; В Н in Russian; and theirs in the other Slavic languages written in Cyrillic. |
 | `look` | `'boxes' \| 'bracket'` | `'boxes'` | `'boxes'`: each label with a box to tick, at the end of the line. `'bracket'`: one blank to write the answer in. |
 | `place` | `'end' \| 'start'` | `'end'` | Where the boxes or the bracket stand: `'end'`, flush with the end of the line; `'start'`, before the statement, as Brazilian books print `( ) frase`. |
 

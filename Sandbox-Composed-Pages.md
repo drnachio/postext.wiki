@@ -2,7 +2,7 @@
 
 > Editing page templates and frames on the page, connectors and shapes, leaders, pointers and keys, grids, modules and their library, reshaping frames, overlap checks and glyph tabs, the library of frame styles, checking composed pages in every edition, moving a book's text to the Markdown, and fixing a frame in one click
 
-*Generated from [`docs/sandbox-composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/sandbox-composed-pages-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/sandbox-composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/sandbox-composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/sandbox-composed-pages-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/sandbox-composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

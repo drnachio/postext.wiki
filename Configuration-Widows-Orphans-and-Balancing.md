@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-page-flow-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-page-flow-en.mdx) (updated 2026-10-24). Read it on [postext.dev](https://postext.dev/en/docs/configuration-page-flow), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-page-flow-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-page-flow-en.mdx) (updated 2026-10-24). Read it on [postext.dev](https://postext.dev/en/docs/configuration-page-flow), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Orphans, widows, runts, and keep-together rules
 

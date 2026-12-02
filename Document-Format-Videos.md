@@ -2,7 +2,7 @@
 
 > Video resources: YouTube, Vimeo, files of your own and HLS streams, what each output shows, the fields of a video, its poster and address, the players, the VDT and bundles, and videos that play on Folio's pages
 
-*Generated from [`docs/document-format-videos-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-videos-en.mdx) (updated 2026-11-11). Read it on [postext.dev](https://postext.dev/en/docs/document-format-videos), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-videos-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-videos-en.mdx) (updated 2026-11-11). Read it on [postext.dev](https://postext.dev/en/docs/document-format-videos), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

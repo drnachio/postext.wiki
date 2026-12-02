@@ -2,7 +2,7 @@
 
 > The Markdown subset Postext parses: frontmatter, headings, lists and code blocks, what it ignores, and the rules for authoring source documents
 
-*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/document-format), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -167,7 +167,7 @@ Postext does not recognise the following CommonMark features. They are either tr
 
 This list will shrink over time. Until then, anything not explicitly listed in the supported section above should be assumed to be literal text.
 
-Beyond the syntax, Arabic and the other right-to-left scripts are set right to left, with the bidirectional algorithm and right binding (see [Arabic layout](Arabic-Layout)). Chinese is set across the page and down it, with the line breaking, punctuation widths, justification between characters, marks, ruby and warichu its region expects (see [Chinese layout](Chinese-Layout)). Japanese is set with its own rules, kinsoku, yakumono spacing, furigana, emphasis marks, kanbun marks and notes (see [Japanese layout](Japanese-Layout)); Korean goes through the same composer with the mainland Chinese rules. Hyphenation patterns ship for eight languages, and built-in labels for those eight, Chinese, Japanese and Arabic. See [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts).
+Beyond the syntax, Arabic and the other right-to-left scripts are set right to left, with the bidirectional algorithm and right binding (see [Arabic layout](Arabic-Layout)). Chinese is set across the page and down it, with the line breaking, punctuation widths, justification between characters, marks, ruby and warichu its region expects (see [Chinese layout](Chinese-Layout)). Japanese is set with its own rules, kinsoku, yakumono spacing, furigana, emphasis marks, kanbun marks and notes (see [Japanese layout](Japanese-Layout)); Korean goes through the same composer with the mainland Chinese rules. Russian and the other languages written in Cyrillic take the customs of their own printing (see [Cyrillic layout](Cyrillic-Layout)). Hyphenation patterns ship for twenty-one languages, Greek and twelve written in Cyrillic among them, and built-in labels for those, Chinese, Japanese and Arabic. See [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts).
 
 ## Authoring conventions
 

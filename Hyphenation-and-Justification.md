@@ -2,7 +2,7 @@
 
 > How Postext breaks lines, justifies text, and controls word spacing using the Knuth-Plass algorithm
 
-*Generated from [`docs/justification-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/justification-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/justification), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/justification-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/justification-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/justification), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -157,6 +157,20 @@ The patterns encode a set of numbered rules that, when overlaid on a word, indic
 | `'pt'` | Portuguese |
 | `'ca'` | Catalan |
 | `'nl'` | Dutch |
+| `'el'` | Greek (monotonic) |
+| `'grc'` | Greek (polytonic) |
+| `'ru'` | Russian |
+| `'uk'` | Ukrainian |
+| `'be'` | Belarusian |
+| `'bg'` | Bulgarian |
+| `'sr'` | Serbian (Cyrillic) |
+| `'mk'` | Macedonian |
+| `'kk'` | Kazakh (Cyrillic) |
+| `'ky'` | Kyrgyz |
+| `'tt'` | Tatar |
+| `'ba'` | Bashkir |
+| `'tg'` | Tajik |
+| `'mn'` | Mongolian (Cyrillic) |
 
 Each locale loads its own pattern set. Hypher instances are lazily created and cached — the first call for a given locale pays the initialization cost; subsequent calls are instant. A region-tagged locale uses its language's patterns (`'es-ES'` hyphenates with `'es'`, `'en-GB'` with `'en-us'`). A language with no patterns here falls back to `en-us`, and the engine warns once on the console (see [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation) in the configuration reference). Chinese, Japanese and Korean are the exception: they are set without hyphenation and without the warning, and their lines break between characters (see [Chinese, Japanese and Korean](#chinese-japanese-and-korean) below).
 
@@ -179,7 +193,7 @@ The original Postext hyphenation system used a **custom vowel-based heuristic**:
 | **Language coverage** | Had to manually define vowel sets, prefixes, and suffixes for each language — tedious and error-prone. | Pattern files exist for 50+ languages, maintained by the TeX community. Adding a language means adding one import. |
 | **Industry standard** | Not a recognized standard. No tooling or community support. | The same patterns used by TeX, LibreOffice, Firefox, Chrome, and virtually every professional typesetting system. |
 | **Maintenance** | Every edge case is a bug to fix manually. | Community-maintained pattern files. Bug fixes come from upstream. |
-| **Bundle size** | ~170 lines, no dependencies. | Hypher core is ~3 KB. Each language pattern file adds 20–80 KB (gzipped: 5–20 KB). All eight bundled locales add roughly 300 KB (gzipped: ~80 KB). |
+| **Bundle size** | ~170 lines, no dependencies. | Hypher core is ~3 KB. Each language pattern file adds 20–80 KB (gzipped: 5–20 KB). All nine bundled languages (ten pattern files) add roughly 300 KB (gzipped: ~80 KB). |
 | **Performance** | Very fast (simple string scanning). | Fast (trie lookup per character). Negligible in practice — hyphenation is never the bottleneck. |
 
 The trade-off is clear: a larger bundle in exchange for dramatically better correctness and zero maintenance burden. For a layout engine targeting publication-grade output, correctness wins. A single bad hyphenation in a printed book is more expensive than a few extra kilobytes of patterns.

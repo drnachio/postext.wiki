@@ -2,7 +2,7 @@
 
 > Figures that set words on a picture: labels at the anchors of a resource, a figure's own alternative text, caption and note, how a label is set, labels away from their point with leaders, legends and inline symbols, and the warnings of labels
 
-*Generated from [`docs/composed-pages-figures-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-pages-figures-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/composed-pages-figures), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/composed-pages-figures-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-pages-figures-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/composed-pages-figures), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

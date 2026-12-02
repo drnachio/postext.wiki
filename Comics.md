@@ -2,7 +2,7 @@
 
 > How Postext sets comics and manga from Markdown: comic pages cut by a split tree, panel pictures cropped around their safe area, lettering generated from a script (speech, thought, whisper, shout, radio, captions, sound effects), balloon styles, speaker anchors on the pictures, strips in the text, two-page spreads, right-to-left reading and vertical lettering, translations, and the canvas, PDF, HTML and EPUB outputs
 
-*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -232,11 +232,12 @@ sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
 
 | Language | Lettering | Sound effects |
 | --- | --- | --- |
-| Latin, Greek, Cyrillic and the rest | Comic Neue | Bangers |
+| Latin and the rest | Comic Neue | Bangers |
 | Japanese | Zen Antique | Dela Gothic One |
 | Simplified Chinese | Noto Sans SC | ZCOOL KuaiLe |
 | Traditional Chinese | LXGW WenKai TC | LXGW WenKai TC |
 | Arabic, Persian, Urdu | Playpen Sans Arabic | Lalezar |
+| Greek, Cyrillic | Comic Relief | Dela Gothic One |
 
 All of them are on Google Fonts and load by name like any other face. With the default line height, vertical and Chinese or Japanese balloons are set at a leading of 1.5 and Arabic ones at 1.45. Japanese, Chinese and Arabic lettering is never slanted, whatever the style says, and Arabic is never letter-spaced.
 

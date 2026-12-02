@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-lists-math-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-lists-math-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-lists-math), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-lists-math-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-lists-math-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-lists-math), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Unordered Lists
 
@@ -80,7 +80,7 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
 | `color` | `ColorValue` | Main Color (`#295AA3`) | Text and number-marker color for items. Bound to the default palette's `main-color` entry. |
 | `fontWeight` | `number` | `700` | Weight for item text and number markers (100–900). |
 | `italic` | `boolean` | `false` | Render item text in italic. |
-| `numberFormat` | `OrderedListNumberFormat` | `'arabic'` | Number style: `'arabic'`, `'lower-alpha'`, `'upper-alpha'`, `'lower-roman'`, `'upper-roman'`, and the East Asian and Arabic-script styles (`'simp-chinese-informal'`, `'circled-decimal'`, `'arabic-indic'`, `'abjad'`…). The other settings' spellings work too (`'decimal'`, `'roman-lower'`, `'i'`…; see [Numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings)); an unknown value numbers in arabic and is reported. |
+| `numberFormat` | `OrderedListNumberFormat` | `'arabic'` | Number style: `'arabic'`, `'lower-alpha'`, `'upper-alpha'`, `'lower-roman'`, `'upper-roman'`, and the East Asian and Arabic-script styles (`'simp-chinese-informal'`, `'circled-decimal'`, `'arabic-indic'`, `'abjad'`…) and the Cyrillic letters (`'lower-russian'`, `'upper-ukrainian'`…). The other settings' spellings work too (`'decimal'`, `'roman-lower'`, `'i'`…; see [Numbering format spellings](Configuration-Page-and-Layout#numbering-format-spellings)); an unknown value numbers in arabic and is reported. |
 | `prefix` | `string` | `''` | Text set before the number, in the separator's style: with `'（'` here and `'）'` as the separator a Chinese list reads （一）, （二）. When the separator is drawn as its own run, the prefix is one too, just before the number. |
 | `separator` | `string` | `'.'` | Character placed between the number and the text — typically `'.'` or `')'`. |
 | `separatorFontFamily` | `string` | inherits `fontFamily` | Font of the separator. When any separator style differs from the number's, the separator is drawn as its own run after the (right-aligned) number — e.g. `1` in Optima Bold black followed by `•` in DIN Pro Bold blue. |

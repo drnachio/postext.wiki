@@ -2,7 +2,7 @@
 
 > How Postext sets the exercises of a textbook or a workbook: the :::exercise fence, its twelve kinds from multiple choice to long division, answers written in the Markdown, numbering, solutions after the exercise, upside down, at the end of the chapter or of the book, the teacher's edition, the checks, exercises answered on screen in HTML and EPUB, limits for a test, and results sent to an LMS in a SCORM package
 
-*Generated from [`docs/exercises-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/exercises-en.mdx) (updated 2026-10-25). Read it on [postext.dev](https://postext.dev/en/docs/exercises), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/exercises-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/exercises-en.mdx) (updated 2026-10-25). Read it on [postext.dev](https://postext.dev/en/docs/exercises), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -102,7 +102,7 @@ True or false?
 :::
 ```
 
-Each statement is numbered and ends with the two answers at the end of the line, each with a box: T □ F □. A ticked item is true. The letters follow the language: T/F in English, V/F in Spanish, Catalan, French, Italian and Portuguese, R/F in German, √/× in Chinese, ○/× in Japanese, صح/خطأ in Arabic. A style can print one blank to write the answer on instead (`trueFalse.look: 'bracket'`).
+Each statement is numbered and ends with the two answers at the end of the line, each with a box: T □ F □. A ticked item is true. The letters follow the language: T/F in English, V/F in Spanish, Catalan, French, Italian and Portuguese, R/F in German, √/× in Chinese, ○/× in Japanese, صح/خطأ in Arabic, Σ/Λ in Greek, В/Н in Russian. A style can print one blank to write the answer on instead (`trueFalse.look: 'bracket'`).
 
 ### Gaps and word banks
 

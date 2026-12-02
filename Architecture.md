@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-16). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-16). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

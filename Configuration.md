@@ -2,7 +2,7 @@
 
 > What a Postext configuration is, and where each group of settings is explained in the twenty pages of the reference
 
-*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -47,7 +47,7 @@ The reference is split into twenty pages. Each group below is one page, followed
 **[Hyphenation and language](Configuration-Hyphenation-and-Language)**
 
 - [Hyphenation](Configuration-Hyphenation-and-Language#hyphenation) — hyphenation patterns, words kept whole, ragged text.
-- [Document language](Configuration-Hyphenation-and-Language#document-language) — the top-level `locale`, which sets the hyphenation fallback, the built-in resource types, the continuation strings of tables and split callouts, and the language tagged in an accessible PDF; the [digits](Configuration-Hyphenation-and-Language#document-digits) (`numerals`) and the [text direction](Configuration-Hyphenation-and-Language#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout).
+- [Document language](Configuration-Hyphenation-and-Language#document-language) — the top-level `locale`, which sets the hyphenation fallback, the built-in resource types, the continuation strings of tables and split callouts, and the language tagged in an accessible PDF; the [digits](Configuration-Hyphenation-and-Language#document-digits) (`numerals`) and the [text direction](Configuration-Hyphenation-and-Language#text-direction) (`direction`) it implies; and the [languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](Arabic-Layout), and the one to Russian and the other Cyrillic languages [Cyrillic layout](Cyrillic-Layout).
 - [Languages and scripts](Configuration-Hyphenation-and-Language#languages-and-scripts) — the writing systems Postext sets, and the pages that explain each.
 - [Arabic text](Configuration-Hyphenation-and-Language#arabic-text) — shaping, kashida, vowel marks and digits of Arabic text.
 

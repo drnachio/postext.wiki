@@ -2,7 +2,7 @@
 
 > The ::: directives: containers, columns, paper, page breaks, numbering, space, verse, contents and index, line breaks, and the markup of comic pages
 
-*Generated from [`docs/document-format-directives-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-directives-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/document-format-directives), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-directives-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-directives-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/document-format-directives), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

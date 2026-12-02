@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-26). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-html-folio-epub-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-html-folio-epub-en.mdx) (updated 2026-10-26). Read it on [postext.dev](https://postext.dev/en/docs/configuration-html-folio-epub), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Integrating the HTML viewer
 

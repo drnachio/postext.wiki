@@ -19,6 +19,7 @@
 - [[Chinese Layout|Chinese-Layout]]
 - [[Arabic Layout|Arabic-Layout]]
 - [[Japanese Layout|Japanese-Layout]]
+- [[Cyrillic Layout|Cyrillic-Layout]]
 - [[Comics]]
 - [[Music Notation|Music-Notation]]
 - [[Exercises]]

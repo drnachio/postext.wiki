@@ -2,7 +2,7 @@
 
 > The two ways to bring an InDesign book into Postext, the IDML importer that copies what the document holds and the agent skill that works out its layout rules, when to use each, and how the IDML exporter hands a book back to InDesign
 
-*Generated from [`docs/indesign-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/indesign-en.mdx) (updated 2026-11-14). Read it on [postext.dev](https://postext.dev/en/docs/indesign), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/indesign-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/indesign-en.mdx) (updated 2026-11-14). Read it on [postext.dev](https://postext.dev/en/docs/indesign), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

@@ -2,7 +2,7 @@
 
 > How to move a book that keeps the text of its pages in heading styles to page templates and Markdown, either with the Sandbox assistant Move the text to the Markdown or by hand, what to check afterwards, and how to replace lines baked into a picture with connectors and one-off frames with grids and modules
 
-*Generated from [`docs/migrating-to-composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/migrating-to-composed-pages-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/migrating-to-composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/migrating-to-composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/migrating-to-composed-pages-en.mdx) (updated 2026-10-20). Read it on [postext.dev](https://postext.dev/en/docs/migrating-to-composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

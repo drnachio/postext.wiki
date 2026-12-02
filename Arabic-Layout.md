@@ -2,7 +2,7 @@
 
 > How Postext sets Arabic: text direction and the bidirectional algorithm, right-bound books, joined words that are never cut or spaced, kashida justification, vowel marks, emphasis, digits and numeral styles, ordinal words, footnotes, classical verse, contents, index, citations and fonts
 
-*Generated from [`docs/arabic-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/arabic-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/arabic-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/arabic-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/arabic-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/arabic-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

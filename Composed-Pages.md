@@ -2,7 +2,7 @@
 
 > How to write a composed page in Markdown: the page fence, opened with four colons, that chooses the template; frames and the slot attribute, which share content out among its frames; repeated slots and modules; and warnings for content that does not match the template or covers another frame
 
-*Generated from [`docs/composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-pages-en.mdx) (updated 2026-10-21). Read it on [postext.dev](https://postext.dev/en/docs/composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/composed-pages-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/composed-pages-en.mdx) (updated 2026-10-21). Read it on [postext.dev](https://postext.dev/en/docs/composed-pages), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -472,7 +472,7 @@ A magazine story that outruns its pages jumps to a page further on, past other s
 
 | Value | Mark |
 | --- | --- |
-| unset | The continuation words of the frame's style (`continuesMarker` of its callout style), which follow the document's language: «Continued» in English, «Continúa» in Spanish, «Continua» in Catalan, Italian and Portuguese, «À suivre» in French, «Wird fortgesetzt» in German, «接下页» in Chinese, «次ページへ続く» in Japanese, «يتبع» in Arabic. They are the words split tables and split boxes use. |
+| unset | The continuation words of the frame's style (`continuesMarker` of its callout style), which follow the document's language: «Continued» in English, «Continúa» in Spanish, «Continua» in Catalan, Italian and Portuguese, «À suivre» in French, «Wird fortgesetzt» in German, «接下页» in Chinese, «次ページへ続く» in Japanese, «يتبع» in Arabic, «Συνεχίζεται» in Greek, «Продолжение на след. стр.» in Russian. Split tables use them. |
 | a string | Those words: `"sigue en la página siguiente"`. `{page}` in them is the number of the page where the rest continues, as printed: `"Continued on page {page}"`. |
 | `false` | No mark; the piece holds a line more. |
 

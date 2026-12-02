@@ -2,7 +2,7 @@
 
 > Footnotes, cross-references and anchors, citations and the bibliography, and the marks of the back-of-book index
 
-*Generated from [`docs/document-format-notes-references-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-notes-references-en.mdx) (updated 2026-10-31). Read it on [postext.dev](https://postext.dev/en/docs/document-format-notes-references), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/document-format-notes-references-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/document-format-notes-references-en.mdx) (updated 2026-10-31). Read it on [postext.dev](https://postext.dev/en/docs/document-format-notes-references), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -141,6 +141,7 @@ The style decides what a citation and an entry say. The bundled styles are liste
 | `iso690-author-date-en`, `iso690-author-date-es` | ISO 690 | author-date |
 | `china-national-standard-gb-t-7714-2025-author-date` | GB/T 7714—2025 著者-出版年 | author-date |
 | `china-national-standard-gb-t-7714-2015-author-date` | GB/T 7714—2015 著者-出版年 | author-date |
+| `gost-r-7-0-5-2008` | ГОСТ Р 7.0.5—2008 (автор-год) | author-date |
 | `modern-language-association` | MLA 9 | author-page |
 | `ieee` | IEEE | numbered |
 | `elsevier-vancouver` | Vancouver | numbered |
@@ -150,6 +151,7 @@ The style decides what a citation and an entry say. The bundled styles are liste
 | `china-national-standard-gb-t-7714-2025-numeric` | GB/T 7714—2025 顺序编码 | numbered |
 | `china-national-standard-gb-t-7714-2015-numeric` | GB/T 7714—2015 顺序编码 | numbered |
 | `sist02` | SIST 02 参照文献の書き方 | numbered |
+| `gost-r-7-0-5-2008-numeric` | ГОСТ Р 7.0.5—2008 (по порядку ссылок) | numbered |
 | `chicago-notes-bibliography` | Chicago (notes) | notes |
 | `oscola` | OSCOLA | notes |
 | `china-national-standard-gb-t-7714-2025-note` | GB/T 7714—2025 注释 | notes |

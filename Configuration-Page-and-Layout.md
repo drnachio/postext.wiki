@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-page-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-page-layout-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-page-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-page-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-page-layout-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-page-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Page
 
@@ -68,13 +68,19 @@ A comic book read right to left is bound on the right too: `'auto'` gives the ri
 | `'berliner'` | 315 mm | 470 mm | Berliner newspapers |
 | `'tabloid'` | 280 mm | 430 mm | Tabloid newspapers |
 | `'compact'` | 297 mm | 420 mm | Compact newspapers (a broadsheet folded in half) |
+| `'70x90/32'` | 107 mm | 165 mm | Pocket books (sheet 70 × 90 cm, 32 leaves) |
+| `'84x108/32'` | 130 mm | 200 mm | Novels |
+| `'60x90/16'` | 145 mm | 215 mm | Textbooks, essays |
+| `'70x108/16'` | 170 mm | 260 mm | Reference books |
+| `'84x108/16'` | 205 mm | 260 mm | Illustrated books, magazines |
+| `'60x84/8'` | 205 mm | 290 mm | Albums, magazines |
 
 > **Figure: Page size presets**
 > The four built-in page size presets drawn to scale: pocket 11×17, paperback 12×19, textbook 17×24 and near-A4 21×28 cm.
 >
 > *The presets drawn to scale.*
 
-The four newspaper formats are new in postext 1.18 and are left out of the drawing: a broadsheet page has almost four times the area of a 21 × 28 one. They are usually set with the [`'multiple'` layout](#layout-types); six columns are common on a broadsheet and five on a tabloid.
+The six sheet formats of Russian-language printing (since postext 1.100) give the trimmed page of GOST 5773; they are left out of the drawing, and so are the four newspaper formats, new in postext 1.18: a broadsheet page has almost four times the area of a 21 × 28 one. The newspapers are usually set with the [`'multiple'` layout](#layout-types); six columns are common on a broadsheet and five on a tabloid.
 
 ### Baseline grid
 
@@ -157,12 +163,16 @@ Three settings choose a numbering format, and each grew its own spelling: page l
 | Arabic letters, alphabetical order | أ, ب, ت, ث … ي, أأ | `hijai`, `arabic-alpha`, `arabic-alphabetic`, `أبتث` |
 | Abjad numerals | ا, ب … يا (11), غتمو (1446) | `arabic-abjad` |
 | Abjad numerals, Maghrebi values | ص (60), ض (90), ش (1000) | `arabic-abjad-maghrebi`, `maghrebi-abjad` |
+| Cyrillic letters | а, б, в… я, аа | `lower-russian`, `lower-ukrainian`, `lower-belorussian`, `lower-bulgarian`, `lower-serbian`, `lower-macedonian`; `а`, that of the document's language |
+| Cyrillic capitals | А, Б, В… Я, АА | `upper-russian`, `upper-ukrainian`, `upper-belorussian`, `upper-bulgarian`, `upper-serbian`, `upper-macedonian`; `А` |
 
 The East Asian styles keep their [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) names in all three settings. The informal Chinese numerals write 十 for 10 to 19 without a leading 一 (十二, but 一百一十), one 零 for a run of zeros inside the number (一百零一, 一千零五十), and 万 or 萬 for ten thousand, 亿 or 億 for a hundred million (一万零一十). Only `cjk-decimal` uses 〇, digit by digit, the way years are written (二〇二六, GB/T 15835—2011). The stems stop at 10, the branches at 12 and the circled digits at 50; past them the number prints in digits. `一` and `壹` follow the script of the document's `locale`: Traditional for `zh-Hant`, `zh-TW` or `zh-HK`, Simplified otherwise. Some older editions write 101 as 一百一 with no 零; Postext does not print that form.
 
 The Japanese styles (since postext 1.16) follow CSS Counter Styles too. `japanese-informal` writes 十 without a leading 一 and no 零 for an empty place (百一, 千十), and `japanese-formal` the 大字 壱 弐 参 拾 百 阡 with 壱 kept before each unit (壱拾, 壱百). CSS stops both at 9 999; Postext goes on in groups of four digits with 万 億 兆 (formal 萬 億 兆), each group keeping its 一 before a unit: 一万一 is 10 001, 一億一万 100 010 000. In a Japanese document (`ja`, `ja-JP`…) `一` means `japanese-informal`, so `第{1:一}章` prints 第百一章 there and 第一百零一章 in a Chinese one; `壹` stays the Chinese formal numerals. The kana series are the CSS lists: 48 kana in gojūon order (ゐ and ゑ included) and 47 in the order of the iroha poem; past the last they go on with two kana (ああ, いい), and they have no zero, so an item numbered 0 prints `0`. Positional kanji digits (二〇二六), the form of years and folios, are `cjk-decimal`.
 
 The Arabic styles keep the CSS names where CSS has one (`arabic-indic`, `persian`; `urdu` and `maghrebi-abjad` from the W3C *Ready-made Counter Styles* are read as `persian` and `arabic-abjad-maghrebi`). `arabic` keeps its old meaning, the European digits. `arabic-abjad` writes the additive abjad numerals of Classical Arabic and manuscript foliation, highest value first: 11 is يا, 1446 غتمو, and the thousands count goes before غ (2000 بغ, 1002 غب); past 999 999 the number prints in digits. The W3C note uses the name for a 28-letter series where 11 is ك; Postext calls that series `abjad`, the lettering of list items in abjad order (أ، ب، ج، د، هـ), and `hijai` the alphabetical order (أ، ب، ت، ث). Both write the first letter with its hamza (أ), and a heh that would stand alone as هـ, with a tatweel, so neither is read as the digits ١ and ٥; past 28 they double, as `lower-alpha` does (أأ, أب). The Maghrebi values follow the mnemonic صعفض قرست ثخذ ظغش (ص 60, ض 90); the W3C list swaps ص and ض. A single أ cannot tell the two letter series apart, so their tokens are their first four letters: `{1:أبجد}`, `{1:أبتث}`. A document's own digits are set with [`numerals`](Configuration-Hyphenation-and-Language#document-digits).
+
+The Cyrillic series (since postext 1.100) are those of the W3C *Ready-made Counter Styles*, each without the letters its lists leave out (Russian ё, й, ъ, ы, ь). The letters `а` and `А` as a token are Cyrillic, not the Latin `a` and `A`.
 
 The other spellings are for configurations that nothing type-checks: JSON presets and plain JavaScript. The TypeScript types still name only each setting's own spelling — the one the Sandbox writes and the resolved configuration (`doc.config`) holds, the East Asian names included — so a typed `PostextConfig` keeps to it, and another spelling needs a cast.
 

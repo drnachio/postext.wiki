@@ -2,7 +2,7 @@
 
 > A book's print versions, each with its binding, ISBN and spine; binding and paper profiles from the printer; the cover sheet with its flaps, jacket, case and endpapers; the cover's design and finishes; its Markdown text; and the cover from the Sandbox, the command line and code
 
-*Generated from [`docs/print-covers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/print-covers-en.mdx) (updated 2026-11-23). Read it on [postext.dev](https://postext.dev/en/docs/print-covers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/print-covers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/print-covers-en.mdx) (updated 2026-11-23). Read it on [postext.dev](https://postext.dev/en/docs/print-covers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -17,6 +17,8 @@ The pages of a book are one thing and the sheet that wraps them is another. The 
 - **The cover's text**: a Markdown document with one block per panel. The front and the spine that it leaves empty take the title, subtitle and author from the book's metadata on every build, so a corrected title reaches the cover without copying it.
 
 From these three, the cover is laid out by the same engine as the pages, and the PDF goes to the printer with the sheet's bleed and fold marks.
+
+> [Print covers from the book: the spine from the pages, case, jacket and endpapers, with Postext](https://youtu.be/FFNnaWQPUVY) · 4:21
 
 ## A cover, step by step
 
@@ -65,7 +67,7 @@ Each version names its binding by a profile's id, or carries the profile itself.
 - `caseMaterial`: on a case, `printed` (the cover printed and laminated over the boards, the default) or `cloth` (stamped, usually under a jacket).
 - `overrides`: measures in mm this version sets for itself over its profile's, when the printer asks for a different joint on this one book.
 - `spineOverride`: the spine in mm as the printer gives it, in place of the calculated one.
-- `spineText`: how the spine is lettered: `direction` falling (`topToBottom`, as ISO 6357 has it and the default, read the right way up when the book lies face up) or rising (`bottomToTop`, the older Spanish way), and `minSpine`, the narrowest spine that takes text (6 mm by default). Falling is the default since postext 1.93; in 1.92 an unset direction rose, so a book made then that should keep its rising spine names `bottomToTop`.
+- `spineText`: how the spine is lettered: `direction` falling (`topToBottom`, as ISO 6357 has it and the default, read the right way up when the book lies face up) or rising (`bottomToTop`, the older Spanish way, and the default of a book in a language written in Cyrillic, since postext 1.100), and `minSpine`, the narrowest spine that takes text (6 mm by default). Falling is the default since postext 1.93; in 1.92 an unset direction rose, so a book made then that should keep its rising spine names `bottomToTop`.
 
 `production.collection` names the collection or multi-volume work the book belongs to:
 

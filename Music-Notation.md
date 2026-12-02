@@ -2,7 +2,7 @@
 
 > How Postext sets music in a book: notation written as text in ABC, MusicXML, MEI or Humdrum, engraved at the width of the column, broken into systems that run on over columns and pages, numbered music examples as resources, the score style, the outputs, and how a music publisher brings its scores in
 
-*Generated from [`docs/music-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/music-en.mdx) (updated 2026-10-22). Read it on [postext.dev](https://postext.dev/en/docs/music), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/music-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/music-en.mdx) (updated 2026-10-22). Read it on [postext.dev](https://postext.dev/en/docs/music), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

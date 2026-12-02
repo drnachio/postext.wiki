@@ -2,7 +2,7 @@
 
 > How Postext sets Chinese, horizontally and vertically: regions, line breaking, punctuation widths, justification between characters, the character grid, right-bound books, upright numbers, marks, ruby, warichu, Chinese numerals and fonts
 
-*Generated from [`docs/chinese-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/chinese-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/chinese-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/chinese-layout-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/chinese-layout-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/chinese-layout), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
