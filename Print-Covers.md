@@ -199,6 +199,7 @@ cover: {
 - `zones`: a ground per zone, over the sheet's ground and its picture.
 - `verticalAlign`: where each zone's text sits in it: `top` (the default), `middle` or `bottom`. The spine's text is always centred across it.
 - `barcodeMagnification`: the barcode's size against the nominal one, from 0.8 to 2 (default 1). Below 0.8 it is set at 0.8 and the check says so.
+- `barcode`: where the barcode stands: `zone` (default `back`), `edge`, the point of the zone's safe area its own same point is pinned to (default `bottom-right`, the corner by the spine and the foot), and `x`, `y` to move it from there, mm. `{ edge: 'bottom-left', y: -30 }` sets it by the fore-edge, 30 mm above the foot, on any format. On a right-bound book the edges are read as the sheet lies: its back stands right of the spine, so the corner by the spine is `bottom-left`. A place that runs past the zone's safe area is kept, and the check says so.
 - `mirrorMargin`: the mirrored bleed (below).
 
 ### Elements, effects and logos
@@ -445,6 +446,7 @@ Building a cover reports what it could not do as asked. The Sandbox shows them i
 | `coverMirrorSkipped`, `coverMirrorCapped` | The mirrored bleed left out pictures it could not read, or stopped short of the sheet's edge. |
 | `coverClipSkipped` | Pictures cut to an outline were drawn whole. |
 | `coverBarcodeSize` | The barcode was asked under 80 % and is set at 80 %. |
+| `coverBarcodeOutside` | The barcode runs past its zone's safe area (`cover.barcode`): it may be trimmed or fall on a fold. It stays where it was placed. |
 | `coverVersionMissing`, `coverSheetMissing` | The book has no such version, or the version no such sheet. |
 
 The configuration checks also read `production` and `cover` like any other setting: an unknown key, a value of the wrong kind or an ISBN that does not read is reported with its path. Each design of `cover.sheets` is read like the cover's own, and so are a sheet name that is not one of the six, a catalogue element's `columns`, `first` and `last` that are not whole numbers from 1, a negative `gap`, and a `collection.volume` that names no title of the catalogue.
@@ -466,7 +468,7 @@ The **Cover** panel, in the sidebar, holds the print versions and their cover:
 
 While the Cover panel is open, the Canvas view shows the sheet in place of the pages: opening the panel selects the Canvas, and choosing another view (PDF, Folio, HTML, EPUB) closes the panel and goes back to the book.
 
-The Design panel's **Cover design** group holds the grounds, the picture, the zones' text alignment, the barcode size and the mirrored bleed. Every change in the Cover panel is a step of the undo history.
+The Design panel's **Cover design** group holds the grounds, the picture, the zones' text alignment, the barcode's size and place (zone, point, across, down) and the mirrored bleed. Every change in the Cover panel is a step of the undo history.
 
 Pictures for a cover often come as print files. The Resources panel reads a PDF, or an Illustrator file saved with PDF compatibility, as one picture per page at 300 ppi on a clear background, and TIFF and PSD files at their full size. An EPS file is not read: the panel asks for it saved as PDF.
 
