@@ -66,6 +66,7 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 ## Using it from code
 
 - [[Programmatic Usage|Programmatic-Usage]] — `buildDocument`, warnings, fonts and workers; then [PDF files](Programmatic-Usage-PDF), [the HTML viewer, Folio, EPUB and SCORM](Programmatic-Usage-HTML-Folio-and-EPUB) and [`.postext` bundles](Programmatic-Usage-Bundles).
+- [[Integration]] — for content systems that show Postext pages: [text on the page](Integration-Text-on-the-Page), [anchors and edits](Integration-Anchors-and-Edits), [annotation marks](Integration-Annotation-Marks) and [the page viewer](Integration-Page-Viewer).
 - [[API Reference|API-Reference]] — the public entry points of every package.
 - [[Packages]] — what each package does and how they are released.
 
@@ -81,4 +82,4 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 
 ## About this wiki
 
-The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Document Format and its pages, Justification, Chinese, Japanese, Arabic and Cyrillic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, Special inks and die-cuts, Print covers, InDesign, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).
+The doc pages (Introduction, Architecture, Configuration and its pages, Programmatic Usage and its pages, Integration and its pages, Document Format and its pages, Justification, Chinese, Japanese, Arabic and Cyrillic layout, Comics, Music Notation, Exercises, Composed Pages, Sandbox and its pages, Special inks and die-cuts, Print covers, InDesign, Agent Skill, Command Line, WebMCP, Contributing) are generated from the English MDX in [`docs/`](https://github.com/drnachio/postext/tree/develop/docs) by `apps/web/scripts/wiki/sync.ts`. Edit the MDX, then run the script (see [Development Setup](Development-Setup#updating-the-wiki)). The other pages are written here by hand. The illustrated, multilingual version of the docs is at [postext.dev/en/docs](https://postext.dev/en/docs).

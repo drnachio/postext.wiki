@@ -1,6 +1,6 @@
 # Features
 
-What Postext does today (`postext` 1.101), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
+What Postext does today (`postext` 1.103), area by area, with a link to the page that explains each part. The packages named here are described in [[Packages]].
 
 ---
 
@@ -119,10 +119,11 @@ What Postext does today (`postext` 1.101), area by area, with a link to the page
 ## Tools around the engine
 
 - **Sandbox** at [postext.dev/en/sandbox](https://postext.dev/en/sandbox): a library of books, a markdown editor with source ↔ preview sync and find and replace over a chapter or the whole book, a Design panel for every setting (the general settings, one language's override or a chapter style, chosen in one row at its top) with an overview in groups, a page format gallery, margins and gutter dragged on the spread, the heading levels as a type ladder and read-backs of the body text (measure, leading, lines per page), a Designs page to try, save and share designs, a Resources panel, Canvas, PDF, Folio, HTML and EPUB previews, Word, InDesign and SCORM exports, a Checks panel, permalinks to any page, and a phone layout. → [[Sandbox]], [Find and replace](Sandbox#find-and-replace)
-- **Cookbook**: 210 complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
+- **Cookbook**: 222 complete recipes, each a real publication set with Postext, with the code, the pages and the pitfalls, and twelve for developers who build a content system on Postext. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
 - **Showcase books** in the Sandbox: magazines, textbooks, literary editions, an exhibition catalogue, a classic Chinese novel, Sōseki's *Kokoro* in Japanese (vertical), *One Thousand and One Nights* in Arabic and a *Pepper&Carrot* episode lettered in twelve languages. → [[Cookbook and Showcase|Cookbook-and-Showcase]]
 - **The built-in guide**: a book about Postext set with Postext that covers every feature, in every language of the site and squared page by page in each edition: Chinese and Japanese vertical, Arabic right to left.
 - **Agent skill** `postext-port`: teaches a coding agent to turn an existing publication (PDF, Word, EPUB, InDesign, LaTeX…) into a Postext project. → [[Agent Skill|Agent-Skill]]
+- **Integration** for content systems: where a Markdown range is painted on the pages and what lies under a point (`postext/geometry`), anchors that keep a comment on its words through revisions and annotation marks drawn on the pages (`postext/annotate`), and `postext-viewer`, an embeddable page viewer. The workflow (roles, comments, decisions) stays in the host. → [[Integration]]
 - **Command line** `postext`: one self-contained executable per system that writes PDF, HTML, EPUB, page images, Word and InDesign from a bundle or a folder, imports Word and InDesign documents, writes design files and sets a book in another's design (`--design`), with JSON reports for scripts and agents. Installed with Homebrew, Scoop or `npx postext-cli`, or downloaded from the release. → [[Command Line|Command-Line]]
 - **Python** `postext` on PyPI (`pip install postext`): every command of the command line as a function that returns its report. → [Python](Command-Line#python)
 - **Website** in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese, Arabic, Greek and Russian, built to WCAG 2.2 AAA, with Markdown versions of every page for agents (`llms.txt`), the docs' videos in the language of each page, and 64 WebMCP tools for an agent in the browser. → [[WebMCP]]

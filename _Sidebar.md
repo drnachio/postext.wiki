@@ -64,6 +64,11 @@
   - [[PDF files|Programmatic-Usage-PDF]]
   - [[HTML viewer, Folio, EPUB and SCORM|Programmatic-Usage-HTML-Folio-and-EPUB]]
   - [[.postext bundles|Programmatic-Usage-Bundles]]
+- [[Integration]]
+  - [[Text on the page|Integration-Text-on-the-Page]]
+  - [[Anchors and edits|Integration-Anchors-and-Edits]]
+  - [[Annotation marks|Integration-Annotation-Marks]]
+  - [[The page viewer|Integration-Page-Viewer]]
 - [[API Reference|API-Reference]]
 - [[Packages]]
 

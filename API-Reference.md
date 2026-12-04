@@ -134,6 +134,23 @@ The helpers a page-faithful writer outside the engine shares with it: the styles
 
 ---
 
+## `postext/geometry`
+
+| Export | Description |
+|---|---|
+| `rangeRects(doc, range, options?)` | The rectangles (and quads) a Markdown range covers on the pages. Also on the main entry. |
+| `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt` | The caret at an offset, the offset, word or block under a point. Also on the main entry. |
+| `sourceToPlainIndex`, `pixelToSourceOffset`, `bandLineBoxes`, … | The pieces they are built from, for a host that paints its own caret or selection. |
+
+## `postext/annotate`
+
+| Export | Description |
+|---|---|
+| `textAnchor(markdown, range, options?)`, `resolveAnchor(markdown, anchor)` | Anchors that find their words again in a later revision: `exact`, `moved`, `ambiguous` or `orphaned`. |
+| `applyEdits(markdown, edits, anchors?)`, `mapOffset(map, offset)` | Write edits into the Markdown and carry the other anchors and offsets along. |
+| `layoutAnnotations(doc, annotations, options?)` | Highlight, underline, strike, replace, insert, note and box marks laid out on the pages. |
+| `paintAnnotations`, `annotationsSvg`, `annotationAt` | Paint them on a canvas or as SVG, and find the marks under a point. |
+
 ## `postext-pdf`
 
 | Export | Description |
@@ -181,6 +198,13 @@ See [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
 | `createFolioFromDocument(container, doc, options?)` | A 3D book from a laid-out document. |
 | `createFolio(container, options)` | A 3D book from page images or canvases. |
 | `PageFlipper`, `FlatPageFlipper`, `spreadsOf`, `paperSpec`, `FOLIO_CSS` | The pieces underneath. |
+
+## `postext-viewer`
+
+| Export | Description |
+|---|---|
+| `createViewer(container, options)` | An embeddable page viewer: zoom, navigation, selection as Markdown ranges, events, annotation marks and host layers. |
+| `postext-viewer/react` → `PostextViewer` | The same as a React component. |
 
 ## `postext-citeproc`
 

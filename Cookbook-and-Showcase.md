@@ -6,22 +6,23 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 187 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 222 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
 
 A recipe page shows:
 
 - the captured pages, and the PDF where the recipe makes one;
 - the whole program (a CodePen that imports Postext from esm.sh), with Copy, Open in CodePen and a `.html` download;
 - a write-up of the method, with excerpts of the real code, and the pitfalls;
-- a link that opens the recipe in the Sandbox.
+- a link that opens the recipe in the Sandbox (a developer recipe, whose subject is the integration API, has none: its card is a screenshot of the pen).
 
-Recipes are grouped in twelve chapters in three parts:
+Recipes are grouped in thirteen chapters in four parts:
 
 | Part | Chapters |
 |---|---|
 | I · The page | Page & grid · Type & text · Headings & openers |
 | II · The book | Running heads & folios · Book structure · Boxes & notes · Figures & images · Tables |
 | III · In practice | Complete publications · Output & integration · Comics & manga · Textbooks |
+| IV · For developers | CMS integration |
 
 They can be filtered by feature, genre, level and output, and every recipe is also available as Markdown for agents (`/en/cookbook/<slug>.md`, listed in `llms.txt`). Write-ups are in every language of the site (English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Chinese, Japanese, Arabic, Greek and Russian); a recipe's sample book may hold several editions, and some recipes set a book in one language or script only.
 

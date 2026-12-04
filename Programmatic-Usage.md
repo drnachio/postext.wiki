@@ -468,9 +468,13 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** is the quality report the Sandbox shows before an import: the styles in use, how many paragraphs are styled, and findings such as `directFormatting`, `manualHeadings` and `typedNumbering`, each with a count and examples.
 - **`wordStyleTracking(word, template, config)`** and **`applyStyleTracking(config, tracking)`** carry the character spacing of Word's styles onto the styles of the configuration that set none.
 
+### `postext/review`
+
+Language defaults and box-style merges: [WebMCP › postext/review](WebMCP#reviews-a-person-accepts-postextreview) (postext 1.102).
+
 ### InDesign packages (`postext-idml`)
 
-The `postext-idml` package writes the laid-out pages as an InDesign Markup package (`.idml`), for a designer to finish the book in InDesign, and reads an `.idml` into a Postext book. Like the page facsimile for Word, the export is built on the page display list, without a DOM. The command line's `idml` is built on it (see [Command line › idml](Command-Line#idml)). It is a package of its own since postext 1.76 (`npm install postext-idml`; on JSR, `@postext/idml`); from 1.71 to 1.75 the export was the `postext/idml` subpath, which 1.76 no longer has.
+The `postext-idml` package writes the laid-out pages as an InDesign Markup package (`.idml`), for a designer to finish the book in InDesign, and reads an `.idml` into a Postext book. Like Word's page facsimile, the export is built on the page display list, without a DOM. The command line's `idml` is built on it (see [Command line › idml](Command-Line#idml)). It is a package of its own since postext 1.76 (`npm install postext-idml`; on JSR, `@postext/idml`); 1.71–1.75 had it as the `postext/idml` subpath.
 
 ```ts
 import { buildDocument } from 'postext';
