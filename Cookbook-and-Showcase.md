@@ -6,7 +6,7 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 222 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 229 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
 
 A recipe page shows:
 

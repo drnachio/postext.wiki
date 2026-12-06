@@ -30,7 +30,7 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ## The kinds
 
 | Kind | Drawn as | Uses |
-|---|---|---|
+| --- | --- | --- |
 | `highlight` | A translucent fill over each piece of the range (35 %, `highlightOpacity`). | `color` |
 | `underline` | A line under the baseline; on a vertical page, a sideline on the right of the column. | `color` |
 | `strike` | A line through the middle of the letters. | `color` |

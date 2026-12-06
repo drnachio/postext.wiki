@@ -41,7 +41,7 @@ lines gives two pieces, across a page break two pieces on two pages. Each
 piece has:
 
 | Field | What it is |
-|---|---|
+| --- | --- |
 | `pageIndex` | The page it is on. |
 | `blockId` | The block it is in (a paragraph, a heading, a table cell's block, a balloon). |
 | `rect` | Its axis-aligned bounds on the sheet: enough for a highlight on an upright page. |

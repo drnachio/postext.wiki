@@ -69,6 +69,8 @@
   - [[Anchors and edits|Integration-Anchors-and-Edits]]
   - [[Annotation marks|Integration-Annotation-Marks]]
   - [[The page viewer|Integration-Page-Viewer]]
+  - [[Reading apps|Integration-Reading-Apps]]
+  - [[Editing on the page|Integration-Editing-on-the-Page]]
 - [[API Reference|API-Reference]]
 - [[Packages]]
 

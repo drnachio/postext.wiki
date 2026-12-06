@@ -65,7 +65,7 @@ When the text is nowhere, the answer is `orphaned`.
 What to do with each answer is the host's choice. Common ones:
 
 | Status | A typical host |
-|---|---|
+| --- | --- |
 | `exact` | Shows the comment. |
 | `moved` | Shows it at the new range and stores the new anchor (`textAnchor(newMarkdown, found)`). |
 | `ambiguous` | Lists it as "needs a place" with the candidates highlighted. |

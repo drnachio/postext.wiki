@@ -4,17 +4,17 @@ Postext is published as nine npm packages that share one layout, plus a Python p
 
 | Package | Version | JSR | What it does |
 |---|---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.103 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.103 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF, with form fields, spot colours and a print check of a finished file. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.89 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3, fixed layout or reflowable. |
-| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.41 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.92 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.103 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
-| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 0.28 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or a zipped InDesign package as a Postext book. |
-| [`postext-viewer`](https://www.npmjs.com/package/postext-viewer) | 0.1 | [`@postext/viewer`](https://jsr.io/@postext/viewer) | An embeddable page viewer for content systems: pages, zoom, selection as Markdown ranges, annotation marks and host layers, with a React component. |
-| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.102 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew and in Scoop). |
-| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.102 | — | The command line as a Python library: `pip install postext`. |
-| [`postext`](https://crates.io/crates/postext) (crates.io) | 1.102 | — | The command line as a Rust crate: `cargo add postext`. |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.107 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.107 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF, with form fields, spot colours and a print check of a finished file. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.93 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3, fixed layout or reflowable. |
+| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.45 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.96 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.107 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
+| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 0.32 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or a zipped InDesign package as a Postext book. |
+| [`postext-viewer`](https://www.npmjs.com/package/postext-viewer) | 0.5 | [`@postext/viewer`](https://jsr.io/@postext/viewer) | An embeddable page viewer for content systems: pages in a scroll or facing, zoom, selection as Markdown ranges, annotation marks and host layers, writing on the page and a page editor, with React components. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.107 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew and in Scoop). |
+| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.107 | — | The command line as a Python library: `pip install postext`. |
+| [`postext`](https://crates.io/crates/postext) (crates.io) | 1.107 | — | The command line as a Rust crate: `cargo add postext`. |
 | `postext-sandbox` | — | — | The Sandbox editor as a React component (used by postext.dev, not published). |
 | `@postext/typescript-config` | — | — | Shared TypeScript settings (internal). |
 
@@ -102,14 +102,18 @@ Dependency: `fflate`. Peer: `postext`. Before 1.76 the export was the `postext/i
 
 ## `postext-viewer`
 
-An embeddable viewer for a content system that shows Postext pages: a vertical track of pages with zoom (a number, `fit-width` or `fit-page`), navigation, a selection made on the page and reported as a Markdown range with its text, click and hover events with the offset under the pointer, annotation marks from `postext/annotate`, and layers the host draws or mounts its own elements in, over each page. Keyboard and screen readers are supported. It has no editing and no workflow: roles, comments and decisions stay in the host.
+An embeddable viewer for a content system that shows Postext pages: a vertical track of pages with zoom (a number, `fit-width` or `fit-page`), navigation, a selection made on the page and reported as a Markdown range with its text, click and hover events with the offset under the pointer, annotation marks from `postext/annotate`, and layers the host draws or mounts its own elements in, over each page. Pages run down a scroll or sit two by two as facing pages. Keyboard and screen readers are supported. With `editable` the viewer has a caret and takes typing, input methods and the clipboard, and reports each edit as a range of the Markdown in its `edit` event; the host applies it and hands the new layout back. A host that stores Markdown can take the page editor, which does that with a layout worker and an undo history. It has no workflow: roles, comments and decisions stay in the host.
 
 | Entry | Contents |
 |---|---|
 | `postext-viewer` | `createViewer(container, options)`, which returns the viewer handle (`setDocument`, `setAnnotations`, `setSelection`, `goToPage`, `setZoom`, `revealAnnotation`, `pageToClient`, `clientToPage`, `on`, `destroy`, …). |
 | `postext-viewer/react` | `PostextViewer`, the same as a React component. |
+| `postext-viewer/markdown` | `applyEdit(markdown, edit)`, which writes an edit of the viewer into Markdown and returns the new text, the selection and a map of offsets; `escapeText`, `escapeLine`. |
+| `postext-viewer/editor` | `createPageEditor(element, options)`: a viewer, its layout worker and an undo history over one Markdown text. |
+| `postext-viewer/editor/react` | `PageEditor`, the same as a React component. |
+| `postext-viewer/styles.css` | The viewer's styles as a file, for a page whose content security policy forbids injected styles. |
 
-Peer: `postext` (and `react` for the component). Source: [`packages/postext-viewer`](https://github.com/drnachio/postext/tree/develop/packages/postext-viewer). Guide: [[Integration: the page viewer|Integration-Page-Viewer]].
+Peer: `postext` (and `react` for the component). Source: [`packages/postext-viewer`](https://github.com/drnachio/postext/tree/develop/packages/postext-viewer). Guides: [[Integration: the page viewer|Integration-Page-Viewer]] and [[Editing on the page|Integration-Editing-on-the-Page]].
 
 ## `postext-cli`
 

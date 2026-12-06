@@ -2,7 +2,7 @@
 
 > A book's print versions, each with its binding, ISBN and spine; binding and paper profiles from the printer; the cover sheet with its flaps, jacket, case and endpapers; the cover's design and finishes; its Markdown text; and the cover from the Sandbox, the command line and code
 
-*Generated from [`docs/print-covers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/print-covers-en.mdx) (updated 2026-11-23). Read it on [postext.dev](https://postext.dev/en/docs/print-covers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/print-covers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/print-covers-en.mdx) (updated 2026-12-04). Read it on [postext.dev](https://postext.dev/en/docs/print-covers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -427,6 +427,90 @@ A frame that names a sheet with `sheet` is laid out on that sheet only, and ther
 
 A book whose collection has no catalogue gets nothing in its place.
 
+## Print on demand
+
+Postext has built-in binding profiles for three print-on-demand platforms. Each one carries the platform's rules: how it measures the spine, the page counts it takes, where text may go, and on KDP the box for its barcode and the rules for the book's listing. A version that names one of these profiles has its cover set to the platform's template with no measures to copy:
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+| Profiles | Spine | Pages |
+| --- | --- | --- |
+| `kdp-paperback-white`, `-cream`, `-groundwood`, `-standard-color`, `-premium-color` | Pages × KDP's thickness per page (white 0.002252 in, cream 0.0025 in, groundwood 0.00235 in, standard colour 0.002252 in, premium colour 0.002347 in). | 24–828 on white and premium colour, 24–776 on cream, 24–812 on groundwood, 72–600 on standard colour. |
+| `kdp-hardcover-white`, `-cream`, `-premium-color` | Pages × the thickness per page, plus 4.8 mm for the boards. Each board is 5 mm wider and 6 mm taller than the trim, with 15 mm of wrap. | 75–550. |
+| `ingramspark-paperback-creme`, `-white`, `-white-70` | An estimate from the paper's pages per inch (444 creme, 512 white 50 lb, 377 white 70 lb): IngramSpark publishes no formula. | 18–1,050 on creme, 18–1,200 on white, 18–900 on white 70 lb. |
+| `ingramspark-hardcover-creme`, `-white`, `-white-70` | The same estimate plus the boards. | 18–840. |
+| `lulu-paperback` | Pages ÷ 444 + 0.06 in. | Any. |
+| `lulu-casewrap` | Lulu's table by page count, from 0.25 in up to 84 pages to 2.0625 in up to 800. | 24–800. |
+
+The values come from each platform's help pages, read in December 2026. Platforms change them now and then, and the platform's own template always wins. The page count is rounded up to an even number only, so no blank signature pages are added.
+
+The checks follow the platform's rules:
+
+- **Pages out of range**: a book with fewer or more pages than the profile takes (`accepts.pages`) gets `pagesOutOfRange`.
+- **No spine text on thin books**: KDP takes no spine text under 79 pages and IngramSpark none under 48 (`spineText.minPages`). The spine is left blank and the check `spineTextTooFewPages` says why. A version's own `spineText.minPages` goes over the profile's.
+- **An estimated spine**: on IngramSpark profiles the check `spineEstimated` gives the width used. Download the platform's template, and when its spine differs, write it in the version's `spineOverride`.
+
+### The barcode box
+
+KDP prints its own barcode in a white box on the back cover, 2 × 1.2 in, 0.25 in from the spine fold and from the foot (on a hardcover, 0.25 in from the hinge). The profile's `barcodeBox` holds it: `width`, `height`, `fromSpine` and `fromFoot`, in mm, measured from the back panel's spine edge and foot, so a right-to-left book has it on the other side. The version's `barcodeBy` says who fills it:
+
+- `'book'`: the book's own barcode, from the version's `isbn`, is set in the box. The default when the version has an ISBN.
+- `'printer'`: the box is left clear for the platform's barcode. The default without an ISBN.
+
+Either way, the back cover's text frame ends above the box, and anything the design places in it (a picture, a box, a logo, a text box) is reported as `coverBarcodeZoneBusy`, because the platform's white box would cover it.
+
+### Profile fields for a platform
+
+A book's own profile can take the same rules. They are optional, and a copy of a built-in profile keeps them:
+
+- `pageCaliper`: the thickness of one page, mm. When set, the spine is pages × this, and the book's paper is not used.
+- `spineTable`: the spine by page count, a list of `{ upToPages, mm }`. The first step that holds the page count is used, and the last one serves any count beyond it.
+- `spineEstimated`: the spine is an estimate, and the check says so.
+- `spineText`: `minPages` and `minSpine`, the platform's rule for spine lettering, under the version's own.
+- `accepts.pages`: `min` and `max` page counts, after rounding.
+- `barcodeBox`: the box above.
+- `measures.spineSafe`: how far text stays from the spine folds, when the platform gives a figure (KDP: 0.0625 in). Without it, the safe margin depends on the spine's width.
+- `measures.hingeClear`: a strip beside the spine kept free of text (KDP hardcover: 10 mm).
+- `listing`: the platform's rules for the book's listing, below.
+
+### The wrap, the guides and a proof
+
+The Cover panel's **Sheet** section gives the sheet's measures as a print-on-demand calculator does: the page count, the whole sheet, the spine and each panel, in millimetres, inches or pixels at 300 DPI. **Show guides** draws the trim, the folds and panel edges, the safe areas and the barcode box over the sheet, each family with its own switch, so the design can be checked against the platform's template without the designer open.
+
+**Proof PNG**, under **Files for the printer**, writes the whole sheet at 300 DPI with the guides that are switched on painted over it. Put it next to the platform's template to compare. The command line writes the same proof with `--guides`:
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### The book's listing
+
+The KDP profiles also check the book's listing on the store, which the front matter of the first chapter holds:
+
+```yaml
+---
+title: The Lantern Keeper
+author: Ada Lovelace
+keywords:
+  - lighthouse mystery
+  - cozy crime novel
+  - coastal fiction
+description: <p>On an island with one road and one light, the keeper has gone missing.</p>
+---
+```
+
+`keywords` is a list, or one line split at `;` (or at `,` when it has no `;`). `description` is text with a few HTML tags. The checks report:
+
+- More keywords than the platform takes (KDP: 7), and a keyword over its size in UTF-8 bytes (KDP: 50). An accented letter takes two bytes, and a Chinese or Japanese character three.
+- A keyword that repeats another one (the store matches plurals and capitals), one that only repeats words of the title or the author, and one with a claim or a programme name the platform does not allow (`bestseller`, `#1`, `Kindle Unlimited`…).
+- A description over its length (KDP: 4,000 characters, tags included), a tag the platform does not take (KDP takes `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), and a web or e-mail address.
+
+The Cover panel's **Retail listing** section shows the keywords with their size in bytes, and the description with what a phone shows before its **Read more** link. The keywords also go into the EPUB, one `dc:subject` each. A profile of the book can carry its own rules in `listing`: `platform` (the name the checks give), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) and `bannedTerms`.
+
 ## The checks
 
 Building a cover reports what it could not do as asked. The Sandbox shows them in the Cover panel's **Checks**, the command line prints them, and `buildCover` returns them in `issues`:
@@ -447,6 +531,12 @@ Building a cover reports what it could not do as asked. The Sandbox shows them i
 | `coverClipSkipped` | Pictures cut to an outline were drawn whole. |
 | `coverBarcodeSize` | The barcode was asked under 80 % and is set at 80 %. |
 | `coverBarcodeOutside` | The barcode runs past its zone's safe area (`cover.barcode`): it may be trimmed or fall on a fold. It stays where it was placed. |
+| `pagesOutOfRange` | The page count is outside what the profile's `accepts.pages` allows. |
+| `spineTextTooFewPages` | The book has fewer pages than the platform's rule for spine text (`spineText.minPages`): the spine is left blank. |
+| `spineEstimated` | The profile's spine is an estimate: compare it with the platform's template. |
+| `coverBarcodeZoneBusy` | Items of the design stand in the platform's barcode box, which will cover them. |
+| `listingKeywordsTooMany`, `listingKeywordTooLong`, `listingKeywordRepeated`, `listingKeywordInTitle`, `listingKeywordBanned` | The listing's keywords break the platform's rules ([The book's listing](#the-books-listing)). |
+| `listingDescriptionTooLong`, `listingDescriptionTag`, `listingDescriptionLink` | The listing's description is too long, uses a tag the platform does not take, or holds an address. |
 | `coverVersionMissing`, `coverSheetMissing` | The book has no such version, or the version no such sheet. |
 
 The configuration checks also read `production` and `cover` like any other setting: an unknown key, a value of the wrong kind or an ISBN that does not read is reported with its path. Each design of `cover.sheets` is read like the cover's own, and so are a sheet name that is not one of the six, a catalogue element's `columns`, `first` and `last` that are not whole numbers from 1, a negative `gap`, and a `collection.volume` that names no title of the catalogue.
@@ -458,11 +548,12 @@ The cover's PDF goes through the same [preflight](Programmatic-Usage-PDF) as the
 The **Cover** panel, in the sidebar, holds the print versions and their cover:
 
 - **Versions**: **Add paperback** or **Add hardcover**, then each version's name, binding, ISBN, add-on and work ISBN, its flaps or jacket, a case's material, the spine from the printer, the direction of the spine text and the narrowest spine that takes it. **This version's measures** overrides the profile's for this version only.
-- **Sheet**: which sheet is shown (cover or case, dust jacket, front or back endpaper), with its pages, spine and size. On a hardcover's sheets, **Design of this sheet** chooses between the book's cover design and a design of its own (`cover.sheets`), for both endpapers or for one. A design of its own starts as a copy of the book's.
+- **Sheet**: which sheet is shown (cover or case, dust jacket, front or back endpaper), with its pages, spine, size and each panel in millimetres, inches or pixels, and **Show guides** with a switch per guide family. On a hardcover's sheets, **Design of this sheet** chooses between the book's cover design and a design of its own (`cover.sheets`), for both endpapers or for one. A design of its own starts as a copy of the book's.
 - **Texts**: one Markdown editor per zone and text box. The front and the spine show what they take from the first chapter's front matter until **own text** is switched on, and then hold a frame's text like the others. On a hardcover's case, jacket and endpapers, **text for this sheet only** writes the field as a frame for that sheet (`sheet="…"`), in place of the shared text there. A box that takes the rest of another box's text shows that instead of an editor.
 - **Design on the sheet**: **Edit on the sheet** turns the sheet into the designer. Text boxes, colour boxes, veils, catalogues, pictures, logos and finishes are added from its bar, dragged and resized on the sheet, snapping to folds, safe areas and each other (Alt turns snapping off). The arrow keys move the selected item 1 mm, 10 mm with Shift. **Layers** lists the items under the text, the text boxes, the items over the text, the logos and the finishes, and orders them. The selected item's fields set its place, colour, opacity, how a picture fills its box, its corner radius, border, gradient and shadow, what it does past a mirrored bleed, whether it scales with its panel, and its path, outline or clip. Renaming a text box moves its text in the cover's Markdown with it. A selected text box can be anchored to a zone or another box (**Anchored to**, the point and the offset), continue its text in another box (**Text continues in**), grow with its text up to a height and shrink its text down to a smallest size.
 - **Collection**: the collection's name and ISBN, and its **Catalogue**: the titles in order, each with its id and picture, and **This book in the catalogue** for the title that is this book (`collection.volume`).
-- **Files for the printer**: **Download sheet PDF**, written with the book's PDF settings (colour space, output profile, PDF/X), and **Download front cover** as a picture.
+- **Files for the printer**: **Download sheet PDF**, written with the book's PDF settings (colour space, output profile, PDF/X); **Download front cover** as a picture; and **Proof PNG**, the whole sheet with its guides.
+- **Retail listing**: on a platform profile with listing rules, the keywords and the description from the front matter.
 - **Checks**: the checks above.
 - **Printer profiles**: binding profiles copied from a built-in one and set to a printer's measures, each by millimetres, by a share of the trim or by steps of trim size, with what it comes to for this book; paper profiles with their supplier and commercial name; and **Export profiles** and **Import profiles** for the `.postext-production.json` file.
 
@@ -482,7 +573,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. With `--json`, the result carries a `cover` entry with the version, the sheet and its measures in mm (`widthMm`, `heightMm`, `spineMm`), to compare the calculated spine with the printer's. See [Command line](Command-Line).
+`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. With `--json`, the result carries a `cover` entry with the version, the sheet and its measures in mm (`widthMm`, `heightMm`, `spineMm`), to compare the calculated spine with the printer's. `--guides` paints the whole sheet at the given `--dpi` with its trim, folds, safe areas and barcode box, as a proof. See [Command line](Command-Line).
 
 ## From code
 

@@ -1,8 +1,8 @@
 # Integration: Postext inside a content system
 
-> What Postext gives a content management, editorial or review system that shows laid-out pages: text geometry, anchors that survive revisions, annotation marks and an embeddable page viewer, and what it leaves to the host
+> What Postext gives a content management, editorial or review system, or a reading app, that shows laid-out pages: text geometry, anchors that survive revisions, annotation marks and an embeddable page viewer, and what it leaves to the host
 
-*Generated from [`docs/integration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-en.mdx) (updated 2026-12-04). Read it on [postext.dev](https://postext.dev/en/docs/integration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-en.mdx) (updated 2026-12-06). Read it on [postext.dev](https://postext.dev/en/docs/integration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -17,11 +17,19 @@ find that comment again after the author has rewritten the paragraph. Each of
 these steps needs to know where a piece of text lies on a laid-out page, and
 that is what Postext computes.
 
+The same questions come from the other side of publishing. A reading app,
+an e-reader or a study platform shows the finished book and lets its
+readers highlight passages, write notes in the margin and find them again
+in the next edition. [Reading apps and other
+viewers](Integration-Reading-Apps) works through both, a highlighter
+and a reader's notebook, and shows the same marks in a viewer the app
+draws itself.
+
 The integration API answers four questions in terms of the Markdown the book
 is written in:
 
 | Question | Answer | Where |
-|---|---|---|
+| --- | --- | --- |
 | Where on the pages is this range of the text? | Rotated rectangles, one per piece of a line, on any page and in any writing mode | [Text on the page](Integration-Text-on-the-Page) |
 | Which offset of the text, which word, which block is under this point? | `caretAt`, `wordAt`, `blockAt` | [Text on the page](Integration-Text-on-the-Page) |
 | Where is a comment's text now that the author has edited it? | Anchors with context, resolved as exact, moved, ambiguous or orphaned; edits that carry the other anchors along | [Anchors and edits](Integration-Anchors-and-Edits) |
@@ -31,6 +39,12 @@ The [page viewer](Integration-Page-Viewer) (`postext-viewer`) puts the
 four together: it shows the pages in a scrolling column, reports selections
 and presses as Markdown ranges and offsets, paints the marks and gives the
 host layers of its own over each page.
+
+The same viewer takes text. With [Editing on the page](Integration-Editing-on-the-Page)
+a person clicks into a page and writes there, as in a word processor: the
+viewer draws the caret, takes the keyboard, the IME and the clipboard, and
+reports each edit as a range of the Markdown. A host that keeps Markdown
+gets a whole page editor in one call.
 
 ## What stays in the host
 
@@ -55,11 +69,13 @@ host.
 ## The packages
 
 | Entry | For |
-|---|---|
+| --- | --- |
 | `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, beside `buildDocument`, `renderPage` and `sourceAt` |
 | `postext/geometry` | The same, plus the pieces they are built from (line placement, band titles, frame matrices), for a host that paints its own caret |
 | `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
 | `postext-viewer` | `createViewer`, the embeddable viewer; `<PostextViewer>` from `postext-viewer/react` |
+| `postext-viewer/markdown` | `applyEdit`, `escapeText`, `escapeLine`: an edit of the page written into Markdown |
+| `postext-viewer/editor` | `createPageEditor`, the page editor; `<PageEditor>` from `postext-viewer/editor/react` |
 
 ```sh
 npm install postext postext-viewer
@@ -75,6 +91,8 @@ marks for an e-mail or a PDF of comments.
 - To show pages and react to selections, start with the [viewer](Integration-Page-Viewer). It is the shortest path: one call, a few events.
 - To draw on pages your system already shows (PNG files from the [command line](Command-Line), the HTML renderer, your own canvas), use [Text on the page](Integration-Text-on-the-Page) and [Annotation marks](Integration-Annotation-Marks), which give SVG to lay over an image.
 - To keep comments in place while the text changes, read [Anchors and edits](Integration-Anchors-and-Edits) before you design your tables: store anchors, not bare offsets.
+- To let people write on the pages, read [Editing on the page](Integration-Editing-on-the-Page): a page editor for a host that keeps Markdown, and edit events for a host with a model of its own.
+- To let readers highlight and annotate a book in your reading app or viewer, follow the two worked examples in [Reading apps and other viewers](Integration-Reading-Apps).
 
 The [Cookbook](https://postext.dev/en/cookbook.md) has a part for developers with small runnable
 examples of each step, each with its own CodePen.

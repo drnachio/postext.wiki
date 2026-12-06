@@ -205,6 +205,10 @@ See [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
 |---|---|
 | `createViewer(container, options)` | An embeddable page viewer: zoom, navigation, selection as Markdown ranges, events, annotation marks and host layers. |
 | `postext-viewer/react` → `PostextViewer` | The same as a React component. |
+| `editable`, `composition`, `inputSurface` (options), the `edit` event, `setPendingSelection` | Writing on the page: each edit arrives as a range of the Markdown and the text that replaces it. See [[Editing on the page|Integration-Editing-on-the-Page]]. |
+| `postext-viewer/markdown` → `applyEdit(markdown, edit)`, `escapeText`, `escapeLine` | Writes an edit into Markdown: the new text, the selection after it and a map from the old offsets to the new. |
+| `postext-viewer/editor` → `createPageEditor(element, options)` | A page editor over one Markdown text: the viewer, a layout worker, undo and redo. |
+| `postext-viewer/editor/react` → `PageEditor` | The same as a React component. |
 
 ## `postext-citeproc`
 

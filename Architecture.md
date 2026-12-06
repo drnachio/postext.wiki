@@ -496,7 +496,7 @@ A caveat for honesty: there is no canvas in Node, so the benchmarks stub text me
 A fourth benchmark times whole books with real text measurement (Skia, as the CLI measures). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, run in `packages/postext-cli`, lays a book out cold, chapter by chapter, and prints the time of each run, the memory, a hash of the pages and the share of each stage: measuring, line breaking, placement and the work after the passes. The Layout timing workflow runs it on five showcase books on a GitHub runner after each release and writes the table to the run's summary; it reports and fails nothing. Each run also lays out the commit before the push on the same runner, in turns with the new one: two runners differ by more than most changes save, so the difference to read is the one inside a run. These are its numbers for 1.88.1 (16 November 2026, median of three runs, one thread); the last three columns are shares of the run.
 
 | Book | Pages | Time | Per page | Measuring | Line breaking | Placement |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- | --- | --- |
 | Don Quijote | 142 | 0.58 s | 4.1 ms | 22 % | 20 % | 18 % |
 | Paradise Lost | 402 | 2.12 s | 5.3 ms | 29 % | 8 % | 25 % |
 | Física universitaria (OpenStax) | 122 | 0.91 s | 7.5 ms | 25 % | 12 % | 35 % |

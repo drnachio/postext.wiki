@@ -70,6 +70,8 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 - ✅ The `postext` command line ([#617](https://github.com/drnachio/postext/issues/617)), installed with Homebrew and Scoop ([#1430](https://github.com/drnachio/postext/issues/1430)), and WebMCP tools for agents in the browser
 - ✅ The libraries on JSR ([#1417](https://github.com/drnachio/postext/issues/1417)) and Postext from Python, `pip install postext` ([#1443](https://github.com/drnachio/postext/issues/1443)), and from Rust, `cargo add postext` ([#1595](https://github.com/drnachio/postext/issues/1595))
 - ✅ Folio, the 3D book viewer
+- ✅ Integration for content systems: text geometry, anchors, annotation marks and the `postext-viewer` page viewer ([#1760](https://github.com/drnachio/postext/issues/1760)), and writing on the pages with a page editor ([#1787](https://github.com/drnachio/postext/issues/1787))
+- ✅ Print on demand: KDP, IngramSpark and Lulu profiles ([#1773](https://github.com/drnachio/postext/issues/1773))
 - ✅ `.postext` bundles and the bundle API
 - ✅ Composed pages: templates, frames and slots ([#846](https://github.com/drnachio/postext/issues/846)), connectors, leaders, grids, modules and overlap checks ([#1051](https://github.com/drnachio/postext/issues/1051)), one shell for every page, modules side by side and frame looks ([#1086](https://github.com/drnachio/postext/issues/1086))
 - ✅ The Sandbox: books, Design panel, previews, phone layout, find and replace ([#1480](https://github.com/drnachio/postext/issues/1480)), designs to try, save and share ([#1523](https://github.com/drnachio/postext/issues/1523)), a Design panel reworked around the page ([#1692](https://github.com/drnachio/postext/issues/1692))
