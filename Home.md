@@ -66,7 +66,7 @@ It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DO
 ## Using it from code
 
 - [[Programmatic Usage|Programmatic-Usage]] — `buildDocument`, warnings, fonts and workers; then [PDF files](Programmatic-Usage-PDF), [the HTML viewer, Folio, EPUB and SCORM](Programmatic-Usage-HTML-Folio-and-EPUB) and [`.postext` bundles](Programmatic-Usage-Bundles).
-- [[Integration]] — for content systems that show Postext pages: [text on the page](Integration-Text-on-the-Page), [anchors and edits](Integration-Anchors-and-Edits), [annotation marks](Integration-Annotation-Marks), [the page viewer](Integration-Page-Viewer), [reading apps](Integration-Reading-Apps) and [editing on the page](Integration-Editing-on-the-Page).
+- [[Integration]] — for content systems that show Postext pages: [text on the page](Integration-Text-on-the-Page), [anchors and edits](Integration-Anchors-and-Edits), [annotation marks](Integration-Annotation-Marks), [a quick start](Integration-Quick-Start), [loading books](Integration-Loading-Books), [the page viewer](Integration-Page-Viewer) and [its reference](Integration-Viewer-Reference), [reading apps](Integration-Reading-Apps), [editing on the page](Integration-Editing-on-the-Page), [the page editor](Integration-Page-Editor), [servers and pipelines](Integration-Server-and-Pipelines) and [production](Integration-Production).
 - [[API Reference|API-Reference]] — the public entry points of every package.
 - [[Packages]] — what each package does and how they are released.
 

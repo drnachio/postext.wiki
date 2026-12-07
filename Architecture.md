@@ -2,7 +2,7 @@
 
 > Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance
 
-*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-11-16). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/architecture), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
@@ -444,10 +444,7 @@ Consider what the engine is up against: thousands of text blocks across hundreds
 7. **Off-main-thread builds.** The `postext/worker` entry point runs the entire pipeline
    inside a dedicated Web Worker. The main thread posts `{ content, config }` and an
    `AbortSignal`; the worker registers fonts (transferred as `ArrayBuffer`s), runs the
-   placement passes, and posts back the finished `VDTDocument`. A newer `build()` call
-   cancels the previous one cooperatively — the worker runs `buildDocumentAsync`, which polls a
-   cancellation hook once per block and between passes and throws `BuildCancelledError`, so a user typing into an editor
-   never waits on a superseded layout. The worker also maintains its own persistent
+   placement passes, and posts back the finished `VDTDocument`. Builds run one at a time, in the order they are asked for. Aborting a build's signal stops it cooperatively (the worker runs `buildDocumentAsync`, which polls a cancellation hook once per block and between passes and throws `BuildCancelledError`), or takes it out of the queue if it has not started. An editor aborts the build of older text when a key comes, so a user typing never waits on a superseded layout. The worker also maintains its own persistent
    measurement cache and a content-keyed math raster cache so that structured-cloned
    `MathRender` objects survive across rebuilds without re-rasterising.
 
@@ -463,6 +460,8 @@ Consider what the engine is up against: thousands of text blocks across hundreds
 When the content or the configuration changes (a keystroke, another page size), the host calls `buildDocument` again and gets a new document. Two things carry over from one build to the next: the measuring, and, for a document being edited, the layout before.
 
 **Tapes.** `createLayoutTapes(options?)` returns `LayoutTapes`, the checkpoints of one document's layout. Pass them as `BuildDocumentOptions.tapes` on every build of that document. After an edit, each placement pass starts from its last checkpoint before the edited block and stops where its layout rejoins the one before; the pages after that point are taken with their places in the source moved. The document is the one a build without tapes gives. With `options.restBelowPages`, a document of fewer pages is laid out without them until it has as many again, since on a short chapter recording costs more than it saves. `tapes.stats` says where each pass of the last build started, and why it could not start sooner. One set of tapes serves one document, whose content, configuration and resources must not be changed in place between builds. The layout worker keeps one set, for the build whose `tapesKey` names the chapter being edited, and sends only the pages that changed.
+
+**Painting only.** `BuildDocumentOptions.warnings: false` leaves out the checks that only make content warnings: references and markup the source names wrongly, lines and words that run past their measure, faces and characters the fonts lack. The document's `contentWarnings` stays empty and its pages are the same. The whole build that `createLayoutAhead` makes for Enter or a join takes it, since the warnings come with the worker's build of the same text.
 
 **Measuring.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. The lines read from the cache share their word segments with it, so code that changes a segment of a laid-out document (its colour, say) puts a copy in the line's `segments` instead of writing to the one it found. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too. Composed pages carry over as well: a composed page whose template,
 Markdown, styles and fonts did not change is reused from the build before (`composed/pageMemo.ts`),

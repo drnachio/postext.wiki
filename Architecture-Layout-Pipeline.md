@@ -2,7 +2,7 @@
 
 > The placement pass and its rounds: how the engine places lines, floats, notes and columns, and repeats until the layout settles
 
-*Generated from [`docs/architecture-layout-pipeline-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-layout-pipeline-en.mdx) (updated 2026-11-06). Read it on [postext.dev](https://postext.dev/en/docs/architecture-layout-pipeline), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/architecture-layout-pipeline-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/architecture-layout-pipeline-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/architecture-layout-pipeline), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 

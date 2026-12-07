@@ -2,7 +2,7 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-bundles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-bundles-en.mdx) (updated 2026-11-27). Read it on [postext.dev](https://postext.dev/en/docs/configuration-bundles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-bundles-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-bundles-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/configuration-bundles), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Bundles (`.postext` files)
 
@@ -240,7 +240,7 @@ It returns the archive's `bytes`, the `manifest` written as `preset.json`, every
 - a `.woff` face (the PDF backend cannot embed one)
 - a family marked `redistributable: false` (when it names a `fallback`, its `fonts` entry stays, with that name and no files; since postext 1.42)
 
-In the browser, hand `bytes` to a download link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, write them with `fs.writeFile`. `createBundle` and `openBundle` do not need a DOM. The dists use extensionless module paths, so under plain Node, without a bundler, they need a resolve hook. The repository's `docs/examples/open-bundle/build-sample.mjs` shows one in a few lines.
+In the browser, hand `bytes` to a download link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, write them with `fs.writeFile`. `createBundle` and `openBundle` do not need a DOM. Plain Node imports the dists as they are, without a bundler or a resolve hook (their module paths end in `.js` since postext 1.52). The repository's `docs/examples/open-bundle/build-sample.mjs` builds a bundle that way.
 
 ### Bilingual bundles
 

@@ -1,14 +1,19 @@
 # Integration: the page viewer
 
-> postext-viewer: an embeddable viewer that shows the pages, reports selections and presses as Markdown ranges and offsets, paints annotation marks, gives the host layers over each page, and converts between page and screen coordinates; with a React component
+> A guide to postext-viewer: createViewer in a host page, sizing it in the host layout, the painting window and its memory, the main options and events, new layouts with setDocument, facing pages, a selection the host controls, host layers, keyboard and screen readers, styles, the React component and other frameworks
 
-*Generated from [`docs/integration-viewer-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-viewer-en.mdx) (updated 2026-12-06). Read it on [postext.dev](https://postext.dev/en/docs/integration-viewer), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-viewer-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-viewer-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/integration-viewer), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
 This page is for developers. It shows a ready-made viewer that puts the pages of a book inside a web page with one call. People can scroll, zoom and select words, and the system learns which words of the text they chose. The system can draw its marks on the pages and place its own buttons over them. The viewer also works with the keyboard and with screen readers.
 
-**`postext-viewer` shows the pages and speaks in Markdown ranges: what was selected, what was pressed, where a mark goes.**
+**`postext-viewer` shows the pages of a laid-out document and reports everything in Markdown ranges: what was selected, what was pressed, where a mark goes.**
+
+This page is the guide: how to put the viewer in a host page and how its
+parts work. The [Viewer reference](Integration-Viewer-Reference)
+lists every option, event, method and type. To start from an empty project,
+follow the [Quick start](Integration-Quick-Start).
 
 ```sh
 npm install postext postext-viewer
@@ -22,88 +27,180 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 36, end: 49 } 'hives at dawn'
 });
 ```
 
-The viewer fills its container: give the container a height. It shows the
-pages in a scrolling column and paints with `renderPageToCanvas` at the size
-they are shown, times the screen's pixel ratio. Only the pages in view and
-two on each side are painted (`overscan`); pages further away give their
-memory back, so a 600-page book costs a few pages of canvas.
+`createViewer(container, options)` adds one element to the container and
+answers the viewer's handle at once. The first pages are painted on the
+next animation frame, so handlers added right after the call hear the first
+`render`, `zoomchange` and `pagechange`.
 
-As for `renderPage`, load the fonts and register the images the document
-uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
+The viewer paints with `renderPageToCanvas` of `postext`. As for any
+painting, load the fonts and register the pictures the document uses
+before the viewer paints (`document.fonts.load`, `registerResourceImage`,
+or `loadBundleFonts` and `registerBundleImages` for a bundle). A picture
+or a font that arrives later is painted with `viewer.repaint()`. [Loading
+books](Integration-Loading-Books#fonts-and-pictures) covers this step.
+
+The viewer keeps no records. The marks it paints, the selection it shows
+and the text it was laid out from are given by the host, and the host
+decides what a selection or a press means.
 
 > **Runnable example: Postext · an embeddable page viewer** — Select text on the pages, add a highlight or a note, and list them, with postext-viewer. ([source](https://github.com/drnachio/postext/tree/main/docs/examples/viewer-basics))
 
+## Size and place
+
+The viewer fills its container. Its element (`.postext-viewer`) has
+`width: 100%` and `height: 100%`, and the pages scroll inside it, so the
+container needs a height from the host's layout. A container whose height
+comes only from its content has no height at all, and the viewer shows
+nothing.
+
+Three common layouts:
+
+```css
+/* A fixed area of the page */
+#pages { height: 80vh; }
+
+/* A toolbar above the pages, the pages taking the rest of the window */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* A side panel beside the pages in a grid */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` matters in a flex column and in a grid: without it the
+item grows to its content and the viewer's own scroll never starts.
+
+The viewer watches the size of its box. With `zoom: 'fit-width'` (the
+default) or `'fit-page'`, the pages follow when the box changes size: the
+zoom changes, `zoomchange` fires with `source: 'resize'`, and the text at
+the top of the view stays there. A numeric zoom keeps the pages at their
+size, and pages wider than the box scroll across. `'fit-width'` fits the
+widest page, less the `gap` (16 CSS px by default) on each side;
+`'fit-page'` fits the whole of the tallest page as well.
+
+The pages scroll inside the viewer, not the host page: `viewer.scrollElement`
+is the element that scrolls. Its scroll does not pass to the host page at
+its ends (`overscroll-behavior: contain`). The `scroll` event and
+`scrollPosition` tell where the view is (see [the
+reference](Integration-Viewer-Reference#methods-and-properties)).
+
+Give the viewer a container of its own: the viewer adds its element after
+whatever the container holds. `viewer.destroy()` removes the element and
+frees every canvas; a host that removes the container from its page calls
+it first.
+
+## The painting window
+
+A long book would take more memory than a browser gives a tab if every page
+were painted. The viewer paints only the pages near the view: those in view,
+and `overscan` pages (2 by default) on each side. A page that leaves that
+window gives back its canvases and what the host's layers mounted on it.
+A 600-page book costs the same canvas memory as a 6-page chapter.
+
+Each painted page holds two canvases the size it is shown at, times the
+screen's pixel ratio: the painting, and the marks with the selection and
+the host's `paint` layers. A canvas costs 4 bytes per device pixel. A page
+shown 800 CSS px wide and 1,130 CSS px tall on a screen with a pixel ratio
+of 2 has two canvases of 1,600 × 2,260 device px, about 14.5 MB each.
+With two pages in view and `overscan: 2`, six pages are painted: about
+170 MB. Zooming in raises it with the square of the zoom.
+
+To spend less:
+
+- `overscan: 1` or `0` paints fewer pages beyond the view. Pages scrolled
+  into view are then painted when they arrive, which a fast scroll can see
+  as a blank page for a frame.
+- `zoom: 'fit-width'` in a narrow box keeps the canvases small; a host
+  that offers a high zoom can lower `maxZoom` (8 by default).
+- `setOptions({ overscan })` changes the window on a live viewer.
+
+The order of painting follows what the person sees. In each frame the
+pages in view are painted first (the page the selection ends on before
+them), then the pages beyond the view for as long as about 8 ms of the frame
+last; the rest wait for the next frames. After a zoom the pages in view are
+painted at the new size at once, the others in the next frames. In the
+repository's measures (Chrome 158, Apple M4) a changed page of a 27-page
+chapter was painted in 1.1 ms; the [timings](Integration-Page-Editor#timings)
+list the others.
+
 ## Options
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `document` |  | The laid-out document. |
-| `markdown` |  | The Markdown it was laid out from: needed for words on double click, the selected text and copying. |
-| `annotations` | `[]` | Marks from `postext/annotate`. |
-| `zoom` | `'fit-width'` | A number (CSS px per page px), `'fit-width'` or `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Bounds of a numeric zoom. |
-| `gap` | 16 | CSS px between and round the pages. |
-| `trim` | `false` | Show pages trimmed, without bleed and crop marks. Coordinates stay the sheet's. |
-| `spread` | `'none'` | `'facing'` shows the book's openings, two pages side by side (see [Facing pages](#facing-pages)). |
-| `selectable` | `true` | Whether a drag selects text. |
-| `caret` | `false` | A caret on the page, moved by a click and by the keys of the platform's text fields (see [Editing on the page](Integration-Editing-on-the-Page#the-caret-and-its-keys)). |
-| `editable`, `composition`, `inputSurface` | `false`, `'steps'`, `'auto'` | The pages take text, told as `edit` events (see [Editing on the page](Integration-Editing-on-the-Page)). |
-| `controlledSelection` | `false` | The host holds the selection (see [below](#the-selection-in-the-hosts-hands)). |
-| `clickDistance` | 4 | How far, in CSS px, a press may be released from where it was made and still be a `click`. |
-| `overscan` | 2 | Pages painted beyond those in view, on each side. |
-| `render` |  | Options for `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` |  | `{ ownChapter }` for a chapter of a book (see [Text on the page](Integration-Text-on-the-Page#chapters-and-books)). |
-| `marks` |  | Options for `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Host layers, bottom to top. |
-| `labels` | English | What the viewer announces and names, for the host's language. |
-| `copyText` | the Markdown | `(range, markdown) => string`: what a copy puts on the clipboard. |
-| `paintPage` | `renderPageToCanvas` | `(page, doc, canvas, options)`: the host's own painter for a page. |
-| `pageAttributes` |  | `(page, index)` answers attributes for a page's element (`class`, `data-…`), kept across documents. |
-| `landmark`, `focusable` | `true` | The viewer is a named region and a stop of the Tab key. False for a host that puts it inside a landmark or a focus order of its own. |
-| `zoomKeys`, `zoomWheel` | `true`, `false` | Ctrl or ⌘ with + and − zoom while the viewer has the focus; Ctrl or ⌘ with the wheel, or a pinch, zooms about the pointer. |
-| `injectStyles`, `nonce` | `true` | The viewer adds its stylesheet in a `<style>` element, with that nonce. False for a host that loads `postext-viewer/styles.css` itself. |
+`createViewer` takes one options object. The ones a host sets most often:
 
-`viewer.setOptions(options)` changes most of them on a live viewer and does
-again only what the change needs: `selectable`, `caret`, `editable`,
-`composition`, `controlledSelection`, `clickDistance`, `render`,
-`paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`, `overscan`,
-`copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`, `focusable`,
-`zoomKeys`, `zoomWheel` and `spread`.
+- `document` and `markdown`: the laid-out document and the Markdown it was
+  laid out from. Without the Markdown the viewer still shows the pages,
+  but a double click selects no word, events carry an empty `text`, and
+  a copy puts nothing on the clipboard.
+- `annotations`: the marks to paint, from `postext/annotate` (see
+  [Annotation marks](Integration-Annotation-Marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` or a number of CSS px per page px),
+  `minZoom` and `maxZoom` (0.1 and 8), `gap` (16) and `trim` (pages shown
+  without bleed and crop marks; coordinates stay the sheet's).
+- `spread: 'facing'` for the book's openings (see [Facing pages](#facing-pages)).
+- `selectable` (true), `caret` (false), `controlledSelection` (false): what
+  a drag, a click and the keys do with the selection.
+- `editable`: the pages take text, told as `edit` events (see [Editing on
+  the page](Integration-Editing-on-the-Page)).
+- `layers`: the host's own layers over each page (see [Host layers](#host-layers)).
+- `labels`: what the viewer names and announces, in the host's language.
+- `render`, `marks` and `geometry`: options passed to `renderPageToCanvas`,
+  `layoutAnnotations` and the geometry calls. `geometry: { ownChapter }`
+  is for a chapter of a book whose pages carry text of the chapters around
+  it (see [Chapters of a book](Integration-Loading-Books#chapters-of-a-book)).
+- `injectStyles` and `nonce`: how the stylesheet gets into the page (see
+  [Look](#look)).
+
+Most options change on a live viewer with `viewer.setOptions(options)`,
+which does again only what the change needs: `render` and `paintPage`
+paint the pages again, `trim`, `gap`, `minZoom`, `maxZoom` and `spread`
+lay the pages out again and keep the place in view, `geometry` and `marks`
+lay the marks and the selection out again. An option given with the value
+it already has does nothing, and `render`, `labels`, `geometry` and
+`marks` are compared by content, so a host may pass a new object each
+time. The document, the Markdown, the marks, the zoom and the layers have
+methods of their own (`setDocument`, `setMarkdown`, `setAnnotations`,
+`setZoom`, `addLayer`). `inputSurface`, `injectStyles` and `nonce` are read
+once, when the viewer is made.
+
+The [reference](Integration-Viewer-Reference#options) gives every
+option with its type, its default and whether `setOptions` takes it.
 
 ## Events
 
-`viewer.on(type, handler)` returns a function that removes the handler.
+`viewer.on(type, handler)` adds a handler and answers a function that
+removes it. The events a host listens to most:
 
-| Event | When | Carries |
-| --- | --- | --- |
-| `selectionchange` | The selection changed, during a drag too. | `range` (or `null`), `text`, `rects` |
-| `select` | A selection was made: pointer released, word double clicked, Shift + arrow. | the same |
-| `caretchange` | The caret moved: a press, a key, `setCaret`, a new document. | `caret` (`anchor`, `focus`, `affinity`, or `null`), `source`, `rect` |
-| `selectionrequest` | The person asks for another selection; nothing has changed yet. | `anchor`, `focus`, `affinity`, `range`, `text`, `source`, `final`, `preventDefault()` |
-| `pointerdown`, `dblclick` | A press and a double click, before the viewer acts on them. | the same as `click`, with `clicks` and `preventDefault()`; a double click also has the word's `range` |
-| `click` | A press on a page, released within `clickDistance`. | `pageIndex`, `x`, `y` (page px), `offset`, `nearestOffset` (for a point off the text), `chapter`, `blockId`, `annotations` (ids, top first), `originalEvent` |
-| `hover` | The pointer moved onto another block or other marks. | the same as `click` |
-| `annotationclick` | A mark was pressed, with the pointer or the keyboard. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | The page most in view changed. | `pageIndex` |
-| `zoomchange` | The zoom changed. | `zoom`, `source` (`'keyboard'`, `'wheel'`, `'api'`, `'resize'`) |
-| `scroll` | The view was scrolled, by anything. | `scrollTop`, `scrollLeft`, `position`, `set` (true when it answers `scrollPosition` being set) |
-| `render` | A page was painted. | `pageIndex` |
-| `documentchange` | A new document was set. | `document`, and page indexes `kept`, `repainted`, `added`, `removed` |
-| `edit` | The person typed, deleted, pasted or asked for a format (`editable`). | see [Editing on the page](Integration-Editing-on-the-Page#the-input-surface-and-the-edit-event) |
-| `error` | A page's painting or a layer threw; the other pages and layers go on. | `pageIndex`, `error`, `layer` |
-
-The first pages are painted on the frame after `createViewer`, so handlers
-added right after it hear the first `render` and `pagechange`.
+- `select`: a selection was made (the pointer released, a word double
+  clicked, Shift with an arrow) or cleared. It carries `range` (or `null`),
+  `text`, `rects` on the pages, `anchor` and `focus`, and `source`:
+  `'pointer'`, `'keyboard'`, or `'api'` when the host's own
+  `setSelection` caused it.
+- `selectionchange`: every change of the selection, during a drag too.
+- `click` and `hover`: a press released within `clickDistance` (4 CSS px),
+  and the pointer moving onto another block or other marks. Both carry the
+  page, the point in page px, the Markdown `offset` under it, the
+  `blockId`, the ids of the marks under it and `nearestOffset` for a point
+  off the text.
+- `annotationclick`: a mark was pressed, with the pointer or with Enter or
+  Space on its keyboard stop. It carries the mark's `id` and the mark.
+- `pagechange` and `zoomchange`: for a toolbar's page counter and zoom field.
+- `documentchange`: what a `setDocument` did to each page.
+- `error`: a page's painting or a layer threw. The page is left blank, the
+  other pages and layers go on, and `repaint(pageIndex)` tries again.
 
 A selection turned into a comment, the whole host side:
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // nothing selected, or the host's own call
   const body = prompt('Comment');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
@@ -111,29 +208,15 @@ viewer.on('select', async ({ range }) => {
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // the host's own panel
 ```
 
-## Methods
+`viewer.setSelection(null)` fires `select` again, with `range: null` and
+`source: 'api'`; the first line of the handler lets it pass.
 
-| Method | What it does |
-| --- | --- |
-| `setDocument(doc, options?)` | Show a new layout, keeping the pages that did not change (see [A new layout](#a-new-layout)). `setDocument(doc, markdown?)` works as before. |
-| `setMarkdown(md)` | Change the Markdown without a new layout. |
-| `setAnnotations(list)`, `annotations` | Replace the marks. |
-| `setSelection(range, options?)`, `selection` | Select a range, or an anchor and a focus, from code; `null` clears. `direction` says which end moves, `silent` emits no event. |
-| `setCaret(offset)`, `caret` | Place the caret, or select between an anchor and a focus; `null` takes it away. |
-| `setOptions(options)` | Change options on the live viewer. |
-| `setZoom(zoom)`, `zoom` | Zoom, keeping the place in view. |
-| `goToPage(i)`, `pageIndex` | Scroll to a page. |
-| `revealRange(range)`, `revealAnnotation(id)`, `revealOffset(offset)` | Scroll a range, a mark or a place of the text into view. False when it is on no page. `{ block: 'nearest' }` scrolls only when it is out of view; `'start'` and `'center'` say where it stands. |
-| `scrollPosition`, `scrollElement` | How far the view is scrolled, as a page and a fraction of it: read it from one viewer and set it on another, at any zoom. And the element that scrolls. |
-| `repaint(pageIndex?)` | Paint a page, or every painted page, again: a picture or a font that arrived late. |
-| `rangeRects(range)` | `rangeRects` on the document shown. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Page px to viewport px and back, for placing popovers. |
-| `pageElement(i)` | A page's element. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Host layers. |
-| `destroy()` | Remove the viewer and free its canvases. |
+The [reference](Integration-Viewer-Reference#events) lists every
+event with each field of its payload and says which can be refused with
+`preventDefault()`.
 
 ## A new layout
 
@@ -150,10 +233,10 @@ viewer.setDocument(doc, {
 ```
 
 A page that did not change keeps its box, its painting, its marks and what
-the host's layers mounted on it. A page that changed is painted to a buffer
-and swapped in, so the old painting shows until the new one is ready and no
-frame is blank. The Markdown, the selection and the marks given with the
-document are applied in the same pass and painted once.
+the host's layers mounted on it. A page that changed is painted on a canvas
+of its own and swapped in, so the old painting shows until the new one is
+ready and no frame is blank. The Markdown, the selection and the marks given
+with the document are applied in the same pass and painted once.
 
 The scroll stays where it was: the same point of the same page under the
 same pixel, and when pages were added or removed above the view, the text
@@ -163,10 +246,17 @@ viewer did before 0.3.
 
 A worker build with a `tapesKey` answers with the same page objects for the
 pages an edit did not touch, and the viewer keeps those without looking
-inside. A host that builds whole documents gets the same result from a
-comparison of contents (3 ms for 27 pages); `keep: 'same'` skips that
-comparison and `keep: 'none'` paints every page again. `documentchange`
-says what became of each page.
+inside (see [Layout in a worker](Integration-Loading-Books#layout-in-a-worker)).
+A host that builds whole documents gets the same result from a comparison
+of contents, 3.0 ms for 27 pages in the same timings. `keep: 'same'`
+skips that comparison and `keep: 'none'` paints every page again.
+`documentchange` says what became of each page. A host that lays a
+paragraph out ahead with `createLayoutAhead` passes the areas it gives as
+`paint`: the pages they name are painted over in those areas, and the
+others stand without a comparison.
+
+The older call, `setDocument(doc, markdown)`, still works. Given the
+document the viewer already shows, it paints every page again.
 
 ## Facing pages
 
@@ -178,40 +268,50 @@ createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' }
 side with no space at the spine. The first page stands alone on its side as
 the book is bound: in a book bound on its right edge (Arabic, vertical
 Japanese) the recto is the left page. A document that starts in the middle
-of a book (`pageIndexOffset`) pairs its pages as the book does. `'fit-width'`
-and `'fit-page'` fit an opening, Page Up and Page Down go by openings, and
-each page's element carries `data-side`. `viewer.setOptions({ spread })`
-changes it on a live viewer, keeping the place in view.
+of a book (`pageIndexOffset`) pairs its pages as the book does, and a last
+page without a partner stands alone. `'fit-width'` and `'fit-page'` fit an
+opening, Page Up and Page Down go by openings, and each page's element
+carries `data-side` (`left` or `right`). With `trim` the trimmed pages meet
+at the spine; without it, the whole sheets do. The selection, the caret,
+`goToPage`, the reveal calls and the coordinates work by page, as in a
+column. `viewer.setOptions({ spread })` changes it on a live viewer,
+keeping the place in view.
 
 ## The selection in the host's hands
 
 A host may refuse or own what the pointer and the keys ask for. Each change
-of the selection is first a `selectionrequest`; `preventDefault()` refuses
-it. With `controlledSelection: true` the viewer never changes the selection
-itself, and the host answers each request:
+of the selection is first a `selectionrequest`, with the `anchor`, the
+`focus` and the `range` asked for; `preventDefault()` refuses it. With
+`controlledSelection: true` the viewer never changes the selection itself,
+and the host answers each request:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // nothing is selected
+  if (isLocked(e.focus)) return;      // the host's own rule: nothing is selected
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
-`pointerdown` and `dblclick` arrive before the viewer acts on a press, and
-`preventDefault()` on them makes the press the host's alone.
+`pointerdown` and `dblclick` arrive before the viewer acts on a press.
+`preventDefault()` on `pointerdown` makes the press the host's alone: the
+viewer starts no selection and places no caret. On `dblclick` it leaves
+the selection as it is instead of taking the word. `setSelection(range, { silent: true })`
+puts back a selection of the host's own without an event.
 
 ## Host layers
 
 A layer draws what the host owns over the pages: comment pins, a
 collaborator's cursor, the boxes of a translation memory match.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // On a canvas in page px, above the marks
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // the host's own data
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -227,25 +327,27 @@ viewer.addLayer({
 });
 ```
 
-`mount` runs when a page enters the painted window and its return value when
-it leaves, so a long book never has more than a few pages of host DOM.
-`refreshLayers()` paints and mounts the layers again after the host's data
-changed.
+`mount` runs when a page enters the painting window, and the function it
+returns runs when the page leaves it, so a long book never has more than a
+few pages of host DOM. `refreshLayers()` paints and mounts the layers again
+after the host's data changed. `addLayer` answers a function that removes
+the layer; a layer added with the `id` of another replaces it.
 
 A layer with an `update(element, info)` function is mounted once per page:
 where the viewer would mount it again (a page that changed, new marks,
 `refreshLayers()`, a zoom) it calls `update` with the same element, and what
 the layer built there keeps its state and the keyboard focus.
 `space: 'screen'` gives a mount whose CSS px are screen px, for marks of a
-fixed size. A press on what a layer mounted is the layer's own, and the
-viewer starts no selection from it unless the layer says `passPointer: true`.
+fixed size; place things in it with `info.zoom` and `info.inset`. A press on
+what a layer mounted is the layer's own, and the viewer starts no selection
+from it unless the layer says `passPointer: true`.
 
 ## Keyboard and screen readers
 
 - The viewer is a focusable region named by `labels.viewer`; each page is named "Page 3 of 41".
-- Page Up and Page Down go a page back and forward, Home and End to the first and last page; Ctrl or ⌘ with + and − zoom (`zoomKeys`).
+- Page Up and Page Down go a page back and forward (an opening with facing pages), Home and End to the first and last page; Ctrl or ⌘ with + and − zoom in by 1.25 and out by 0.8 (`zoomKeys`).
 - With `caret` or `editable` the keys move the caret as in a text field; see [Editing on the page](Integration-Editing-on-the-Page#the-caret-and-its-keys).
-- Escape clears the selection; Shift + ← and → move its end a character.
+- Escape collapses the selection to its focus; Shift + ← and → move its end a character.
 - Each mark is a button over its words, with a name such as "Replacement: young bees", in the tab order; Enter or Space fires `annotationclick`.
 - A selection is announced in a live region ("13 characters selected").
 
@@ -254,6 +356,7 @@ viewer starts no selection from it unless the layer says `passPointer: true`.
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
     viewer: 'Páginas del libro',
     page: 'Página {n} de {count}',
@@ -263,6 +366,14 @@ createViewer(el, {
   },
 });
 ```
+
+A host that puts the viewer inside a landmark of its own sets
+`landmark: false`, and one with its own focus order sets `focusable: false`:
+a press still gives the viewer the focus, and the marks stay stops of the
+Tab key. `zoomKeys: false` leaves Ctrl or ⌘ with + and − to the browser;
+`zoomWheel: true` zooms about the pointer with Ctrl or ⌘ and the wheel, or
+a pinch on a trackpad. [Production](Integration-Production#accessibility)
+has a checklist for the whole host page.
 
 ## Look
 
@@ -278,20 +389,33 @@ container or any ancestor:
 | `--pv-caret`, `--pv-caret-width` | `#111`, `2px` |
 | `--pv-focus` | `#2f6fd6` |
 
+The stylesheet goes into the page as a `<style>` element the first time a
+viewer is made in it. A page whose Content Security Policy asks for a nonce
+on styles passes it as `nonce`. A host that loads its styles itself sets
+`injectStyles: false` and imports `postext-viewer/styles.css`, or adds the
+same text from the `viewerStyles` export. The classes and attributes the
+viewer puts on its elements (`pv-page`, `data-side`, `pv-off` on a caret not
+drawn) are listed under [Styles](Integration-Viewer-Reference#styles).
+
+`pageAttributes(page, index)` gives a page's element classes and
+attributes of the host's, kept across documents, for a page the host
+styles on its own (a page locked for review, a page with comments).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // the viewer's handle, with every method
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -299,19 +423,41 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Props follow the options and the events (`onSelect`, `onSelectionChange`,
-`onCaretChange`, `onSelectionRequest`, `onPointerDown`, `onDoubleClick`,
-`onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
-`onScroll`, `onRender`, `onDocumentChange`, `onEdit`, `onError`).
-`document`, `markdown`, `annotations`, `zoom`, `layers`, `selection` and the
-options `setOptions` takes are applied to the live viewer when they change;
-handlers may be new functions on each render. The ref is the viewer's
-handle, with every method above. The page editor's component is
-`<PageEditor>` of `postext-viewer/editor/react`.
+Props follow the options and the events (`onSelect` for `select`,
+`onDoubleClick` for `dblclick`, and so on). A new `document` prop is handed
+to the viewer with the `markdown`, `annotations` and `selection` props of
+the same render, in one `setDocument`. The other options `setOptions`
+takes are applied when they change; `zoom` and `layers` too. Handlers may
+be new functions on each render. Keep `paintPage` and the `layers` array
+stable: a new function paints the pages again, and a new array mounts the
+layers again. The options
+read once (`inputSurface`, `injectStyles`, `nonce`) are those of the first
+render. The page editor's component is `<PageEditor>` of
+`postext-viewer/editor/react` (see [The page
+editor](Integration-Page-Editor#react)).
+
+## Other frameworks
+
+The viewer is plain DOM, so any framework mounts it the same way: create it
+in the hook that runs once the container is in the page, hand it new
+documents and marks from the framework's state, and call `destroy()` in the
+hook that runs on unmount. [Quick start](Integration-Quick-Start#other-frameworks)
+shows it for Vue, Svelte and Angular.
 
 ## Without the viewer
 
 A host with its own page display (a canvas it already paints, page images, a
 3D book) does not need the viewer: [Text on the page](Integration-Text-on-the-Page)
 and [Annotation marks](Integration-Annotation-Marks) give the same geometry and
-marks as calls.
+marks as calls, and [Reading apps and other
+viewers](Integration-Reading-Apps#in-a-viewer-of-your-own) shows them in
+a viewer of the app's own.
+
+## In the Cookbook
+
+| Recipe | Shows |
+| --- | --- |
+| [A book in a page viewer: pages, zoom, navigation](https://postext.dev/en/cookbook/book-in-a-page-viewer.md) | A host toolbar with zoom and a page counter fed by `zoomchange` and `pagechange`, labels in two languages |
+| [Select on the page, read the Markdown range and text](https://postext.dev/en/cookbook/selection-as-markdown-range.md) | What `select` gives, shown against the Markdown file |
+| [Notes in the margin, with a popover from page coordinates](https://postext.dev/en/cookbook/margin-notes-with-popovers.md) | Note marks and a card placed with `rangeRects` and `pageToClient` |
+| [Two carets on one page](https://postext.dev/en/cookbook/two-carets-on-one-page.md) | Another writer's caret drawn by a host layer |
