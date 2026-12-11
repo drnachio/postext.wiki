@@ -95,4 +95,5 @@
 - [npm: postext](https://www.npmjs.com/package/postext)
 - [JSR: @postext](https://jsr.io/@postext)
 - [PyPI: postext](https://pypi.org/project/postext/)
+- [crates.io: postext](https://crates.io/crates/postext)
 - [Discord](https://discord.gg/CSzm6hr8YD)

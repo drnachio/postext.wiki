@@ -2,90 +2,99 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-headers-footers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-headers-footers-en.mdx) (updated 2026-11-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-headers-footers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-headers-footers-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-headers-footers-en.mdx) (updated 2026-12-11). Read it on [postext.dev](https://postext.dev/en/docs/configuration-headers-footers), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Headers & footers
 
-The `header` and `footer` properties control per-page header and footer slots. Headers and footers render **inside the existing page margins** — they do not reserve additional space and do not shrink the content area.
+The `header` and `footer` properties control the running furniture at the top and bottom of every page. Both render **inside your existing page margins** — they never claim extra vertical space and never shrink the main text block.
 
-**Container frame.** An element anchored to `'container'` is placed in the margin band between the body and the trim edge, spanning the content-area width. The header container runs from the **trim top** down to the top of the body; the footer container from the bottom of the body down to the **trim bottom**. So `top-*` header anchors and `bottom-*` footer anchors measure from the trim edge, while `bottom-*` header anchors and `top-*` footer anchors measure from the body edge. The container never includes the bleed or the crop-marks band, so a header or footer lands at the same position on the trimmed page whether `page.cutLines` is on or off. Anchor to `'page'` (the trim box) or `'bleed'` to reach beyond the content-area width or into the bleed.
+> **Figure: Header and footer zones on even and odd pages**
+> Even pages typically show the folio on the left and the book title; odd pages show the chapter and the outer-edge folio.
+>
+> *Headers and footers adapt automatically to even pages, odd pages, and chapter openings.*
 
-Slots use the unified **design slot** model: every element has a `placement` with an `anchor` (to the container or to another element by `#id`), an optional `offset`, and an optional `size`. The legacy flat fields `align`, `marginFromBody`, `marginFromEdge`, and `width: 'full'` are still accepted on input and are migrated to the new shape automatically; the equivalent new-shape description is documented below.
+**Container frame.** When an element anchors to `'container'`, it sits inside the margin band spanning the content-area width:
+- The **header container** stretches from the **trim top** down to the top edge of the body.
+- The **footer container** stretches from the bottom edge of the body down to the **trim bottom**.
 
-Each slot holds a list of **text**, **rule**, **box**, **image** and **path** elements (a composed page's decoration also takes **connectors**, see [Configuration › Composed pages](Configuration-Composed-Pages#connectors)). Array order is paint order (first element paints first, last element paints on top). This holds whatever the anchors say: an element may anchor to one listed after it (`anchor.to: '#ttl'`), so a background box can come first and still be positioned against the text it sits behind.
+That means `top-*` header anchors and `bottom-*` footer anchors measure from the trim edge, whereas `bottom-*` header anchors and `top-*` footer anchors measure from the body edge. Neither container includes bleed or crop-mark space, so running heads stay in the exact same position on the trimmed sheet whether `page.cutLines` is enabled or not. To extend into the outer margins or across the trim edge, anchor to `'page'` (the trim box) or `'bleed'` instead.
 
-**Built-in defaults.** When `header` or `footer` is `undefined`, postext applies a sensible built-in default rather than an empty slot:
+Every header and footer slot uses Postext's unified **design slot** model: each element defines a `placement` with an `anchor` (relative to a frame or to another element via `#id`), an optional `offset`, and an optional `size`. Legacy flat fields (`align`, `marginFromBody`, `marginFromEdge`, and `width: 'full'`) are still accepted and automatically migrated into `placement`.
 
-- **Default header:** `{title}` right-aligned on odd pages, `{chapterTitle}` left-aligned on even pages, and a full-width rule — all in the palette's main color, Open Sans 8pt/600, `marginFromBody` `16pt` (text) / `13pt` (rule).
-- **Default footer:** `{pageNumber}` centered on every page in the palette's main color, Open Sans 8pt/600, `marginFromBody` `16pt`.
+A slot accepts five element kinds — **text**, **rule**, **box**, **image**, and **path** (composed-page decorations also support **connectors**; see [Configuration › Composed pages](Configuration-Composed-Pages#connectors)). Array order determines paint order (first item paints at the bottom, last item on top), independent of anchoring: an element can anchor to one declared *later* in the array (`anchor.to: '#ttl'`), letting a background box paint behind a title while staying sized and aligned to it.
 
-To opt out of the built-in defaults, set `header: { elements: [] }` (or `footer: { elements: [] }`). An explicit empty `elements` array is preserved as "no elements" — only `undefined` triggers the defaults.
+**Built-in defaults.** Leaving `header` or `footer` `undefined` gives you sensible book typography out of the box:
+
+- **Default header:** `{title}` flush right on odd pages, `{chapterTitle}` flush left on even pages, and a full-width rule — all set in the palette's main color, Open Sans 8 pt / 600, `marginFromBody` `16pt` (text) and `13pt` (rule).
+- **Default footer:** `{pageNumber}` centered on every page in the palette's main color, Open Sans 8 pt / 600, `marginFromBody` `16pt`.
+
+To disable the defaults completely, pass an explicit empty array: `header: { elements: [] }` or `footer: { elements: [] }`. Only `undefined` activates the built-in defaults.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `elements` | `HeaderFooterElement[]` | built-in defaults when `undefined`; `[]` disables | Ordered list of text, rule, box, image and path elements. |
+| `elements` | `HeaderFooterElement[]` | built-in defaults when `undefined`; `[]` disables | Ordered array of text, rule, box, image, and path elements painted back to front. |
 
 ### Text elements
 
-Text elements render a template string with placeholder substitution. Placeholders use `{name}` syntax; `{{` and `}}` emit literal braces.
+Text elements render a template string with live placeholder substitution (`{name}`). Double braces (`{{` and `}}`) output literal braces.
 
-The defaults in the table below are those of a text element you add yourself. The built-in header and footer described under **Built-in defaults** above are ready-made elements with their own values (Open Sans 8pt/600 in the palette's main colour), not the element defaults.
+The default values in the table below apply to text elements you create yourself. The built-in header and footer described above are pre-styled presets (Open Sans 8 pt / 600 in the palette's main color) rather than these raw element defaults.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `kind` | `'text'` | — | Discriminator. |
-| `id` | `string` | — | Stable id, unique within the slot. Other elements anchor to it with `anchor.to: '#id'`. The sandbox assigns one on creation. |
-| `content` | `string` | `''` | Template string. Supports placeholders listed below, plus `{attr.<key>}` — an attribute written on the current chapter's H1 line (`# Title {author="I. Zango"}`). A missing attribute resolves to an empty string without a warning. A newline — or the two characters `\n`, written in the template or in an attribute value — always starts a new line, whatever the `overflow`. Text a placeholder copies from the document (a title, a frontmatter field) prints as written: there only a real line break, such as a title break, starts a new line. |
-| `align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'center'` | Horizontal alignment of the lines inside the element's box. `'justify'` stretches the word spaces of every wrapped line but the last of each paragraph so the line fills the box; the lines beside a drop cap fill the room beside it. With `hyphenate`, a word that does not fit the rest of a justified line is also cut at a syllable to fill it. The last line of a paragraph, a line with no space to stretch and a text that does not wrap are set flush left. Justified text is laid out paragraph by paragraph, so blank lines between paragraphs count as one. The canvas and the PDF place every word where the layout put it; the HTML widens the spaces with `word-spacing`. `'start'` and `'end'` follow the text's `direction`: the right and the left of a right-to-left text. `'left'` and `'right'` are the box's own sides; in a design laid out in the flow of a right-to-left page (an opener band, a heading design) the flow is mirrored, so they are its start and end, as in the body text. |
-| `direction` | `'ltr' \| 'rtl' \| 'auto'` | the document's | Base direction of the text: where its neutral characters go, the order of its runs on a line and the sides `'start'` and `'end'` mean. `'auto'` reads the first strong letter of the resolved text and falls back to the document's [`direction`](Configuration-Hyphenation-and-Language#text-direction). Arabic and Hebrew runs read right to left whatever the base. A text that holds an Arabic letter is never letter-spaced (`letterSpacing` is ignored for the whole text) and its words are never cut while wrapping or truncating; a word wider than the box overflows and is reported as `unbreakableWordOverflow`. |
-| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Which pages the element appears on (page number parity: page 1 is odd). |
-| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Which page *roles* the element appears on, combined with `parity`. After placement every page is classified as `'blank'` (parity / separator padding, or no content), `'part'` (a part-divider page), `'opener'` (its first block is a heading whose level spans the page or forces a page break before it — the first page of a chapter), `'comic'` (a comic page, `:::page`), `'composed'` (a composed page, or the `role` its template names) or `'body'` (everything else). `pages: 'body'` hides a running head on chapter openers; `pages: 'opener'` shows a folio only there. A page a full-page plate covers to the trim or the bleed (`placement.plate: 'trim' \| 'bleed'`) is `'plate'`: only an element whose `pages` names that role is drawn there, `'all'` included. |
-| `when`, `unless` | `string` | — | Running heads and a page template’s decoration: draw the element only on a composed page whose fence sets that attribute (`when`), or leave it off there (`unless`). Every element kind takes them. See [Drawn when the page says](Configuration-Composed-Pages#drawn-when-the-page-says). Since postext 1.50. |
-| `fontFamily` | `string` | `'EB Garamond'` | Font family. |
-| `figureStyle` | `FigureStyle` | the font's own | The element's figures: `'oldstyle'` folios beside old-style text. The element names its own family, so the body's figures do not reach it. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
+| `kind` | `'text'` | — | Element discriminator. |
+| `id` | `string` | — | Unique identifier within the slot so sibling elements can anchor to it via `anchor.to: '#id'`. Auto-assigned in the Sandbox. |
+| `content` | `string` | `''` | Template string supporting all placeholders listed below, plus `{attr.<key>}` for custom attributes written on the active chapter's H1 line (`# Title {author="I. Zango"}`); missing attributes silently resolve to an empty string. A newline — or literal `\n` inside the template or an attribute value — always forces a line break regardless of `overflow`. Text substituted from document content (a heading title or front-matter field) prints literally, breaking only on genuine line breaks such as a title break. |
+| `align` | `'left' \| 'center' \| 'right' \| 'justify' \| 'start' \| 'end'` | `'center'` | Horizontal alignment inside the element's box. `'justify'` expands word spaces on every wrapped line except the last line of each paragraph (including lines alongside a drop cap); with `hyphenate` enabled, overflowing words are also hyphenated to fill the measure. Paragraph-final lines, single-word lines, and unwrapped text remain flush left, and consecutive blank lines separate paragraphs. Canvas and PDF position each word directly, while HTML adjusts `word-spacing`. `'start'` and `'end'` follow the text's `direction` (right and left in RTL). `'left'` and `'right'` refer to the box's physical sides — except inside flow-mirrored slots on an RTL page (such as opener bands and heading designs), where they behave as start and end just like body text. |
+| `direction` | `'ltr' \| 'rtl' \| 'auto'` | the document's | Base text direction, governing neutral character placement, run ordering, and the meaning of `'start'` and `'end'`. `'auto'` inspects the first strong directional letter in the resolved text and falls back to the document's [`direction`](Configuration-Hyphenation-and-Language#text-direction). Arabic and Hebrew runs always flow right to left regardless of base direction. Any element containing Arabic letters disables `letterSpacing` across the entire element and never splits words during wrapping or truncation; an oversized word overflows and triggers an `unbreakableWordOverflow` warning. |
+| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Restricts visibility by page-number parity (page 1 is odd). |
+| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Restricts visibility by page *role*, combined with `parity`. After layout, each page is classified as `'blank'` (parity/separator padding or empty), `'part'` (part divider), `'opener'` (first block is a page-spanning or break-before heading, i.e., a chapter opening), `'comic'` (a `:::page` comic page), `'composed'` (a composed page, or its template's custom `role`), or `'body'` (all other pages). For example, `pages: 'body'` suppresses running heads on chapter openers, while `pages: 'opener'` places a special footer only there. Full-page trim/bleed plates (`placement.plate: 'trim' \| 'bleed'`) are classified as `'plate'` and draw only elements whose `pages` explicitly includes `'plate'` (ignoring `'all'`). |
+| `when`, `unless` | `string` | — | For running heads and composed-page template decorations: show the element only when the composed page's fence sets the named attribute (`when`), or hide it when set (`unless`). Supported on every element kind. See [Drawn when the page says](Configuration-Composed-Pages#drawn-when-the-page-says). Since postext 1.50. |
+| `fontFamily` | `string` | `'EB Garamond'` | Font family name. |
+| `figureStyle` | `FigureStyle` | the font's own | Numeral style for the element — for instance, `'oldstyle'` folios to match old-style body text. Because design elements choose their own family, body-text figure settings are not inherited. See [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles). |
 | `fontSize` | `Dimension` | `8 pt` | Font size. |
 | `fontWeight` | `number` | `400` | Font weight (100–900). |
-| `italic` | `boolean` | `false` | Whether to render in italic. |
-| `color` | `ColorValue` | `#000000` | Text colour. |
-| `overflow` | `'wrap' \| 'ellipsis-start' \| 'ellipsis-middle' \| 'ellipsis-end' \| 'clip'` | `'wrap'` in heading, part and box designs, else `'ellipsis-end'` | How the engine handles text that exceeds the element's available width. `'wrap'` breaks the line into multiple lines; the ellipsis variants keep each line on one line and truncate it with `…` at the start, middle, or end; `'clip'` hard-clips to the element's bounding box without inserting any character. Line breaks in the content apply in every mode: the ellipsis and clip modes truncate or clip each line on its own. An element that leaves `overflow` out takes its slot's default: in a heading design (`advancedDesign.slot`), on a part page (`parts.design`, `parts.versoDesign`) or in a [box design](Configuration-Callout-Boxes#box-designs) (`calloutStyles[].design`) it wraps, in a running head, a folio or a contents part row (`toc.parts.design`, a row of fixed height) it ends in `…`. Set `'wrap'` on a running head that may run to several lines (an address), or an ellipsis on a kicker that must stay on one line in an opener. A line cut by an ellipsis, or clipped with ink past the box, is reported as a `designTextTruncated` content warning, once per element and page (a running head or a folio once per element and chapter). A configuration stored before postext 1.24 (`configVersion` 9 or older) is read with `'ellipsis-end'` on every heading and part text that sets none, so its pages do not move. A text with a `dropCap` wraps whatever this says; with `'clip'` its lines are still cut at the edge of a box of fixed height. `'ellipsis-end'` and `'ellipsis-start'` cut at a word boundary — *The history of…*, not *The history of th…* — and no space or joining punctuation (comma, colon, dash, slash, opening bracket) touches the ellipsis. A word is cut in the middle only when cutting at the boundary, with that punctuation dropped, would keep less than half of what fits: one long word, or a URL (*http://exampl…*, not *http…*). A no-break space or a no-break hyphen (U+2011, as in *MS‑DOS*) is not a word boundary; `'ellipsis-middle'` cuts anywhere but drops the spaces beside it. Up to postext 1.4 every mode cut at the last character that fitted, spaces included. |
-| `verticalAlign` | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Where the text sits inside a box taller than its lines — a fixed `placement.size.height`, or a box stretched by an anchored neighbour. When the lines are taller than the box (a large numeral in a box of fixed height, a tight `lineHeight`), they run out on the side the alignment leaves free, as CSS flex alignment does: `'bottom'` keeps the foot of the last line box on the foot of the box and runs out at the top, `'middle'` runs out evenly at both ends, `'top'` at the foot. Up to postext 1.4 such lines always hung from the top, whatever the alignment. A `dropCap` moves with its lines (up to postext 1.4 it stayed at the top of the box even when `'middle'` or `'bottom'` moved the lines down). |
-| `lineHeight` | `number \| Dimension` | `1.2` | Leading of the element's lines. A number is a multiple of `fontSize`. A `Dimension` is accepted too, the way every other leading of the configuration is written: `em` / `rem` is the same multiple, and an absolute length (`pt`, `mm`, `px`…) is the distance between baselines — `{ value: 15.5, unit: 'pt' }` sets 15.5 pt leading whatever the size. Anything else (zero, a negative number, a malformed dimension) takes the default. Up to postext 1.4 a `Dimension` here made the design's height unmeasurable: an opener then reserved no room at all, not even its `minHeight`, and the body ran under the title. |
-| `letterSpacing` | `Dimension` | `0` | Tracking: extra space advanced after every character, spaces included, exactly as CSS `letter-spacing` does. Measured widths grow with it, so an auto-width box stays tight. It never changes the glyphs: the face's ligatures stay on canvas, in HTML, in EPUB and in the PDF (up to postext 1.27 canvas and HTML dropped them from tracked design text, which came out wider than measured). A Hebrew run is tracked like Latin text; only a text with Arabic letters is not. The tracking after the last character of a line is left out of its alignment and of an auto-width box, so a centred tracked title is centred on its letters, a right-aligned one ends on the edge and the last letter of a justified line reaches the edge (up to postext 1.4 they sat half a tracking unit, or a whole one, to the left, and an element anchored to the right of a tracked one stood a tracking unit further off). A negative value tightens the letters — a display title at 36 pt often takes `{ value: -0.3, unit: 'pt' }` — and the widths shrink the same way; canvas, HTML and PDF paint it alike (up to postext 1.4 a negative value was set as `0`, with no warning). |
-| `textTransform` | `'none' \| 'uppercase'` | `'none'` | Letter-case transform applied to the resolved text, placeholders included — a part title set in capitals in the contents. |
-| `box` | `ElementBoxStyle` | — | Optional background and border drawn behind the text: `backgroundColor`, `borderColor`, `borderWidth`, `borderRadius` and a per-side `padding` that grows the box beyond the text (see [Box elements](#box-elements) for the fields). |
-| `dropCap` | `{ lines, fontFamily, fontWeight, fontSize, color, gap }` | — | Drop cap: the first letter set large beside the first `lines` lines (default 2), in its own face, weight and colour, `gap` from the text. The letter stands on the baseline of the last line it spans, and `fontSize` defaults to the size that brings its top level with the capitals of the first line: the text size plus `lines` − 1 line spacings, capitals taken as 0.72 of a letter's size (a face whose capitals are much taller or shorter than that wants a `fontSize` of its own). A text with a drop cap wraps whatever its `overflow`; with `'clip'` its lines are still cut at the edge of a box of fixed height. A palette-linked `color` follows the part and section palettes like the rest of the design. In a heading design the letter reserves no room below the text: the part of its line box under its baseline does not push the body down. A letter that descends below its baseline (a Q or a J in many faces) can then reach into the space under the design: give the heading a `marginBottom` for it. Up to postext 1.4 the default size made the letter as tall as all the line boxes it spans, so its top stood above the first line; an `overflow` other than `'wrap'` dropped the letter without a warning; a section or part palette left its colour as it was; and a letter as deep as the text beside it could push the body a grid line lower. Configurations stored earlier keep the 1.4 size, written out as `fontSize` (see [Bundles written by postext 1.4 or earlier](Programmatic-Usage-Bundles#bundles-written-by-postext-14-or-earlier)). A drop cap in the running text is set from the paragraph and heading styles instead (see [Drop caps](Configuration-Text#drop-caps)), its cap heights measured from the faces. |
-| `paragraphIndent` | `Dimension` | `0` | First-line indent of every paragraph after the first. A newline in the content — or the two characters `\n`, for text that comes from an attribute value — separates paragraphs; consecutive newlines count as one. |
-| `hyphenate` | `boolean` | `false` | When `true` and the text wraps (`overflow: 'wrap'`, or a `dropCap`, which always wraps), long words that would still overflow after a regular line break are split at syllable boundaries (using the document's active hyphenation locale) with a soft-hyphen at the break. In a justified text (`align: 'justify'`) a word that does not fit the rest of a line is also cut at its last syllable break that fits, to fill the line. |
-| `inlineMarks` | `boolean` | `false` | Read the resolved text — placeholder values included — as inline Markdown: `**bold**`, `*italic*`, `^superscript^`, `~subscript~`. When it is off, the markers print as written. In a heading design, `{titleText}` then keeps the heading's own bold, italic, superscript and subscript runs (`*Pneumocystis*`, `CO~2~`), its other characters escaped so they print as written (since postext 1.19). See [Inline marks and outlines](#inline-marks-and-outlines). |
-| `stroke` | `{ width, color?, hollow? }` | — | Outline drawn around the letters: `width` (a `Dimension`, centred on the glyph edges), `color` (default: the text colour; a drop cap takes its own colour) and `hollow` (`true` paints the outline only). See [Inline marks and outlines](#inline-marks-and-outlines). |
-| `dotted` | `{ spacing?, size? }` | — | Paint the letters as rows of dots along the middle of their strokes, for a child to trace: `spacing` between two dots (default `0.1em`) and `size` of a dot (default `0.05em`), both relative to the text size. The layout does not change. Not on a vertical text. See [Inline marks and outlines](#inline-marks-and-outlines). |
-| `repeat` | `{ gap?, count? }` | — | Set a text of one line again after itself, `gap` apart (default `1em`), as many whole times as its room holds, or `count` times at most: a row of copies of a word to trace. The copies are one line, aligned as a whole and started on the side the text's direction starts on. A text that wraps, a vertical one or one with a drop cap is set once. |
-| `writingMode` | `'horizontal-tb' \| 'vertical-rl'` | `'horizontal-tb'` | `'vertical-rl'` sets the text top to bottom, lines right to left, the characters upright: a running head down the fore-edge, a vertical title beside a horizontal chapter. See [Vertical text elements](#vertical-text-elements). |
-| `reserve` | `boolean` | `true` | Heading and box designs only: whether the element counts toward the height the heading reserves in the text flow, or toward the height of the band of a box design (`calloutStyles[].design`). `false` for decoration that may lie under the text (a seal at the page foot, a frame, a side band). See [Reserved height](Configuration-Headings#reserved-height). Header, footer and part designs ignore it. |
-| `marginFromBody` | `Dimension` | `6 pt` | Absolute distance between the element's body-facing edge and the body edge. Independent of other elements. Migrated to `placement.offset.y`. |
-| `marginFromEdge` | `Dimension` | `0 pt` | Horizontal inset from the aligned content edge. Only applies when `align` is `'left'` or `'right'`. Migrated to `placement.offset.x`. |
-| `placement` | `ElementPlacement` | derived from `align` + `marginFromBody` + `marginFromEdge` | Advanced placement (see below). When set, takes precedence over the legacy flat fields. |
+| `italic` | `boolean` | `false` | Renders the text in italic when `true`. |
+| `color` | `ColorValue` | `#000000` | Text color. |
+| `overflow` | `'wrap' \| 'ellipsis-start' \| 'ellipsis-middle' \| 'ellipsis-end' \| 'clip'` | `'wrap'` in heading, part, and box designs; `'ellipsis-end'` elsewhere | Controls what happens when text exceeds the available width: `'wrap'` flows onto multiple lines; the ellipsis modes truncate each line with `…` at the start, middle, or end; `'clip'` crops cleanly at the box boundary with no ellipsis. Explicit line breaks in content always apply first, and ellipsis/clip modes operate on each line independently. Slot defaults match typical usage: heading designs (`advancedDesign.slot`), part pages (`parts.design`, `parts.versoDesign`), and [box designs](Configuration-Callout-Boxes#box-designs) (`calloutStyles[].design`) default to `'wrap'`, while running heads, folios, and fixed-height TOC part rows (`toc.parts.design`) default to `'ellipsis-end'`. Any ellipsized or visibly clipped line emits a `designTextTruncated` warning (once per element and page, or once per element and chapter for headers/footers). Configs saved before postext 1.24 (`configVersion` 9 or older) default to `'ellipsis-end'` everywhere to preserve pagination. Elements with a `dropCap` always wrap (though `'clip'` still clips against a fixed height). Both `'ellipsis-end'` and `'ellipsis-start'` cut cleanly at word boundaries — *The history of…* rather than *The history of th…* — stripping trailing spaces and joining punctuation (commas, colons, dashes, slashes, opening brackets). A word is cut mid-word only when breaking at a word boundary would preserve less than half the available measure (e.g., a single long word or URL: *http://exampl…*, not *http…*). No-break spaces and no-break hyphens (U+2011, as in *MS‑DOS*) never split; `'ellipsis-middle'` cuts anywhere while trimming adjacent spaces. (Through postext 1.4, all modes cut strictly at the last fitting character, spaces included.) |
+| `verticalAlign` | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Vertical positioning when the box is taller than its text (via fixed `placement.size.height` or a stretched anchor). When text is taller than a fixed box — such as an oversized display numeral or tight `lineHeight` — overflow extends outward from the aligned edge just like CSS flex alignment: `'bottom'` pins the last line to the bottom and overflows upward, `'middle'` overflows symmetrically, and `'top'` overflows downward. A `dropCap` moves with its text lines. (Through postext 1.4, overflowing lines and drop caps always pinned to the top.) |
+| `lineHeight` | `number \| Dimension` | `1.2` | Line spacing. Accepts either a unitless multiple of `fontSize` or a `Dimension`: `em` / `rem` acts as the same multiple, while absolute lengths (`pt`, `mm`, `px`…) fix the baseline-to-baseline distance — e.g. `{ value: 15.5, unit: 'pt' }` sets 15.5 pt leading regardless of font size. Zero, negative, or malformed values fall back to the default. (Through postext 1.4, passing a `Dimension` made design height unmeasurable, causing openers to reserve zero height and overlap the body.) |
+| `letterSpacing` | `Dimension` | `0` | Tracking: extra horizontal advance added after every character, spaces included, matching CSS `letter-spacing`. Measured box widths adjust accordingly so auto-width elements stay snug, and OpenType ligatures are preserved across canvas, HTML, EPUB, and PDF (through postext 1.27, canvas and HTML dropped ligatures in tracked text, causing width drift). Hebrew runs track like Latin; only elements containing Arabic letters ignore tracking. Trailing tracking after the final character on a line is excluded from alignment and auto-width sizing, so centered titles sit optically centered and right-aligned or justified lines kiss the right edge cleanly (through postext 1.4, trailing tracking shifted alignment and right-anchored siblings). Negative values tighten display type — e.g. `{ value: -0.3, unit: 'pt' }` on a 36 pt title — consistently across canvas, HTML, and PDF (through postext 1.4, negative values were silently clamped to `0`). |
+| `textTransform` | `'none' \| 'uppercase'` | `'none'` | Transforms letter casing on the resolved text, placeholders included (handy for all-caps running heads or TOC part titles). |
+| `box` | `ElementBoxStyle` | — | Optional background fill and border drawn directly behind the text: supports `backgroundColor`, `borderColor`, `borderWidth`, `borderRadius`, and per-side `padding` that expands the box around the text (see [Box elements](#box-elements)). |
+| `dropCap` | `{ lines, fontFamily, fontWeight, fontSize, color, gap }` | — | Sets the opening letter large beside the first `lines` lines (default `2`) with its own typeface, weight, color, and `gap`. The drop cap sits on the baseline of its last spanned line; when `fontSize` is omitted, Postext computes a size that aligns its top with the first line's capitals (body size plus `lines` − 1 leadings, assuming a 0.72 cap-height ratio — set an explicit `fontSize` for faces with unusually tall or short capitals). A drop cap always wraps regardless of `overflow` (though `'clip'` still clips at a fixed box height), and palette-linked colors follow part and section palettes. Inside heading designs, a drop cap's descender area below its baseline does not inflate reserved height, so give descending letters like Q or J extra heading `marginBottom` if needed. (Through postext 1.4, the default size spanned full line boxes and rose above the first line, non-`'wrap'` overflow dropped the cap silently, part/section palettes did not recolor it, and deep caps could push body text down a grid line; legacy bundles pin the 1.4 size as an explicit `fontSize` — see [Bundles written by postext 1.4 or earlier](Programmatic-Usage-Bundles#bundles-written-by-postext-14-or-earlier).) For drop caps inside body paragraphs, use paragraph and heading styles instead (see [Drop caps](Configuration-Text#drop-caps)), which measure exact font cap heights. |
+| `paragraphIndent` | `Dimension` | `0` | First-line indent applied to every paragraph after the first. Newlines — or literal `\n` inside attribute values — separate paragraphs (consecutive newlines count as one). |
+| `hyphenate` | `boolean` | `false` | When `true` on wrapping text (`overflow: 'wrap'` or a `dropCap`), splits words that still overflow a line at syllable boundaries using the document's active hyphenation locale, inserting a soft hyphen. With `align: 'justify'`, also hyphenates words to tighten loose lines. |
+| `inlineMarks` | `boolean` | `false` | Parses resolved text (including placeholder values) for inline Markdown: `**bold**`, `*italic*`, `^superscript^`, and `~subscript~`. When `false`, syntax markers print literally. Since postext 1.19, enabling this in a heading design lets `{titleText}` preserve the heading's own emphasis and sub/superscripts (such as `*Pneumocystis*` or `CO~2~`) while safely escaping other literal characters. See [Inline marks and outlines](#inline-marks-and-outlines). |
+| `stroke` | `{ width, color?, hollow? }` | — | Draws a stroke around each glyph: `width` (a `Dimension` centered on glyph edges), `color` (defaults to the text color; drop caps inherit their own color), and `hollow` (`true` paints only the outline with no fill). See [Inline marks and outlines](#inline-marks-and-outlines). |
+| `dotted` | `{ spacing?, size? }` | — | Renders letters as traceable rows of dots along the centerline of each stroke (ideal for handwriting workbooks): `spacing` between dots (default `0.1em`) and dot `size` (default `0.05em`), both relative to font size. Does not alter layout; unsupported on vertical text. See [Inline marks and outlines](#inline-marks-and-outlines). |
+| `repeat` | `{ gap?, count? }` | — | Repeats a single-line text horizontally across the available width, separated by `gap` (default `1em`), up to `count` copies or as many whole copies as fit — useful for handwriting practice rows. All copies align as a single line starting from the text direction's start edge. Wrapping text, vertical text, and drop caps render once. |
+| `writingMode` | `'horizontal-tb' \| 'vertical-rl'` | `'horizontal-tb'` | `'vertical-rl'` sets text top-to-bottom with columns advancing right-to-left and upright CJK characters — ideal for fore-edge running heads or vertical titles beside horizontal chapters. See [Vertical text elements](#vertical-text-elements). |
+| `reserve` | `boolean` | `true` | Heading and box designs only: controls whether this element contributes to the vertical height reserved in the text flow (or in a box design's `calloutStyles[].design` band). Set `false` for decorative elements meant to sit behind or outside the flow (a corner seal, frame, or margin band). See [Reserved height](Configuration-Headings#reserved-height). Ignored in headers, footers, and part pages. |
+| `marginFromBody` | `Dimension` | `6 pt` | Legacy flat field: distance from the element's body-facing edge to the body edge, independent of other elements. Automatically migrated to `placement.offset.y`. |
+| `marginFromEdge` | `Dimension` | `0 pt` | Legacy flat field: horizontal inset from the aligned content edge when `align` is `'left'` or `'right'`. Automatically migrated to `placement.offset.x`. |
+| `placement` | `ElementPlacement` | derived from `align` + `marginFromBody` + `marginFromEdge` | Unified placement configuration (see below). Takes precedence over legacy flat fields whenever set. |
 
 Available placeholders:
 
 - `{pageNumber}` — 1-based page number of the current page.
-- `{totalPages}` — total page count for the document. In a book laid out chapter by chapter (the Sandbox, `buildBundle`) each chapter is a document, so this is the chapter's own count.
-- `{bookTotalPages}` — total page count for the whole book: every chapter, blank pages included. For a document laid out on its own it equals `{totalPages}`. See [Book page count](#book-page-count) below.
-- `{title}`, `{subtitle}`, `{author}`, `{publishDate}` — values read from `content.metadata`. Unknown or empty metadata renders as an empty string (and raises a warning in the sandbox).
-- `{chapterTitle}` — text of the most recent H1 on or before the current page. An H1 whose [heading style](Configuration-Styles#heading-styles) sets `runningChapter: false` (a plate, a map) is passed over.
-- `{chapterNumber}` — the number of that chapter: its H1's number when the level or its heading style has a `numberingTemplate`, else the chapter's ordinal (`1`, `2`…); empty for an unnumbered chapter.
-- `{chapterTitleAtTop}`, `{chapterNumberAtTop}` — title and number of the chapter in force at the top of the page, which differs from `{chapterTitle}` and `{chapterNumber}` on a page where a new chapter starts below other text. See [Chapter at the top of the page](#chapter-at-the-top-of-the-page) below.
-- `{partTitle}`, `{partNumber}` — title and number of the current part (the most recent `:::part` page on or before the current page; blank parity pages just before a part page already belong to it). Empty before the first part.
-- `{firstMark.<key>}`, `{lastMark.<key>}` — the first and last guide word of the page: a heading of a level (`h1`–`h6`) or an entry of a paragraph style. See [Guide words](#guide-words-first-and-last-mark) below.
+- `{totalPages}` — total pages in the current document. When a book is built chapter by chapter (as in the Sandbox or `buildBundle`), each chapter is its own document, so this reflects that chapter's page count.
+- `{bookTotalPages}` — total physical pages across the entire book, blank pages included. Equals `{totalPages}` for a standalone document. See [Book page count](#book-page-count) below.
+- `{title}`, `{subtitle}`, `{author}`, `{publishDate}` — values read from `content.metadata`. Missing or empty fields resolve to an empty string (and surface a warning in the Sandbox).
+- `{chapterTitle}` — title of the most recent H1 on or before the current page. H1s whose [heading style](Configuration-Styles#heading-styles) sets `runningChapter: false` (such as a full-page plate or map) are skipped.
+- `{chapterNumber}` — number of that active chapter: its formatted H1 number when the level or heading style defines a `numberingTemplate`, otherwise its ordinal (`1`, `2`…), or empty for unnumbered chapters.
+- `{chapterTitleAtTop}`, `{chapterNumberAtTop}` — title and number of the chapter active at the very top of the page, which differs from `{chapterTitle}` and `{chapterNumber}` when a new chapter begins partway down a page. See [Chapter at the top of the page](#chapter-at-the-top-of-the-page) below.
+- `{partTitle}`, `{partNumber}` — title and number of the active part (the most recent `:::part` page on or before the current page; parity blank pages immediately preceding a part divider already belong to that part). Empty before the first part.
+- `{firstMark.<key>}`, `{lastMark.<key>}` — first and last guide word on the page, drawn from heading levels (`h1`–`h6`) or bold headwords in a paragraph style. See [Guide words](#guide-words-first-and-last-mark) below.
 
 #### Book page count
 
-`{bookTotalPages}` prints the number of pages of the whole book, the count a reader sees in "page 12 of 348". It counts physical pages, blank ones included, like `{totalPages}`, but across every chapter:
+`{bookTotalPages}` prints the total physical page count across the entire publication — the second number in "page 12 of 348" — counting blank pages just like `{totalPages}`, summed over every chapter:
 
-- **A document laid out on its own** (`buildDocument` without a `continuation`) is the whole book: `{bookTotalPages}` equals `{totalPages}`.
-- **`buildBundle`** lays the book out, adds up the pages of every chapter and lays it out once more with that total, so every chapter prints the same number. The count never moves a page break, so one more round settles it; a configuration that does not print `{bookTotalPages}` costs nothing.
-- **The Sandbox** hands every chapter the total once every chapter's pages are known. Until then, a chapter prints the pages up to its own end. The PDF tab's whole-book export counts the pages it lays out: when a chapter printed another count, because its pages were not known yet, it lays the book out once more with the count the chapters came to.
-- **A host laying chapters out itself** passes the total as `continuation.bookPageCount` (the first chapter too). Without it, `{bookTotalPages}` counts the pages up to the end of the document (`continuation.pageIndexOffset` plus its own pages), which is right for the last chapter only.
+- **Standalone document** (`buildDocument` without `continuation`): the single document is the entire book, so `{bookTotalPages}` equals `{totalPages}`.
+- **`buildBundle`**: lays out all chapters once, totals their page counts, and runs a quick second pass with the final total so every chapter displays the exact same count. Because the total never alters page breaks, one extra pass settles it — and configs that don't use `{bookTotalPages}` pay zero overhead.
+- **Sandbox**: passes the book total to every chapter once all chapters have been paginated (until then, each chapter shows the running count up to its own end). Whole-book PDF export detects any chapter whose count changed and re-runs it automatically with the final total.
+- **Custom chapter hosts**: pass the final total as `continuation.bookPageCount` on every chapter (including chapter 1). Without it, `{bookTotalPages}` falls back to `continuation.pageIndexOffset` plus the current chapter's pages, which is accurate only for the final chapter.
 
 ```ts
 footer: {
@@ -97,16 +106,16 @@ footer: {
 }
 ```
 
-`configUsesPlaceholder(config, 'bookTotalPages')` tells a host whether the count is worth computing.
+Use `configUsesPlaceholder(config, 'bookTotalPages')` to check whether your configuration actually references the total before doing an extra counting pass.
 
 #### Guide words: first and last mark
 
-A dictionary prints the first and last headword of each page in its running head ("Aback – Anchor"); a reference book prints the first and last section. `{firstMark.<key>}` and `{lastMark.<key>}` print them. The key names what marks a page:
+Dictionaries print the first and last headword of each page in the running head ("Aback – Anchor"), and reference works often print the first and last section on the spread. `{firstMark.<key>}` and `{lastMark.<key>}` generate those guide words automatically. The `<key>` specifies what creates a mark:
 
-- **`h1` to `h6`**: a heading of that level. The mark is its text, without the number.
-- **A paragraph style id** (`entry`): a paragraph of a `:::paragraphs{style="entry"}` container. The mark is the paragraph's opening bold run, the headword, without its closing punctuation: `**Aback.** Said of…` marks `Aback`. A paragraph that does not open with bold text sets no mark.
+- **`h1`–`h6`**: any heading at that level, using its title text without the heading number.
+- **A paragraph style ID** (such as `entry`): any paragraph inside a `:::paragraphs{style="entry"}` container. Postext extracts the paragraph's opening bold run as the headword and strips trailing punctuation (`**Aback.** Said of…` records `Aback`); paragraphs that do not begin with bold text emit no mark.
 
-`{firstMark.<key>}` is the first mark that starts on the page and `{lastMark.<key>}` the last. A page on which no mark starts (a long entry running on) prints the mark in effect, the last one before it, for both. Pages before the first mark print nothing; in a book laid out chapter by chapter that is the chapter's first mark, since marks do not carry over from one chapter to the next. A heading or paragraph split across pages marks the page it starts on only. The key is written after the dot as letters, digits, `_` and `-`, starting with a letter or `_`; an unknown key prints nothing.
+`{firstMark.<key>}` returns the first mark that *starts* on the page, and `{lastMark.<key>}` returns the last. If an entry spans across an entire page without any new mark starting there, both placeholders repeat the active mark carried forward from earlier pages. Pages before the first mark print nothing (and in chapter-by-chapter builds, marks reset at each chapter boundary). A heading or entry split across a page break marks only the page where it begins. Keys accept letters, digits, `_`, and `-` starting with a letter or `_`; unrecognized keys print nothing.
 
 ```md
 :::paragraphs{style="entry"}
@@ -126,16 +135,18 @@ header: {
 }
 ```
 
-Guide words are running heads: they resolve in header and footer slots (a heading style's `header` and `footer` included) and print nothing in heading, part and contents designs; in heading and part designs the Checks panel flags them as unknown placeholders. To show the first headword on versos and the last on rectos, give two elements `parity: 'even'` and `parity: 'odd'`. An H1 whose heading style sets `runningChapter: false` sets no `h1` mark.
+Guide words belong strictly to running heads: they resolve in header and footer slots (including per-heading-style `header` and `footer` overrides), print nothing inside heading, part, or TOC designs, and trigger unknown-placeholder warnings in the Checks panel if used in heading or part designs. To place the first headword on versos and the last on rectos, pair two elements with `parity: 'even'` and `parity: 'odd'`. An H1 whose heading style sets `runningChapter: false` does not emit an `h1` mark.
 
 #### Chapter at the top of the page
 
-`{chapterTitle}` and `{chapterNumber}` name the last chapter begun on or before the page. In a book whose chapters run on, without a page break between them, a page that closes one chapter and starts the next near its foot then carries the new chapter's title over text that still belongs to the old one. `{chapterTitleAtTop}` and `{chapterNumberAtTop}` name the chapter in force at the top of the page instead, as novels with run-on chapters and many reference books do:
+`{chapterTitle}` and `{chapterNumber}` always report the *most recent* chapter started on or before the current page. In books with run-on chapters — where a new chapter starts partway down a page rather than on a fresh leaf — that puts the *new* chapter's title in the running head above text still finishing the *previous* chapter.
 
-- a page whose first block is a chapter's H1 names that chapter;
-- any other page names the chapter it runs on from, even when a new chapter starts lower down;
-- a blank page added for parity goes with the page after it, and the separator of the `always-*` modes with the page before it (see [Blank-page ownership](Configuration-Headings#blank-page-ownership)); when the page after a parity blank opens with the end of a chapter, not with its H1, the blank keeps that chapter too;
-- an H1 with `runningChapter: false` is passed over.
+`{chapterTitleAtTop}` and `{chapterNumberAtTop}` solve this by reporting whichever chapter is active at the top of the page, following classic novel and reference-book convention:
+
+- If a page begins directly with a chapter's H1, it reports that new chapter.
+- On any other page, it reports the chapter continuing from the previous page — even if a new chapter starts lower down.
+- Blank pages follow [Blank-page ownership](Configuration-Headings#blank-page-ownership): parity blanks belong to the following page (keeping the outgoing chapter if that next page opens with a chapter's tail rather than a new H1), while `always-*` separator blanks belong to the preceding page.
+- H1s with `runningChapter: false` are skipped.
 
 ```ts
 header: {
@@ -147,26 +158,26 @@ header: {
 }
 ```
 
-Like guide words, both are running heads: they resolve in header and footer slots and print nothing in heading, part and contents designs. `{attr.<key>}` always reads the last chapter begun.
+Like guide words, these placeholders resolve only in header and footer slots and print nothing in heading, part, or TOC designs. `{attr.<key>}` always reads attributes from the last chapter started on or before the page.
 
 #### Edge-implied alignment
 
-When a text element's `placement.anchor.to` references another element by `#id`, the anchor edge implies a default text alignment for wrapped lines:
+When a text element anchors to another element by `#id`, the chosen anchor edge implies a natural default alignment for wrapped lines:
 
-- `right-of` and `align-left` imply text `align: 'left'` — wrapped lines flow rightward from the anchor.
-- `left-of` and `align-right` imply `align: 'right'` — wrapped lines hug the side closest to the anchor target.
+- `right-of` and `align-left` imply `align: 'left'`, so wrapped lines expand rightward away from the anchor.
+- `left-of` and `align-right` imply `align: 'right'`, keeping wrapped lines tucked snugly against the anchor target.
 
-The sandbox heading editor applies these implied alignments automatically when you change the anchor edge or target. They keep multi-line wrapped text visually anchored to the element it relates to (so e.g. the "P" of a wrapped "Postext" lines up vertically under the "I" of "Introduction").
+The Sandbox heading editor applies these implied alignments automatically whenever you change an anchor's edge or target, ensuring multi-line titles stay cleanly aligned to related elements (for example, lining up the "P" of a wrapped "Postext" directly under the "I" of "Introduction").
 
 #### Inline marks and outlines
 
-A text element sets its text in one face by default: `**`, `^` and the other Markdown markers print as written. With `inlineMarks: true` the resolved text is read as inline Markdown, the same marks the body text takes (see **Document format → Inline formatting**):
+By default, a text element renders its resolved string in a single uniform style, printing characters like `**` or `^` literally. Setting `inlineMarks: true` enables inline Markdown parsing — matching body-text rules (see **Document format → Inline formatting**):
 
-- `**bold**` sets weight 700 (or the element's own `fontWeight` when it is heavier); `*italic*` flips the element's slant, so emphasis inside an italic element comes out upright; `***both***` does both. The underscore forms (`__bold__`, `_italic_`) work too.
-- `^superscript^` and `~subscript~` are set at 58% of the size, a superscript raised a third of it and a subscript lowered 0.15 of it; a subscript and a superscript that touch (`T~0~^2^`) are stacked, as in the body.
-- A backslash sets a marker character itself (`\*`, `\_`, `\^`, `\~`). A link keeps its text; code backticks are dropped.
+- `**bold**` (or `__bold__`) switches to weight 700 (or keeps the element's `fontWeight` if already heavier); `*italic*` (or `_italic_`) toggles italic slant (setting emphasized words upright inside an italic element); `***both***` applies both.
+- `^superscript^` and `~subscript~` scale to 58% of `fontSize`, raised by 0.33× and lowered by 0.15× respectively; adjacent sub/superscripts (`T~0~^2^`) stack cleanly just as in body text.
+- Backslash escapes (`\*`, `\_`, `\^`, `\~`) print literal characters; links retain their display text and inline code backticks are stripped.
 
-Marks are read after the placeholders are filled in, so a value can carry them: an author line in a heading attribute gets its affiliation numbers as superscripts. Wrapping, justification, the ellipsis modes, `dropCap` and `paragraphIndent` all work on marked text; every run keeps the element's colour.
+Inline marks run *after* placeholder substitution, so dynamic values — such as an author byline in a chapter attribute — can carry superscript affiliations cleanly. Wrapping, justification, ellipsis truncation, `dropCap`, and `paragraphIndent` all work seamlessly across formatted runs while preserving the element's text color.
 
 ```json
 { "kind": "text", "id": "authors", "content": "{attr.authors}", "inlineMarks": true, "overflow": "wrap",
@@ -178,7 +189,7 @@ Marks are read after the placeholders are filled in, so a value can carry them: 
 # Snow cover and river flow {authors="Ana Ruiz^1^, Luis Gil^2^ and Marta Sanz^1,3^"}
 ```
 
-`stroke` draws an outline around the letters: `width` is the line width, centred on the glyph edges (half of it falls inside the letters, half outside; the measured text width does not change), `color` defaults to the text colour, and `hollow: true` leaves the letters unfilled so only the outline shows — an outlined display number, a title that stands off a photograph. The outline is painted over the fill, the same way on canvas, in HTML (`-webkit-text-stroke`) and in the PDF (text render mode 2, or 1 when hollow).
+**Outlines (`stroke`).** Draws a stroke centered along glyph edges (`width` splits half inside, half outside without altering measured text width). `color` defaults to the text color, and `hollow: true` omits the interior fill for outlined display numerals or titles floating over photography. Outlines render identically over the fill on canvas, in HTML (`-webkit-text-stroke`), and in PDF (text render mode 2, or mode 1 when hollow).
 
 ```json
 { "kind": "text", "id": "year", "content": "1863", "fontFamily": "Bitter", "fontSize": { "value": 120, "unit": "pt" }, "fontWeight": 700,
@@ -187,9 +198,9 @@ Marks are read after the placeholders are filled in, so a value can carry them: 
   "placement": { "anchor": { "to": "page", "edge": "bottom-right" }, "offset": { "x": { "value": -15, "unit": "mm" }, "y": { "value": -20, "unit": "mm" } } } }
 ```
 
-`dotted` paints the letters as rows of dots for a child to trace, the exercise of a handwriting workbook. The text is measured and placed as if it were filled; the browser draws it on a small canvas and the dots are laid along the middle of each stroke, `spacing` apart, so a joined school script keeps its joins and an Arabic word its forms. A mark too small for a row (the dot of an i, an accent, a vowel sign) becomes one dot. Any weight works, and the thinnest weight of a face gives the most even rows. The dots take the text colour and replace the fill and `stroke`. The canvas, the HTML (an SVG over the text, left transparent) and the PDF paint the same dots; the PDF keeps the text under them, invisible (render mode 3), so it can still be searched, copied and tagged.
+**Traceable dots (`dotted`).** Converts letters into evenly spaced rows of dots running along the centerline of each stroke — built for handwriting workbooks. Layout metrics stay identical to filled text; the browser rasterizes the glyphs onto a small offscreen canvas and places dots `spacing` apart along stroke centers, preserving cursive joins and Arabic contextual forms while rendering tiny diacritics (an `i` dot, accent, or vowel sign) as single dots. Any weight works, though the lightest available weight produces the cleanest dot rows. Dots inherit the text color and replace both fill and `stroke`, rendering identically on canvas, in HTML (an SVG overlay above transparent selectable text), and in PDF (where invisible text in render mode 3 sits underneath so the document remains searchable, copyable, and tagged).
 
-`repeat` sets a one-line text again after itself until its room is full: with `{boxText}` as content and a `fill` width, a box style prints a row of copies of whatever word the box holds in the Markdown, and editing the word changes every copy and its dots.
+**Repeating practice lines (`repeat`).** Repeats a single-line string across the element's width until filled. Paired with `content: "{boxText}"` and `width: "fill"` inside a box style, it generates a full row of dotted practice copies from whatever word the author writes in Markdown — edit the word once, and every copy updates automatically.
 
 ```json
 { "kind": "text", "id": "copies", "content": "{boxText}", "fontFamily": "Playwrite ES", "fontWeight": 100,
@@ -199,44 +210,44 @@ Marks are read after the placeholders are filled in, so a value can carry them: 
   "placement": { "anchor": { "to": "container", "edge": "top-left" }, "size": { "width": "fill" } } }
 ```
 
-In the PDF, bold and italic runs embed the matching faces of the element's family, so the font provider must supply them.
+For PDF export, make sure your font provider supplies bold and italic faces for any family using `inlineMarks`, as each weight and slant embeds its matching font file.
 
 #### Text defaults and anchoring traps
 
-A text element you write yourself starts from these values, some of which surprise:
+Hand-authored text elements start from defaults that can occasionally catch you off guard:
 
-- **`overflow` follows the slot.** In a heading design, on a part page or in a box design a long title wraps onto more lines; in a running head, a folio or a contents part row a text too wide for its room is cut to one line with `…`. Set `overflow: 'wrap'` on a running head that may run long (an address, a byline), and look at the `designTextTruncated` warnings for the texts that were cut. A line break in the content (a newline, or `\n` in the template or in an attribute value) starts a new line in every mode; the ellipsis modes cut each line on its own.
-- **`align` is `'center'` and `verticalAlign` is `'middle'`.** An auto-width element shrink-wraps its longest line, so its lines are centred against one another; set `align: 'left'` for a flush-left block (an auto-width element anchored to another element aligns its lines on the side of its anchor by itself, see above).
-- **The face is EB Garamond 8 pt, black, `lineHeight` 1.2**, whatever the body text uses. Unlike the other leadings of the configuration, a design text's `lineHeight` is usually a plain multiple (`1.2`); a `Dimension` works too (see above).
+- **`overflow` depends on the slot.** Heading designs, part pages, and box designs wrap long titles by default; running heads, folios, and TOC part rows truncate to one line with `…`. Explicitly set `overflow: 'wrap'` on multi-line headers (such as an address or byline), and watch for `designTextTruncated` warnings. Explicit newlines (or `\n` in templates/attributes) always start a new line first, with ellipsis truncation applied per line.
+- **`align` defaults to `'center'` and `verticalAlign` to `'middle'`.** An auto-width box shrink-wraps its widest line, centering shorter lines relative to it — set `align: 'left'` for a flush-left stack (elements anchored to another `#id` infer edge alignment automatically; see above).
+- **Base styling is independent of body text.** Unless overridden, every new text element starts in EB Garamond, 8 pt, black, `lineHeight: 1.2` (either a unitless multiplier or a `Dimension`).
 
-An element with no `placement.size.width` (or `'auto'`) sizes itself to its text, but only within the room between its anchor point and the edge of the container it grows toward — for a `top` or `bottom` anchor, twice the distance to the nearer edge. Its `offset` counts. An offset away from that edge costs nothing: a running head anchored `top-left` with a negative `x` (hanging into the left margin) loses no room, because it grows to the right. An offset toward that edge shrinks the room by as much (twice as much for a `top` or `bottom` anchor), and one that pushes the anchor past the edge leaves none: a `top-right` anchor whose `x` is below minus the container width, or a `top` anchor moved sideways by more than half that width. With no room left, an ellipsis mode prints nothing and `'wrap'` stacks one character per line. Three ways out:
+**Watch out for auto-width clamping.** When `placement.size.width` is omitted or `'auto'`, Postext sizes the box to fit its text — clamped to the available room between its anchor point (including `offset`) and the container edge it grows toward (or twice the distance to the nearer edge for centered `top` / `bottom` anchors). Moving *away* from the growth edge costs nothing (for instance, a `top-left` running head with a negative `x` offset hanging into the left margin loses no width because it grows rightward). Moving *toward* the growth edge shrinks available room proportionally, and pushing past it leaves zero width — causing ellipsis modes to vanish and `'wrap'` to stack one character per line (for example, a `top-right` anchor shifted left by more than the container width, or a centered `top` anchor shifted sideways by more than half that width).
 
-- give the element a fixed `size.width` — fixed widths are never clamped;
-- anchor it to `'page'` or `'bleed'`, which makes the page (or bleed) frame its room;
-- anchor it to the opposite edge of the container.
+Three clean fixes whenever auto-width clamping bites:
+- specify an explicit `size.width` (fixed widths are never clamped);
+- anchor to `'page'` or `'bleed'` to expand the reference frame beyond the text column;
+- anchor to the opposite edge of the container.
 
-The container of a header runs from the trim top down to the body, and that of a footer from the body down to the trim bottom: in a header, `top-*` anchors measure from the trim edge and `bottom-*` anchors from the body, and the other way round in a footer (see **Container frame** above). A header or footer never moves the body text, and it paints on top of it, so an element pushed into the body area covers the text. An opener band, by contrast, paints under the body text; how much room it takes in the flow is described under [Reserved height](Configuration-Headings#reserved-height).
+Finally, remember how container frames stack vertically: a header container spans from the trim top to the body top (`top-*` measures from trim, `bottom-*` from body), while a footer container spans from the body bottom to the trim bottom (the reverse). Headers and footers paint *above* body text without pushing it, so oversized offsets can overlap your prose. Opener bands work the opposite way — they paint *behind* body text and reserve vertical room in the flow according to [Reserved height](Configuration-Headings#reserved-height).
 
 ### Vertical text elements
 
-A text element with `writingMode: 'vertical-rl'` is set vertically in a slot whose text is horizontal: the running heads and folios of any book, which stay on the sheet, and every design of a horizontal page. It is laid out as a horizontal text in its own frame turned a quarter turn clockwise, and turned back onto the page:
+Setting `writingMode: 'vertical-rl'` lets you typeset vertical East Asian text inside otherwise horizontal slots — including page-fixed running heads and folios on any book, or decorative vertical titles on horizontal pages. Conceptually, Postext lays the text out in a horizontal frame rotated 90° clockwise and places the rotated rectangle on the page:
 
-- Its box stays where the placement puts it. Its height is the length of a line: `size.height` sets it (or `'auto'`, the text's length; `'fill'`, down to the container's edge), `size.width` sets how many lines fit across, and `size.maxWidth` caps a line's length.
-- `align` places the lines along the box (`'left'` at the top), `verticalAlign` across it (`'top'` at the right, where the first line stands), and a box's padding stays on the side it is written for.
-- The characters are measured and painted as in a vertical page: Han upright one em each, punctuation in its vertical form, Latin words sideways, short numbers in one cell (`cjk.uprightDigits`). The canvas, the PDF and the HTML place it at the same rectangle.
-- With `inlineMarks: true` the orientation marks set a run apart as in the body: `第:tcy[3.0]回` sets 3.0 in one cell, `:upright[GDP]` stands the letters upright one under the other, `:sideways[…]` turns a run; a line never breaks inside one. A horizontal element ignores them.
-- A drop cap is not set on a vertical element.
-- In the flow of a vertical page (an opener, a part page, a box title) text already runs down, and `writingMode` changes nothing there.
+- **Dimensions:** the element's placement stays right where you anchor it, with `size.height` governing line length (`'auto'` fits text length; `'fill'` runs to the container edge), `size.width` governing column stack width, and `size.maxWidth` capping individual line length.
+- **Alignment & padding:** `align` positions text along each vertical column (`'left'` = top), `verticalAlign` positions columns horizontally across the box (`'top'` = right edge, where the first line starts), and `box.padding` stays on its declared physical sides.
+- **Vertical glyph rules:** characters measure and render identically to a vertical page — upright 1 em Han glyphs, vertical punctuation forms, rotated Latin words, and tate-chū-yoko upright digits (`cjk.uprightDigits`) — landing on the exact same coordinates across canvas, PDF, and HTML.
+- **Orientation inline marks:** with `inlineMarks: true`, `:tcy[3.0]` packs `3.0` into a single horizontal cell (`第:tcy[3.0]回`), `:upright[GDP]` stacks letters upright, and `:sideways[…]` rotates a run without allowing internal line breaks. Horizontal elements ignore these marks.
+- **Limitations:** `dropCap` is ignored on vertical elements. On pages whose main flow is already vertical (such as vertical-book openers, part pages, or box titles), text naturally runs downward and `writingMode` is a no-op.
 
-Vertical Chinese books put their running heads and folios in one of three places ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers) for Japanese):
+Traditional vertical Chinese and Japanese books place running heads and folios in three standard positions ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)):
 
 | Convention | Where | How to set it |
 | --- | --- | --- |
-| Horizontal head and foot | Above and under the type area, as in horizontal books; the most common. | The header and footer as they are. |
-| Fore-edge (中缝 style, Taiwan 邊峰) | Down the outer margin: the chapter or book title from about four characters below the head of the type area, the folio ending about five above its foot, in Chinese numerals, at about 80 % of the body size. | Two vertical elements anchored to `'outer'`, below. |
-| Outer foot corner | The folio at the foot of the page, in the outer corner (Taiwan's rules for 中式 books). | A horizontal element in the footer at `'bottom-left'` with `parity: 'odd'` and one at `'bottom-right'` with `parity: 'even'` in a right-bound book (the other way round in a left-bound one). |
+| Horizontal head and foot | Above and below the type area, just like horizontal books — the most common modern convention. | Standard horizontal header and footer elements. |
+| Fore-edge (中缝 style, Taiwan 邊峰) | Running down the outer margin: chapter or book title starting ~4 characters below the top of the type area, and folio ending ~5 characters above the foot, in Chinese numerals at ~80% of body size. | Two vertical elements anchored to `'outer'` (see example below). |
+| Outer foot corner | Folio set horizontally at the outer bottom corner (traditional Taiwan 中式 style). | Horizontal footer elements at `'bottom-left'` for `parity: 'odd'` and `'bottom-right'` for `parity: 'even'` in a right-bound book (reversed for left-bound books). |
 
-The fore-edge heads, as the Sandbox adds them (**Header › Fore-edge heads (vertical)**), here for a 10 pt body (the Sandbox sets them at 80 % of the body size):
+Here is the fore-edge vertical preset that the Sandbox inserts via **Header › Fore-edge heads (vertical)**, shown for a 10 pt body (automatically scaled to 80% of body size in the Sandbox):
 
 ```json
 {
@@ -252,51 +263,51 @@ The fore-edge heads, as the Sandbox adds them (**Header › Fore-edge heads (ver
 }
 ```
 
-`anchor.to: 'outer'` (see [Element placement](#element-placement)) is the outer margin of each page, so the two elements run down the left edge of a recto and the right edge of a verso in a right-bound book (`page.binding`). `{pageNumber}` prints in the page numbering format: `trad-chinese-informal` gives 一百零三 on page 103, `cjk-decimal` 一〇三. The per-slot rules still apply: `pages: 'body'` keeps a head off the chapter openers. A short ornament between head and folio (a fish-tail ︻, a rule) is an ordinary element anchored to the same frame.
+Because `anchor.to: 'outer'` (see [Element placement](#element-placement)) always targets the outer fore-edge margin of each spread, the exact same two elements sit on the left edge of rectos and the right edge of versos in a right-bound book (`page.binding`). `{pageNumber}` honors the configured numbering format — `trad-chinese-informal` renders page 103 as 一百零三, while `cjk-decimal` renders 一〇三. Standard visibility filters still apply (e.g. `pages: 'body'` hides heads on chapter openers), and decorative separators like a fish-tail ornament (︻) or thin rule can anchor right alongside them.
 
-In the VDT a vertical block carries `vertical` (`VDTDesignTextBlock.vertical`: the region, the upright digits and the central axis of each family); its lines are in the block's own turned frame, `xOffset` down from the box's top, `baselineY` leftward from its right edge. A run of a marked line carries `tcy` or `orientation`, as a segment of the body does.
+In the VDT output, vertical text blocks include a `vertical` descriptor (`VDTDesignTextBlock.vertical`, carrying region, upright-digit settings, and per-family central axis), with lines expressed in the block's rotated coordinate frame (`xOffset` downward from top, `baselineY` leftward from the right edge) and formatted runs carrying `tcy` or `orientation` flags just like vertical body segments.
 
 ### Rule elements
 
-Rule elements render a line: horizontal across the slot, or vertical down it.
+Rule elements draw a straight hairline or bar — either horizontally across the slot or vertically down it.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `kind` | `'rule'` | — | Discriminator. |
-| `id` | `string` | — | Stable id, unique within the slot, for `anchor.to: '#id'` references. |
-| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | A horizontal rule runs along `placement.size.width` (`'fill'` = to the container edge) and is `thickness` tall. A vertical rule runs down `placement.size.height` (`'fill'` or unset = to the container edge) and is `thickness` wide — a divider between a running head and a folio. |
-| `color` | `ColorValue` | `#000000` | Stroke colour. |
-| `thickness` | `Dimension` | `0.5 pt` | Line thickness. A rule that leaves it out is drawn at the default (up to postext 1.4 it painted nothing). |
-| `width` | `Dimension \| 'full'` | `'full'` | `'full'` spans the content area; a Dimension constrains the line to a fixed length positioned by `align`. |
-| `align` | `'left' \| 'center' \| 'right'` | `'center'` | Alignment when `width` is not `'full'`. |
-| `marginFromBody` | `Dimension` | `6 pt` | Absolute distance between the rule's body-facing edge and the body edge. Independent of other elements. |
-| `marginFromEdge` | `Dimension` | `0 pt` | Horizontal inset from the aligned content edge. Only applies when `width` is a fixed `Dimension` and `align` is `'left'` or `'right'`. |
-| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Which pages the rule appears on. |
-| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Page roles the rule appears on (see the text-element `pages` field). |
-| `reserve` | `boolean` | `true` | Heading designs only: whether the rule counts toward the height the heading reserves in the text flow (see [Reserved height](Configuration-Headings#reserved-height)). |
-| `placement` | `ElementPlacement` | derived from `align` + `marginFromBody` + `marginFromEdge` | Advanced placement (see [Element placement](#element-placement)). `size.width` / `size.height` set the rule length; `width: 'fill'` is the legacy `'full'`. |
+| `kind` | `'rule'` | — | Element discriminator. |
+| `id` | `string` | — | Unique identifier within the slot for `anchor.to: '#id'` references. |
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | A horizontal rule spans `placement.size.width` (`'fill'` extends to the container edge) with height `thickness`. A vertical rule spans `placement.size.height` (`'fill'` or omitted extends to the container edge) with width `thickness` — ideal for a divider between a running head and a folio. |
+| `color` | `ColorValue` | `#000000` | Stroke color. |
+| `thickness` | `Dimension` | `0.5 pt` | Line thickness. Omitting it draws at the 0.5 pt default (through postext 1.4, omitting `thickness` drew nothing). |
+| `width` | `Dimension \| 'full'` | `'full'` | Legacy flat field: `'full'` spans the content area; a `Dimension` sets a fixed length positioned by `align`. |
+| `align` | `'left' \| 'center' \| 'right'` | `'center'` | Legacy horizontal alignment when `width` is not `'full'`. |
+| `marginFromBody` | `Dimension` | `6 pt` | Legacy flat field: distance from the rule's body-facing edge to the body edge, independent of other elements. |
+| `marginFromEdge` | `Dimension` | `0 pt` | Legacy flat field: horizontal inset from the aligned content edge when `width` is a fixed `Dimension` and `align` is `'left'` or `'right'`. |
+| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Page-number parity filter. |
+| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Page-role filter (see the text-element `pages` property above). |
+| `reserve` | `boolean` | `true` | Heading designs only: whether the rule contributes to the heading's reserved vertical height (see [Reserved height](Configuration-Headings#reserved-height)). |
+| `placement` | `ElementPlacement` | derived from `align` + `marginFromBody` + `marginFromEdge` | Unified placement (see [Element placement](#element-placement)). Use `size.width` / `size.height` for rule length; `width: 'fill'` replaces legacy `'full'`. |
 
 ### Box elements
 
-Box elements paint a rounded rectangle inside the slot — useful as a backdrop behind text in chapter openers, sidebars or footers. Box elements are positioned exclusively through the `placement` field; they have no legacy flat shorthand. Fill, stroke and corner radius live in the nested `style` object (`ElementBoxStyle`), as in the JSON example under "Element placement".
+Box elements draw rectangles and rounded shapes inside a slot — handy for background bands behind chapter openers, accent cards, or tinted footers. Box elements always use `placement` (there is no legacy flat shorthand), with fill, stroke, and corner radius grouped inside `style` (`ElementBoxStyle`), as shown in the examples under [Element placement](#element-placement).
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `kind` | `'box'` | — | Discriminator. |
-| `id` | `string` | — | Stable id, unique within the slot. Sibling elements anchor to it with `anchor.to: '#id'`. The sandbox assigns one on creation. |
-| `style.backgroundColor` | `ColorValue` | `transparent` | Fill colour. Set to `transparent` for an outline-only box. |
-| `style.borderColor` | `ColorValue` | `transparent` | Stroke colour. |
-| `style.borderWidth` | `Dimension` | `0 pt` | Stroke width. Strokes are painted on the inside of the box's bounding rectangle so the outer dimensions stay constant: the outer edge of the stroke runs along the box edge, and a rounded box keeps its outer radius. A stroke as wide as the box fills it. Canvas, HTML and PDF draw it alike (up to postext 1.4 the canvas and the PDF centred the stroke on the edge, half of it outside the box). |
-| `style.borderRadius` | `Dimension \| { topLeft?, topRight?, bottomRight?, bottomLeft? }` | `0 pt` | Corner radius. Clamped to half the smaller side at render time. Since postext 1.48 an object gives each corner its own radius, a corner left out being square: a band rounded on its top corners only. |
-| `style.borderSides` | `{ top?, right?, bottom?, left? }` | every side | The border side by side, each `{ enabled?, color?, width? }` over `borderColor` and `borderWidth`. A side is drawn when it has a colour and a width, unless it says `enabled: false`: a band with a rule at its foot only is `borderSides: { top: { enabled: false }, right: { enabled: false }, left: { enabled: false } }`. Since postext 1.48. |
-| `placement` | `ElementPlacement` | — | Required. See "Element placement" below. |
-| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Which pages the box appears on. |
-| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Page roles the box appears on (see the text-element `pages` field). |
-| `reserve` | `boolean` | `true` | Heading designs only: whether the box counts toward the height the heading reserves in the text flow (see [Reserved height](Configuration-Headings#reserved-height)). |
+| `kind` | `'box'` | — | Element discriminator. |
+| `id` | `string` | — | Unique identifier within the slot so siblings can anchor to it via `anchor.to: '#id'`. Auto-assigned in the Sandbox. |
+| `style.backgroundColor` | `ColorValue` | `transparent` | Fill color. Leave `transparent` for a border-only frame. |
+| `style.borderColor` | `ColorValue` | `transparent` | Border stroke color. |
+| `style.borderWidth` | `Dimension` | `0 pt` | Border thickness. Strokes render strictly *inside* the box's bounding rectangle so outer dimensions and outer corner radii remain exact (a stroke as thick as the box fills it cleanly). Renders identically on canvas, HTML, and PDF (through postext 1.4, canvas and PDF centered strokes on the box edge). |
+| `style.borderRadius` | `Dimension \| { topLeft?, topRight?, bottomRight?, bottomLeft? }` | `0 pt` | Corner radius, clamped at render time to half the shorter side. Since postext 1.48, pass an object to round individual corners (omitted corners stay square — handy for a tab or header band rounded only along its top edge). |
+| `style.borderSides` | `{ top?, right?, bottom?, left? }` | every side | Per-side border overrides, each taking `{ enabled?, color?, width? }` on top of `borderColor` and `borderWidth`. Any side with a color and width is drawn unless `enabled: false` — for example, a bottom-only accent rule uses `borderSides: { top: { enabled: false }, right: { enabled: false }, left: { enabled: false } }`. Since postext 1.48. |
+| `placement` | `ElementPlacement` | — | Required. See [Element placement](#element-placement) below. |
+| `parity` | `'all' \| 'odd' \| 'even'` | `'all'` | Page-number parity filter. |
+| `pages` | `'all' \| 'body' \| 'opener' \| 'part' \| 'blank' \| 'comic' \| 'composed' \| 'plate'` | `'all'` | Page-role filter (see the text-element `pages` property above). |
+| `reserve` | `boolean` | `true` | Heading designs only: whether the box contributes to the heading's reserved vertical height (see [Reserved height](Configuration-Headings#reserved-height)). |
 
 ### Image elements
 
-An `image` element draws a bitmap or SVG resource of the document — a publisher's logo on a title page, a mark in a running head. It is sized by its `placement.size`: with one of `width` / `height` left `'auto'` (the default) the other side follows the image's aspect ratio; with both set the image is fitted inside the box and centred. A missing or non-image resource draws nothing.
+An `image` element places any bitmap or SVG resource from your document into a slot — a publisher's colophon on a title page, a crest in a running head, or a photographic banner behind a chapter opener. Sizing follows `placement.size`: leave either `width` or `height` as `'auto'` (the default) to preserve the image's natural aspect ratio, or set both to fit or crop inside an exact box. Missing or non-image resources draw nothing.
 
 ```ts
 {
@@ -305,26 +316,26 @@ An `image` element draws a bitmap or SVG resource of the document — a publishe
 }
 ```
 
-`resourceId` takes the placeholders a text element's `content` takes, so one design can draw a different picture for each heading. With `resourceId: '{attr.vignette}'` in a heading style, `# Chapter I {style="opener" vignette="log"}` draws the resource `log` and `# Chapter II {style="opener" vignette="wig"}` draws `wig`: the chapters share the style instead of one clone per picture. A header or footer reads the attributes of the page's chapter, as `{attr.<key>}` does in a running head, and other placeholders work too (`'map-{chapterNumber}'`). An id that comes out empty, such as a heading without the attribute, draws nothing. Since postext 1.8.
+Since postext 1.8, `resourceId` supports the exact same placeholders as text elements, allowing a single reusable design to swap artwork dynamically per chapter or page. For instance, setting `resourceId: '{attr.vignette}'` in a heading style lets `# Chapter I {style="opener" vignette="log"}` render `log` and `# Chapter II {style="opener" vignette="wig"}` render `wig` without duplicating the style. Header and footer images resolve active chapter attributes too, as well as numeric placeholders like `'map-{chapterNumber}'`. If a placeholder resolves to an empty string (such as a chapter without that attribute), nothing is drawn.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | — | Stable identifier; other elements may anchor to it as `#id`. |
-| `resourceId` | `string` | — | Id of a bitmap or SVG `Resource` of the document. It may hold placeholders, `{attr.<key>}` among them, filled in per heading, part, box or page. |
-| `decorative` | `boolean` | `false` | The picture is decoration only (an ornament, a band): it gives no alternative text to the output even when its resource has one (see below). |
-| `fit` | `'contain' \| 'cover'` | `'contain'` | With both `width` and `height` set: `'contain'` fits the whole picture inside the box, centred; `'cover'` fills the box and crops what runs past it, as a full-bleed photograph does. A cover crop keeps the resource's safe area whole (see [Resources](Document-Format-Resources)); where the box's shape cannot hold it, the smallest window that does is shown and the box is left unfilled across one side. Ignored when a side is `'auto'`. Since postext 1.38. A picture that stands upright in a vertical page's flow (a heading's design in a vertical book) is cropped as the sheet shows it, since postext 1.39; up to 1.38 it was fitted whole. |
-| `focus` | `{ x: number; y: number }` | — | The point of the picture a cover crop centres, in fractions of the picture: `{ x: 0.5, y: 0.3 }` for a face in the upper third. The crop still keeps the safe area in view. Without it the margins round the safe area are cropped in proportion to their sizes, or the picture is centred. In the Sandbox the image editor's **Focus point** shows the picture with the part the crop keeps outlined; a click on it, or the arrow keys, set the point (since postext 1.39). |
-| `placement` | `ElementPlacement` | — | Anchor, offset and size (see [Element placement](#element-placement)). A `'fill'` side runs to the container edge. |
-| `parity`, `pages` | as above | `'all'` | Which pages the image appears on. |
-| `reserve` | `boolean` | `true` | Heading designs only: whether the image counts toward the height the heading reserves in the text flow (see [Reserved height](Configuration-Headings#reserved-height)). |
+| `id` | `string` | — | Unique identifier so sibling elements can anchor to it via `#id`. |
+| `resourceId` | `string` | — | ID of a bitmap or SVG `Resource` in the document. Supports placeholders — including `{attr.<key>}` — resolved per heading, part, box, or page. |
+| `decorative` | `boolean` | `false` | Marks the image as purely decorative (such as an ornament or divider band), suppressing alt text in HTML and tagged PDF even if the underlying resource defines one (see below). |
+| `fit` | `'contain' \| 'cover'` | `'contain'` | Applies when both `width` and `height` are set: `'contain'` scales the full image to fit centered inside the box, while `'cover'` fills the entire box and crops overflow (ideal for full-bleed photos). Cover crops always preserve the resource's safe area (see [Resources](Document-Format-Resources)); if the box's aspect ratio cannot enclose the safe area while filling, Postext shows the tightest window containing the safe area and leaves one side unfilled. Ignored if either dimension is `'auto'`. Since postext 1.38. (Since postext 1.39, upright images inside vertical-book heading designs crop in sheet orientation rather than falling back to contain.) |
+| `focus` | `{ x: number; y: number }` | — | Normalized focal point (0–1) centered by a `'cover'` crop — e.g. `{ x: 0.5, y: 0.3 }` to keep a portrait's eyes in the upper third while still honoring the safe area. When omitted, Postext trims margins around the safe area proportionally (or centers the image). Since postext 1.39, the Sandbox's **Focus point** picker previews the active crop frame directly and lets you click or nudge with arrow keys. |
+| `placement` | `ElementPlacement` | — | Anchor, offset, and size (see [Element placement](#element-placement)). Setting a side to `'fill'` extends it to the container edge. |
+| `parity`, `pages` | as above | `'all'` | Page parity and page role filters. |
+| `reserve` | `boolean` | `true` | Heading designs only: whether the image contributes to the heading's reserved vertical height (see [Reserved height](Configuration-Headings#reserved-height)). |
 
-The PDF backend embeds the resource like a figure (an SVG with a print master uses it); the HTML viewer resolves it through `resourceImageUrl`.
+The PDF backend embeds the image just like a figure (using an SVG's PDF print master when present), while the HTML viewer resolves it through `resourceImageUrl`.
 
-A picture that a design draws counts as content when its resource describes it. The description (the resource's `altText`, or else its caption as plain text, with a chip read by its label and a `:ref` by its `text` when it has one) goes into the VDT (`VDTDesignImageBlock.altText`). It becomes the `alt` of the `<img>` in HTML and a `Figure` with `/Alt` in a tagged PDF, read right after the text of its design (a chapter's plate after the chapter's heading). A picture whose resource has neither, and one marked `decorative`, is decoration: `alt=""` with `role="presentation"`, and an artifact in the PDF. A running head's or footer's picture repeats on every page, so it is furniture whatever its resource says: no `altText` in the VDT, `alt=""` with `role="presentation"` in HTML, an artifact of the page in the PDF.
+**Accessibility and tagging.** A design image counts as meaningful content whenever its underlying resource carries a description — using `altText`, or falling back to its plain-text caption (with chips read by label and `:ref` by its `text` if set). Postext writes that string into `VDTDesignImageBlock.altText`, emits it as `<img alt="...">` in HTML, and tags it as a `Figure` with `/Alt` in accessible PDFs immediately after its slot's text (for example, a chapter plate right after the chapter heading). Images without a description, or those marked `decorative: true`, are emitted as presentation-only (`alt=""`, `role="presentation"`, and PDF artifact). Because header and footer images repeat on every page, they are always treated as page furniture regardless of resource metadata (no `altText` in VDT, `alt=""` with `role="presentation"` in HTML, and PDF artifact).
 
 ### Path elements
 
-A `path` element draws a vector shape that a box cannot: a bar that runs into the spine with a slanted end, a ribbon with a notch, the chevrons beside a running head, a speech-bubble tail on a card. The outline is SVG path data, written in fractions of the element's own box by default, so the shape stretches with the box and follows it when the box moves: a ribbon sized to `{ to: '#title', edge: 'right' }` is as long as the title in every language. Every design slot takes it: running heads, heading and part designs, contents part rows, box designs and a composed page's decoration. Since postext 1.48.
+Since postext 1.48, `path` elements let you draw custom vector geometry that rectangles and hairlines cannot express — a spine bar with a diagonal cut, a notched title ribbon, directional chevrons beside a running head, or a callout tail. Paths use standard SVG path syntax written in normalized box coordinates by default (`viewBox: [1, 1]`), so shapes scale and follow dynamically whenever anchored targets resize across translations: a ribbon sized to `{ to: '#title', edge: 'right' }` automatically tracks the title's length in every language. Supported in every design slot: running heads, heading and part designs, TOC part rows, box designs, and composed-page decorations.
 
 ```ts
 {
@@ -337,20 +348,40 @@ A `path` element draws a vector shape that a box cannot: a bar that runs into th
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `kind`, `id` | `'path'`, `string` | — | Discriminator, and a stable id other elements may anchor to. |
-| `d` | `string` | — | SVG path data: `M L H V C S Q T A Z`, absolute and relative, in the units of `viewBox`. Data that cannot be read (no initial move, a letter that is no command, a command short of its numbers) draws nothing and is reported as `unknownConfigValue`; the element's box still stands for the elements anchored to it. |
-| `viewBox` | `[number, number]` | `[1, 1]` | The width and height of the space `d` is written in. With the default, `1` is the whole width or height of the box. A path copied from a drawing keeps its drawing's size here (`[24, 24]`). |
-| `preserveAspectRatio` | `'none' \| 'meet'` | `'none'` | `'none'` stretches the `viewBox` to the box on each axis; `'meet'` scales it evenly to fit inside, centred: an icon that must not be squashed. |
-| `fill`, `stroke` | `ColorValue` | black fill | The fill and the outline. With neither, the shape is filled black, as an SVG path is; with `stroke` alone it has no fill. Palette-linked colours follow the palettes of the page and the part. |
-| `width`, `dash` | `Dimension`, `Dimension[]` | `0.5pt`, solid | The outline's thickness and dash pattern, page lengths that do not stretch with the box, so a stretched shape keeps an even line. |
-| `placement` | `ElementPlacement` | — | Placed and sized as a box element is (see [Element placement](#element-placement)): a side left out, or `'fill'`, runs to the container's edge. |
-| `parity`, `pages`, `pin`, `reserve` | as box elements | `'all'`, `false`, `true` | Which pages it appears on, whether it stays where the template draws its frame (a composed page's decoration), and whether it counts toward a heading's reserved height. |
+| `kind`, `id` | `'path'`, `string` | — | Element discriminator and unique identifier for sibling anchors. |
+| `d` | `string` | — | SVG path commands (`M L H V C S Q T A Z`, absolute or relative) in `viewBox` units. Malformed path data (missing initial move, unknown command, or too few arguments) draws nothing and emits an `unknownConfigValue` warning, though the element's bounding box still resolves for siblings anchored to it. |
+| `viewBox` | `[number, number]` | `[1, 1]` | Coordinate space width and height for `d`. At the default `[1, 1]`, `1` equals 100% of the box's width or height; set an explicit canvas such as `[24, 24]` when pasting icons from a vector editor. |
+| `preserveAspectRatio` | `'none' \| 'meet'` | `'none'` | `'none'` stretches the path independently on each axis to fill the box; `'meet'` scales uniformly and centers inside the box so icons never distort. |
+| `fill`, `stroke` | `ColorValue` | black fill | Fill and outline colors. Omitting both fills the path solid black (matching SVG defaults); specifying only `stroke` leaves the interior unfilled. Palette-linked colors adapt automatically to page and part palettes. |
+| `width`, `dash` | `Dimension`, `Dimension[]` | `0.5pt`, solid | Stroke thickness and dash pattern expressed in true page lengths — never stretched when the box scales, keeping line weights crisp and even. |
+| `placement` | `ElementPlacement` | — | Positioned and sized just like a box element (see [Element placement](#element-placement)): omitted or `'fill'` dimensions extend to the container edge. |
+| `parity`, `pages`, `pin`, `reserve` | as box elements | `'all'`, `false`, `true` | Page visibility filters, template-frame pinning (for composed-page decorations), and whether the path contributes to a heading's reserved height. |
 
-A path is painted as a vector shape on the canvas, in the PDF, in the HTML viewer and in the fixed-layout EPUB, as a layout artifact in a tagged PDF, and left out of the reflowable EPUB with the rest of the page furniture. A click answers on its ink, not on its empty box. A key the element does not have is `unknownConfigKey`. Paths are not rotated in this release.
+Paths render as true vectors across canvas, PDF, HTML viewer, and fixed-layout EPUB, are marked as layout artifacts in tagged PDFs, and are omitted alongside other page furniture in reflowable EPUBs. Hit-testing responds strictly on painted ink rather than empty bounding space. Unknown properties emit `unknownConfigKey`. Path rotation is not yet supported in this release.
+
+### Clickable links
+
+Every placed design element (`text`, `image`, `box`, `rule`, and `path`) accepts an optional `link` property that turns the element into a clickable link across HTML, fixed-layout EPUB, PDF, and interactive viewers (Sandbox, `postext-viewer`, and Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **External URLs:** accepts `https:`, `http:`, `mailto:`, `tel:`, and `ftp:` (plus relative URLs in HTML). Unsafe schemes such as `javascript:`, `data:`, or `file:` are rejected and reported as `unknownConfigValue`.
+- **Internal destinations:** prefix any anchor ID with `#` (`#sec-intro`, `#box-safety`, `#ref-key`, or a resource ID such as `#fig-map`). Writing `link: '#toc'` automatically links to the first `:::toc` block in the document or book unless you define an explicit `{#toc}` anchor (such as `# Contents {#toc}`), which takes precedence.
+- **Placeholders:** `link` supports the same template placeholders as `content` — for example, `link: '{attr.url}'` or `link: '#{attr.section}'` on a chapter opener or composed page. An empty expansion emits no link.
+- **Image inheritance:** a `DesignImageElement` without its own `link` inherits `Resource.link` from the image resource it displays; setting `link` on the element overrides it.
+- **Outputs & accessibility:** HTML and fixed-layout EPUB wrap the element in `<a class="pt-design-link">` without shifting coordinates; PDF emits a `/Link` annotation (URI action or internal `/Dest`) and wraps linked content text or figures in a `Link` structure element when `accessible: true`. In the Sandbox, edit **Link** inside any slot element card.
 
 ### Element placement
 
-`ElementPlacement` is the unified positioning model used by every element type (text, rule, box, image, path) inside any design slot — page header, page footer, or heading-level advanced design slot. Three pieces of state describe a placement:
+`ElementPlacement` is Postext's unified layout model shared by every element kind (`text`, `rule`, `box`, `image`, `path`) across every design slot — headers, footers, heading designs, part dividers, callout box designs, and composed-page decorations. It breaks positioning into three clean pieces:
 
 ```ts
 interface ElementPlacement {
@@ -372,56 +403,56 @@ interface ElementPlacement {
 }
 ```
 
-`AnchorEdge` accepts:
+`AnchorEdge` accepts two families of edges:
 
-- **Container edges** (when `anchor.to` is `'container'`, `'page'`, `'bleed'` or `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` and `center`, the middle of the frame.
-- **Element-relative edges** (when `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, `align-right`.
+- **Frame edges** (when `anchor.to` is `'container'`, `'page'`, `'bleed'`, or `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right`, and `center`.
+- **Element-relative edges** (when `anchor.to` is `'#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, and `align-right`.
 
-Each element-relative edge puts one corner of the element on a corner of the element it anchors to, and `offset` moves it from there:
+Each element-relative edge snaps one corner of your element directly to a corner of the target element before `offset` is applied:
 
-- `right-of`: its top-left corner on the target's top-right corner (beside it, tops level); `left-of`: its top-right corner on the target's top-left corner;
-- `below`: its top-left corner on the target's bottom-left corner (under it, left edges level); `above`: its bottom-left corner on the target's top-left corner;
-- `align-top` and `align-left`: its top-left corner on the target's top-left corner. The two names give the same placement: both the top and the left edges line up;
-- `align-bottom`: its bottom-left corner on the target's bottom-left corner;
-- `align-right`: its top-right corner on the target's top-right corner.
+- `right-of` / `left-of`: aligns top edges side-by-side (`right-of` puts your top-left corner on the target's top-right corner; `left-of` puts your top-right on its top-left).
+- `below` / `above`: aligns left edges stacked vertically (`below` puts your top-left on the target's bottom-left; `above` puts your bottom-left on its top-left).
+- `align-top` and `align-left`: both pin your top-left corner onto the target's top-left corner (lining up top and left edges together).
+- `align-bottom`: pins your bottom-left corner to the target's bottom-left corner.
+- `align-right`: pins your top-right corner to the target's top-right corner.
 
-An element-relative edge used with `'container'`, `'page'` or `'bleed'`, and a container edge used with `'#id'`, are read as the top-left corner.
+Mixing edge families (for example, passing an element-relative edge with `'container'`, `'page'`, or `'bleed'`, or a frame edge with `'#id'`) falls back to the top-left corner.
 
-**A point along a side.** On an anchor to `'#id'` (another element, or on a composed page a frame or a group), `at` picks a point along the side the edge names: `'start'`, `'center'`, `'end'`, or a fraction of the side from its start, `0` to `1`. Along the side the element is centred on that point; across it the edge keeps its place, so `below` with `at: 'center'` hangs a tick under the middle of a frame and `right-of` with `at: 0.5` sets a mark halfway down its side. A horizontal side (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom`, and the corners, read as their side) starts where the page's lines start: on the right of a right-to-left page. A vertical side (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) starts at its top. A number outside 0 to 1 is held at the nearer end; a word other than the three is reported as `unknownConfigValue` and ignored, as is `at` on `'container'`, `'page'`, `'bleed'`, `'outer'` and on `center`. Since postext 1.48; without `at` the edge keeps its own point, as before.
+**Positioning along a side (`at`).** Since postext 1.48, anchors targeting `'#id'` (another element, or a frame/group on a composed page) accept `at` to pick a point along the anchored side: `'start'`, `'center'`, `'end'`, or a fraction from `0` to `1`. Your element centers on that point along the side while holding its edge flush across it — so `below` with `at: 'center'` hangs a tick mark directly beneath the center of a card, and `right-of` with `at: 0.5` sets a marker halfway down its side. Horizontal sides (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom`, and corner edges read along their side) start where the page's lines start (on the right in RTL); vertical sides (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) start at the top. Numbers outside `0`–`1` clamp to the nearest end; unrecognized keywords — or using `at` on `'container'`, `'page'`, `'bleed'`, `'outer'`, or `center` — emit `unknownConfigValue` and are ignored. Omitting `at` preserves the default corner behavior.
 
 ```json
 { "kind": "rule", "id": "tick", "direction": "vertical", "placement": { "anchor": { "to": "#card", "edge": "below", "at": "center" }, "size": { "height": { "value": 4, "unit": "mm" } } } }
 ```
 
-**Start and end edges.** `top-start`, `start`, `bottom-start`, `top-end`, `end` and `bottom-end` (with `'container'`, `'page'`, `'bleed'` or `'outer'`), and `align-start` and `align-end` (with `'#id'`), name the side the page's lines start from instead of a fixed side. On a left-to-right page `top-start` is `top-left`; on a right-to-left page, and on a vertical page, whose lines follow each other from the right, it is `top-right`. With these edges the offset's `x` runs from the start side to the end side, so on a right-to-left page a positive `x` moves the element left: the element is the mirror image of the left-to-right one. A template's decoration and the running heads are laid on the sheet, so a kicker written `top-start` stands over the title frame in an Arabic edition and in a Spanish one alike. A frame is laid in the page's flow, already mirrored or turned, where `start` is always its left, the same as `left`. In a heading's design, laid in the flow too, `start` is `left`. In the Sandbox the slot editor's **Alignment** list has **Start** and **End**, and the edge lists have the start and end sides. Since postext 1.39; up to 1.38 these words read as `top-left`.
+**Logical start and end edges.** Since postext 1.39, `top-start`, `start`, `bottom-start`, `top-end`, `end`, and `bottom-end` (for frame anchors) plus `align-start` and `align-end` (for `'#id'` anchors) reference the reading-flow start and end instead of physical left and right. On a left-to-right page, `top-start` equals `top-left`; on a right-to-left or vertical page (where lines progress from right to left), it equals `top-right`. With logical edges, `offset.x` also flows from start toward end — meaning positive `x` shifts *left* on RTL pages, mirroring the entire design automatically. Because running heads and template decorations sit on the physical sheet, a `top-start` kicker sits over the title frame identically in both Spanish and Arabic editions. Inside flow-mirrored spaces (composed-page frames and heading designs), `start` always maps to `left` because the flow itself is already mirrored. In the Sandbox slot editor, **Start** and **End** appear in both the **Alignment** dropdown and edge pickers. (Through postext 1.38, these keywords resolved as `top-left`.)
 
-`anchor.to: 'page'` anchors the element to the **trim box** (the physical page after cutting) and `'bleed'` to the trim box grown by `cutLines.bleed` on every side (identical to the trim box while cut lines are disabled). Both frames also become the reference for `size: 'fill'` and for the automatic width clamp, so a coloured band can run edge to edge regardless of the page margins:
+**Trim box (`'page'`) and bleed (`'bleed'`).** Anchoring to `'page'` targets the physical **trim box** after cutting; anchoring to `'bleed'` expands that box outward by `cutLines.bleed` on every side (identical to `'page'` when cut lines are off). Both frames also act as the reference for `size: 'fill'` and auto-width clamping, letting full-bleed color bands run cleanly edge to edge across margins:
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "value": 6, "unit": "cm" } } }, "style": { "backgroundColor": { "hex": "#1d3557", "model": "hex" } } }
 ```
 
-A size can also run to an edge of another box: `{ to, edge }`, where `to` names the box as an anchor does (`'container'`, `'page'`, `'bleed'`, `'outer'`, or `'#id'` of another element and, on a composed page's decoration, of a frame or a group) and `edge` says which of its edges: `'top'` or `'bottom'` for a height, `'left'` or `'right'` for a width, or `'center'` for its middle on either axis (since postext 1.48): a band from a frame's left edge to the middle of the frame beside it, a vertical rule from under a card down to the middle of the row below. The length runs from the element's anchor point to that edge, the way the element grows; an edge behind the anchor point gives 0, and an edge across the size's axis, or a box that is not there, reads as `'fill'`. A ground from the foot of a band down to the bleed stays in the template and follows the band when the band moves. Since postext 1.38:
+**Sizing to another box's edge (`{ to, edge }`).** Since postext 1.38, any `size` dimension can stretch dynamically to an edge of another frame or element: `{ to, edge }`, where `to` is `'container'`, `'page'`, `'bleed'`, `'outer'`, or `'#id'` (including composed-page frames and groups) and `edge` is `'top'` / `'bottom'` for heights, `'left'` / `'right'` for widths, or `'center'` on either axis (since postext 1.48). That lets you span a banner from one frame's left edge to the midpoint of its neighbor, run a vertical divider down to the middle of the row below, or stretch a tinted ground from the bottom of a band all the way to the bleed edge so it tracks the band automatically whenever the band moves. Length is measured from the element's anchor point along its growth direction (an edge behind the anchor evaluates to `0`; a perpendicular edge or missing target falls back to `'fill'`):
 
 ```json
 { "kind": "box", "id": "ground", "placement": { "anchor": { "to": "#band", "edge": "below" }, "size": { "width": "fill", "height": { "to": "bleed", "edge": "bottom" } } }, "style": { "backgroundColor": { "hex": "#f6efe0", "model": "hex" } } }
 ```
 
-`minHeight` (since postext 1.64) is a floor for a fixed height or one that runs to an edge: the element is never shorter than that, and grows past it when the edge it runs to moves down. A chapter opener's band that runs to a few millimetres under its lead (an empty `leadPad` box hung below the lead) keeps the design's height while the title is short and grows with a title that takes more lines; whatever hangs below the band follows it. It has no effect on an `'auto'` or `'fill'` height.
+**Minimum height floor (`minHeight`).** Since postext 1.64, `size.minHeight` sets a floor on fixed or edge-sized heights: the element stays at least that tall while still expanding smoothly if its target edge pushes downward. For example, a chapter-opener band sized to a spacer below the lead (`#leadPad`) maintains its classic height for short titles and grows gracefully for multi-line titles, carrying any elements anchored beneath it along. Ignored when `height` is `'auto'` or `'fill'`.
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "to": "#leadPad", "edge": "bottom" }, "minHeight": { "value": 101, "unit": "mm" } } }, "style": { "backgroundColor": { "hex": "#2b4acb", "model": "hex" } } }
 ```
 
-With cut lines on, whatever an element paints past the bleed box is clipped (see [Cut lines](Configuration-Page-and-Layout#cut-lines)).
+When crop marks are active, anything painted past the bleed boundary is automatically clipped (see [Cut lines](Configuration-Page-and-Layout#cut-lines)).
 
-`anchor.to: 'outer'` (header and footer slots) anchors the element to the page's **outer margin**: from the edge of the type area to the trim edge on the side away from the spine, and from the head of the type area to its foot. It is on the right of a recto and the left of a verso in a left-bound book and the other way round in a right-bound one (`page.binding`), so one element serves both pages of a spread: a running head down the fore-edge (see [Vertical text elements](#vertical-text-elements)). In any other slot it reads as `'container'`. A text element's `offset` may be written in `em`, ems of its own `fontSize`: four characters below the head of the type area is `{ "y": { "value": 4, "unit": "em" } }`.
+**Outer margin (`'outer'`).** Available in header and footer slots, `anchor.to: 'outer'` targets the page's **fore-edge margin** — spanning horizontally from the outer edge of the type area to the trim edge, and vertically from the top of the type area to its foot. It sits on the right of rectos and left of versos in left-bound books (and reversed in right-bound books per `page.binding`), so a single definition handles both sides of a spread — perfect for vertical fore-edge running heads (see [Vertical text elements](#vertical-text-elements)). In other slots it behaves like `'container'`. Text offsets here support `em` units relative to the element's own `fontSize` (for instance, `{ "y": { "value": 4, "unit": "em" } }` drops four characters below the top of the type area).
 
-Inside a heading's advanced-design slot, page- and bleed-anchored elements do not grow the height reserved for the heading unless they extend below the heading's top edge (a band across the top of the page sits behind the opener; a band reaching below the heading pushes the body text down). Use `advancedDesign.minHeight` to reserve a fixed opener height regardless, and `reserve: false` on an element that should not push the text at all. The full rules are under [Reserved height](Configuration-Headings#reserved-height).
+**Interaction with heading reserved height.** Inside a heading's advanced design slot, `'page'`- and `'bleed'`-anchored elements only increase the heading's reserved height if they extend below the heading's top edge (so a top-of-page banner sits behind the opener, while a band reaching beneath it pushes body text down). Set `advancedDesign.minHeight` to guarantee a fixed opener band height, or `reserve: false` on decorative elements that should never push prose. See [Reserved height](Configuration-Headings#reserved-height) for the complete rules.
 
-Each element has a stable `id` (auto-assigned by the sandbox; you can also set it by hand). Elements anchored to other elements form a small dependency graph that the engine resolves before measuring, so an element can chain off another without manual coordinates.
+Every element carries a stable `id` (auto-generated by the Sandbox or authored by hand). Before measuring, the engine resolves element-to-element anchors as a dependency graph, letting you chain labels, rules, and backdrops cleanly without hard-coded page coordinates.
 
-The legacy `align` + `marginFromBody` + `marginFromEdge` shape is parsed on input and rewritten into a placement at config-resolution time, so existing configs keep working unchanged.
+Legacy flat fields (`align`, `marginFromBody`, `marginFromEdge`) remain fully supported and are normalized into `placement` during config resolution so existing configurations continue working without modification.
 
 ---
 

@@ -75,9 +75,16 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 - ✅ `.postext` bundles and the bundle API
 - ✅ Composed pages: templates, frames and slots ([#846](https://github.com/drnachio/postext/issues/846)), connectors, leaders, grids, modules and overlap checks ([#1051](https://github.com/drnachio/postext/issues/1051)), one shell for every page, modules side by side and frame looks ([#1086](https://github.com/drnachio/postext/issues/1086))
 - ✅ The Sandbox: books, Design panel, previews, phone layout, find and replace ([#1480](https://github.com/drnachio/postext/issues/1480)), designs to try, save and share ([#1523](https://github.com/drnachio/postext/issues/1523)), a Design panel reworked around the page ([#1692](https://github.com/drnachio/postext/issues/1692))
-- ✅ The Cookbook, the showcase books and the built-in guide
-- ✅ The `postext-port` agent skill
-- ✅ The website in twelve languages, at WCAG 2.2 AAA, with the docs' films in eleven ([#1374](https://github.com/drnachio/postext/issues/1374))
+- ✅ The Cookbook (232 recipes, all recaptured on `1.119.2`), the showcase books and the unified 12-language built-in guide
+- ✅ The `postext-port` agent skill (with HarfBuzz rendering in the book's language, [#1951](https://github.com/drnachio/postext/issues/1951))
+- ✅ The website in twelve languages, at WCAG 2.2 AAA, with the docs' films in eleven ([#1374](https://github.com/drnachio/postext/issues/1374)), aesthetic & didactic overhaul with 804 localized SVG illustrations and 12-locale human prose ([#1887](https://github.com/drnachio/postext/issues/1887)), and SEO hardening + IndexNow ([#1891](https://github.com/drnachio/postext/issues/1891), [#1934](https://github.com/drnachio/postext/issues/1934))
+- ✅ HarfBuzz font-file measurement by default in browser, worker, CLI, and Node servers (`measureWithFontFiles`, no canvas required) ([#1937](https://github.com/drnachio/postext/issues/1937), [#1945](https://github.com/drnachio/postext/issues/1945), [#1957](https://github.com/drnachio/postext/issues/1957))
+- ✅ Standalone `postext-sandbox` published on npm and JSR ([#1938](https://github.com/drnachio/postext/issues/1938))
+- ✅ Multi-file & Markdown chapter joining in `postext join`, `joinBundleFiles`, Sandbox *Import chapters…*, and `sandbox_import_chapters` ([#1916](https://github.com/drnachio/postext/issues/1916), [#1923](https://github.com/drnachio/postext/issues/1923))
+- ✅ Lost, duplicate, and over-resolved picture checks in Sandbox and bundles ([#1931](https://github.com/drnachio/postext/issues/1931)) and lighter EPUB pictures + KDP delivery-fee report ([#1882](https://github.com/drnachio/postext/issues/1882))
+- ✅ Clickable links on images, design elements, and `#toc` folios across PDF, HTML, EPUB, and Folio ([#1948](https://github.com/drnachio/postext/issues/1948))
+- ✅ Lists of figures, tables, and any numbered resource via `:::toc{of="figure"}` ([#1949](https://github.com/drnachio/postext/issues/1949))
+- ✅ GitHub-Flavoured Markdown (GFM) input: pipe tables, block images, thematic breaks, reference links, autolinks, and *Normalise to Postext* ([#1950](https://github.com/drnachio/postext/issues/1950))
 
 ---
 
@@ -85,11 +92,9 @@ Other open requests are the [issues](https://github.com/drnachio/postext/issues)
 
 These are deliberate scope decisions; see [Architecture → Non-Goals](Architecture#non-goals):
 
-- **Layout on the server.** Measurement uses canvas font metrics, so layout runs in a browser or a Web Worker; headless Chrome covers batch jobs. Writing the PDF or EPUB from a finished layout also works in Node.
-- **WYSIWYG editing.** Postext lays out; it does not implement a page editor. (The Sandbox edits the markdown.)
 - **CSS `column-count`.** Postext replaces CSS multi-column layout rather than wrapping it.
 - **Responsive breakpoint management.** The caller decides when to lay out again.
-- **Collaborative editing.** Layout is stateless; collaboration belongs in a higher layer.
+- **Collaborative editing & editorial workflow.** Layout is stateless; permissions, review workflows, and real-time collaboration belong in the host layer (built on `postext/annotate` and `postext-viewer`).
 
 ---
 

@@ -1,20 +1,21 @@
 # Integration: annotation marks
 
-> layoutAnnotations lays highlights, underlines, struck words, replacements between the lines, insertion carets, margin notes and boxes over the laid-out pages; paintAnnotations, annotationsSvg and annotationAt paint them and find them under a point; ANNOTATION_KINDS, the options of each kind and of the layout, MarkPrimitive and MarkCanvas, marks on right-to-left and vertical pages, painting order, hit testing and when to lay marks out again
+> Lay out and render editorial proofreading marks—highlights, underlines, strikes, interlinear replacements, insertion carets, margin notes, and boxes—over composed Postext pages on canvas or SVG, with hit testing and full RTL and vertical support
 
-*Generated from [`docs/integration-marks-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-marks-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/integration-marks), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-marks-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-marks-en.mdx) (updated 2026-12-10). Read it on [postext.dev](https://postext.dev/en/docs/integration-marks), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This page is for developers. It shows how to draw proofreading marks on the pages: highlights, underlines, crossed-out words, new words written above the line, a mark where text goes in, notes in the margin and boxes. The marks follow the lines, even on pages set right to left or in vertical columns. They can be drawn on a canvas or as an SVG picture placed over a page image. A click on a mark tells which one it is. The marks must be placed again each time the pages change.
+This developer guide explains how to draw proofreading and editorial marks directly onto composed Postext pages, including highlights, underlines, strikethroughs, interlinear replacements, insertion carets, margin notes, and boxes. Every mark follows the exact geometry of the laid-out lines—even on right-to-left pages or vertical columns. You can render the marks onto a canvas or generate a standalone SVG overlay to sit cleanly over a page image. Built-in hit testing tells your application which mark sits beneath a user's click or pointer. Because marks depend on the composed lines, you simply lay them out again whenever the text or page layout changes.
 
-**Seven kinds of mark, laid out in the text's own frame, painted on a canvas or written as SVG.**
+**Seven proofreading mark types, aligned to the text's own coordinate frame and ready to paint on canvas or export as SVG.**
 
-`layoutAnnotations` turns the host's annotations into drawing primitives on
-the sheet. It reads the lines of the laid-out document, so a strike crosses
-the letters at the height of their middle, a replacement is written in the
-leading above the struck words, and a note's flag goes to the nearest margin
-with a dashed leader to its words.
+Proofreading and editorial review happen directly on composed pages—not in raw Markdown. `layoutAnnotations` translates your application's annotation records into crisp drawing primitives positioned against the laid-out lines: a strikethrough cuts cleanly through the x-height, a replacement label sits in the leading above the struck words, and a margin note anchors its flag in the nearest margin with a dashed leader pointing back to the passage.
+
+> **Figure: Annotation, underline, and mark layers over composed pages**
+> Marks attach to document anchors and draw over the exact line rectangles without disturbing text composition.
+>
+> *Draw highlights, comments, or proof marks over the page without recalculating layout.*
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -27,43 +28,35 @@ const shapes = layoutAnnotations(doc, [
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
 
-A mark knows nothing of who made it or what became of it. The host picks the
-kind, the colour and the label from its own records: a comment becomes a
-`note`, an accepted correction a `replace`, a fact to check a `highlight` in
-the colour of its state. The ranges come from
-[anchors](Integration-Anchors-and-Edits) resolved against the text being
-shown.
+Marks are intentionally stateless: they carry no authorship or workflow metadata of their own. Your host application maps its domain records to a kind, colour, and label—turning a reviewer comment into a `note`, an accepted edit into a `replace`, or a fact-check item into a status-coloured `highlight`. The character ranges come from [anchors](Integration-Anchors-and-Edits) resolved against the active chapter text.
 
 ## The kinds
 
 | Kind | Drawn as | Uses |
 | --- | --- | --- |
-| `highlight` | A translucent fill over each piece of the range (opacity 0.35, `highlightOpacity`). | `range`, `color` |
-| `underline` | A line under the baseline; on a vertical page, a sideline on the right of the column. | `range`, `color` |
-| `strike` | A line through the middle of the letters. | `range`, `color` |
-| `replace` | The strike, and `text` written over the struck words on a paper-coloured label. | `range`, `text`, `color` |
-| `insert` | A caret under the line at `range.start`, and `text` over it. | `range.start`, `text`, `color` |
-| `note` | The range tinted (opacity 0.18), and a flag in the margin with `label`, joined to the range by a dashed leader. | `range`, `label`, `color` |
-| `box` | An outline round each piece. | `range`, `color` |
+| `highlight` | A translucent fill across each line fragment of the range (default opacity 0.35, set via `highlightOpacity`). | `range`, `color` |
+| `underline` | A rule beneath the baseline; on vertical pages, a sideline along the right edge of the column. | `range`, `color` |
+| `strike` | A rule drawn through the vertical centre of the letters. | `range`, `color` |
+| `replace` | A strikethrough paired with `text` printed above the struck words on a paper-coloured label. | `range`, `text`, `color` |
+| `insert` | An insertion caret below the line at `range.start`, paired with `text` above it. | `range.start`, `text`, `color` |
+| `note` | A light tint over the range (opacity 0.18) plus a margin flag showing `label`, connected by a dashed leader. | `range`, `label`, `color` |
+| `box` | A stroked outline around each fragment of the range. | `range`, `color` |
 
-`ANNOTATION_KINDS` lists the seven names, in this order, and `AnnotationKind`
-is their type. A host that reads kinds from its database checks them against
-the list before it lays marks out.
+`ANNOTATION_KINDS` exports these seven names in the exact order shown above, paired with the `AnnotationKind` TypeScript union. When reading stored kinds from a database or external payload, validate them against `ANNOTATION_KINDS` before calling `layoutAnnotations`.
 
-An annotation (`Annotation`) has these fields:
+Each `Annotation` object accepts the following fields:
 
 | Field | What it is |
 | --- | --- |
-| `id` | The host's id, a string. `annotationAt` answers with it, and the SVG writes it on the mark. |
-| `kind` | One of `ANNOTATION_KINDS`. |
-| `range` | A `TextRange` of the chapter's Markdown. An `insert` marks the point `range.start` and ignores `range.end`. |
-| `text` | `replace`: the new text; `insert`: the text inserted. Without it, a `replace` is a strike and an `insert` a caret alone. Other kinds ignore it. |
-| `label` | `note`: a short label in its flag (a number, an initial). Without it the flag shows the note's number among the notes of its margin on that page, counted from 1 in the order given. Other kinds ignore it. |
-| `color` | A CSS colour. Absent: the kind's default. |
-| `chapter` | The position in the book of the chapter the range is in, for text a story carried in from another chapter (see [Text on the page](Integration-Text-on-the-Page#chapters-and-books)). |
+| `id` | Your host identifier (a string). Returned by `annotationAt` and written to SVG elements as `data-annotation`. |
+| `kind` | One of the values in `ANNOTATION_KINDS`. |
+| `range` | A `TextRange` within the chapter's Markdown. An `insert` mark uses only `range.start` and ignores `range.end`. |
+| `text` | The replacement string for `replace`, or the inserted string for `insert`. If omitted, `replace` draws a plain strike and `insert` draws a bare caret. Ignored by other kinds. |
+| `label` | A short marker displayed inside a `note` flag (such as a number or initials). When omitted, the flag automatically numbers the note among the notes in that margin on that page, starting from 1 in input order. Ignored by other kinds. |
+| `color` | Any valid CSS colour string. Defaults to the kind's built-in colour when omitted. |
+| `chapter` | The chapter's position in the book containing this range—needed when a story pulls content across chapters (see [Text on the page](Integration-Text-on-the-Page#chapters-and-books)). |
 
-The default colours (`DEFAULT_ANNOTATION_COLORS`) are each at least 3:1
-against white paper and against dark paper (#1e1e1e):
+The built-in defaults (`DEFAULT_ANNOTATION_COLORS`) are chosen to maintain at least a 3:1 contrast ratio on both white paper and dark paper (`#1e1e1e`):
 
 | Kind | Default |
 | --- | --- |
@@ -75,56 +68,41 @@ against white paper and against dark paper (#1e1e1e):
 | `note` | `#8a55d6` |
 | `box` | `#2f6fd6` |
 
-A host that colours marks by author or by state passes `color`, and checks
-its own colours for contrast against the paper of its pages.
+If your application overrides `color` to distinguish reviewers or editorial states, check that your palette holds sufficient contrast against your book's paper colour.
 
 ### How each kind is drawn
 
-Sizes come from the marked text's em, not from the line's height, which
-grows with the leading.
+Proportions derive from the marked text's em size rather than total line height, keeping marks visually balanced even when leading is generous.
 
-- **Strike**: through the middle of the lowercase letters, 0.27 em over the baseline; on a vertical page, down the middle of the column. Its width is 7 % of the line's height, at least 1 px.
-- **Underline**: 0.13 em under the baseline, 6 % of the line's height wide, at least 1 px. On a vertical page it is a sideline on the right of the column, halfway between the letters and the edge of the line.
-- **Replace**: the strike, and the new text on the first page of the range only, centred over the first piece. The text is set at 0.62 of the marked text's em in `fontFamily`, on a label in the `paper` colour (opacity 0.94) with a thin rule in the mark's colour. The label stands just over the letters; the leading is rarely room enough for it, so it may cover the foot of the line above, and the label keeps that readable.
-- **Insert**: a wedge at the foot of the line, its point at the insertion, sized from the text's em; with `text`, a label over the line as for a replacement. The caret's place is the one [`caretRect`](Integration-Text-on-the-Page#a-caret-caretrect) gives.
-- **Note**: each piece of the range tinted, and on the first page of the range a flag in the margin. The flag is set in white on the mark's colour, weight 600, at 0.78 of the em of the largest text the notes of that margin mark. Its leader goes from the flag to the start of the range.
-- **Box**: an outline round each piece, padded by 6 % of the line's height.
-- **Highlight**: each piece filled at `highlightOpacity`.
+- **Strike:** cuts across lowercase letters at 0.27 em above the baseline (or straight down the middle of a vertical column). Stroke thickness is 7% of the line height, with a 1 px floor.
+- **Underline:** sits 0.13 em below the baseline at 6% of the line height (minimum 1 px). On vertical pages it draws as a sideline on the right of the column, midway between the glyphs and the column edge.
+- **Replace:** draws the strike plus the replacement label on the range's first page only, centred above the first fragment. The text renders at 0.62 em in `fontFamily` on a `paper`-coloured backing (opacity 0.94) framed by a hairline border in the mark's colour. Because standard leading rarely leaves full clearance for interlinear text, the label sits just above the letters and keeps the text legible even when it touches the descenders of the line above.
+- **Insert:** places a wedge caret beneath the line at the point returned by [`caretRect`](Integration-Text-on-the-Page#a-caret-caretrect), scaled to the text's em. When `text` is supplied, it adds an interlinear label styled identically to `replace`.
+- **Note:** tints every fragment of the range and places a margin flag on the range's first page. The flag prints white 600-weight text over the mark's colour at 0.78 em of the largest text annotated in that margin, linked by a dashed leader to the start of the range.
+- **Box:** strokes an outline around each fragment, padded by 6% of the line height.
+- **Highlight:** fills each fragment at `highlightOpacity`.
 
-Labels of replacements and insertions on one page are pushed apart along
-their line, the later ones forward, so that none covers another. Note flags
-stack along the margin without overlapping and stay on the page: each is
-centred in its margin (or set against the page's edge, 2 px in, when the
-margin is narrower than the flag), placed level with its range, and pushed
-along the margin past the flags before it, then back from the foot of the
-page if needed. A label too long for a side margin is cut short with an
-ellipsis, and replaced by the note's number when not even one letter fits;
-the full label stays on the annotation for the host to show elsewhere. The
-margins are those of the page's text area.
+Collision avoidance runs automatically per page. Replacement and insertion labels along the same line nudge forward so later labels never obscure earlier ones. Margin note flags stay within the page bounds without colliding: each centres within the text area's margin (or insets 2 px from the trim edge if the margin is narrower than the flag), aligns vertically with its range, pushes past earlier flags, and shifts upward from the bottom edge if space runs out. Labels too wide for a side margin truncate with an ellipsis—or fall back to the note's sequence number if not even a single character fits—while the full label remains on the original annotation for popovers or sidebars.
 
 ## Layout options
 
-`layoutAnnotations(doc, annotations, options)` takes an
-`AnnotationLayoutOptions`:
+Pass an optional `AnnotationLayoutOptions` object as the third argument to `layoutAnnotations(doc, annotations, options)`:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `fontFamily` | `'system-ui, sans-serif'` | The family the marks' own text (replacements, insertions, flags) is set in. |
-| `measure` | The browser's canvas, in the document's language | `(text, font) => number \| null`: the width of a text in a CSS font, for Node or a host with its own font metrics. `null`, or no canvas, gives an estimate of 0.55 em a character. |
-| `noteSide` | `'nearest'` | Which margin a note's flag goes to: the nearer one, or the `'start'` or `'end'` margin of the line (left and right on a left-to-right page, right and left on a right-to-left page, head and foot on a vertical one). |
-| `highlightOpacity` | `0.35` | The opacity of a highlight. Notes keep their own tint. |
-| `paper` | `'#ffffff'` | The colour behind the labels of replacements and insertions. Set it to the page's paper on a dark or tinted page. |
-| `ownChapter` | none | The position in the book of the chapter `doc` lays out. |
-| `pages` | every page | `{ from, to }`, `to` excluded: only marks on these pages, for a document stitched from several chapters. |
+| `fontFamily` | `'system-ui, sans-serif'` | CSS font family used for text inside marks (replacements, insertions, and margin flags). |
+| `measure` | Browser canvas, in the document's language | Callback `(text, font) => number \| null` returning text width in px for Node or custom font-metric engines. Returning `null` (or running without a canvas) falls back to an estimate of 0.55 em per character. |
+| `noteSide` | `'nearest'` | Chooses which margin receives note flags: the nearer margin, or explicitly the `'start'` or `'end'` margin of the line (left/right in LTR, right/left in RTL, head/foot in vertical layouts). |
+| `highlightOpacity` | `0.35` | Fill opacity for `highlight` marks. Does not affect the tint used by `note` marks. |
+| `paper` | `'#ffffff'` | Background fill colour for replacement and insertion labels. Match this to your page's paper colour on dark or tinted themes. |
+| `ownChapter` | none | The chapter index represented by `doc` within a multi-chapter book. |
+| `pages` | every page | Range `{ from, to }` (with `to` excluded) restricting layout to a slice of pages—helpful for stitched multi-chapter documents. |
 
-The [viewer](Integration-Page-Viewer) takes the same options, without
-`ownChapter` and `pages`, as its `marks` option, and sets `ownChapter` from
-its `geometry` option.
+The [viewer](Integration-Page-Viewer) accepts these same options (except `ownChapter` and `pages`) through its `marks` option, deriving `ownChapter` automatically from its `geometry` configuration.
 
 ## The shapes
 
-Each annotation gives one `AnnotationShape` per page it reaches, in the order
-the annotations were given:
+`layoutAnnotations` produces one `AnnotationShape` for each page an annotation spans, preserving the input order:
 
 ```js
 {
@@ -135,29 +113,21 @@ the annotations were given:
 }
 ```
 
-A mark whose range is not on the pages gives no shape: a range of front
-matter, of a table's cells, of a chapter the document does not lay out. A
-host that lists its records beside the pages compares the ids it gave with
-the ids of the shapes, and shows the missing ones as "not on these pages".
+If an annotation's range does not appear on any rendered page—for example, it lies inside front matter, table cells, or a chapter outside this document—no shape is emitted. Sidebars listing all editorial records can diff the input IDs against the returned shape IDs and label missing items as "not on these pages".
 
-The primitives (`MarkPrimitive`) are in page px on the sheet:
+Every `MarkPrimitive` uses page-pixel coordinates relative to the page sheet:
 
 | Type | Fields |
 | --- | --- |
 | `polygon` | `points` (`FramePoint[]`), `fill?`, `stroke?`, `lineWidth?`, `opacity?`, `dash?` |
 | `line` | `from`, `to`, `stroke`, `lineWidth`, `dash?`, `opacity?` |
-| `text` | `at` (the baseline point the text is aligned on), `text`, `font` (a CSS font shorthand), `fill`, `angle` (radians, turned about `at`), `align` (`'left' \| 'center' \| 'right'`) |
+| `text` | `at` (baseline alignment origin), `text`, `font` (CSS font shorthand), `fill`, `angle` (radians, rotated around `at`), `align` (`'left' \| 'center' \| 'right'`) |
 
-A host can paint them with its own drawing code (WebGL, a PDF writer, a
-native view), or use one of the two painters.
+You can feed these primitives into your own renderer (WebGL, a PDF generator, or a native drawing API), or hand them straight to either built-in painter below.
 
 ### On a canvas: `paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })` paints shapes on a 2D
-context whose origin is the page's top-left corner. Paint the page first
-(`renderPage`, `renderPageToCanvas`), then the marks. Both renderers leave
-the context at the identity transform, so `scale` is the scale the page was
-painted at:
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` draws shapes onto any 2D context whose origin sits at the page's top-left corner. Always paint the page first (`renderPage` or `renderPageToCanvas`), then layer the marks on top. Both page renderers reset the context to the identity transform, so pass the same `scale` you used for the page:
 
 ```js
 import { renderPageToCanvas } from 'postext';
@@ -168,17 +138,11 @@ renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
 paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
 ```
 
-- `pageIndex` picks the shapes of one page. Without it every shape is painted, whatever page it belongs to: set it whenever a canvas shows one page.
-- `scale` is device px per page px. Default 1.
-- The context is left as it was found (its transform, alpha, font and line settings).
+- `pageIndex` filters to the shapes belonging to a single page. Omit it only if your shapes array already contains a single page; otherwise every shape paints onto the same canvas.
+- `scale` converts page px to device px (defaults to `1`).
+- The painter restores the context state cleanly when finished (transform, alpha, font, and stroke settings remain untouched).
 
-The context can be anything with the methods and properties of `MarkCanvas`:
-`save`, `restore`, `beginPath`, `moveTo`, `lineTo`, `closePath`, `fill`,
-`stroke`, `fillText`, `translate`, `rotate`, `scale`, `setLineDash`, and
-`fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`, `font`, `textAlign`,
-`lineCap`, `lineJoin`. A browser's `CanvasRenderingContext2D`, an
-`OffscreenCanvasRenderingContext2D` in a worker, a Node canvas, or an object
-of the host's that records the calls all qualify.
+Any object implementing the `MarkCanvas` surface works as `ctx`: `save`, `restore`, `beginPath`, `moveTo`, `lineTo`, `closePath`, `fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`, `setLineDash`, plus the properties `fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`, `font`, `textAlign`, `lineCap`, and `lineJoin`. Browser `CanvasRenderingContext2D`, worker `OffscreenCanvasRenderingContext2D`, Node canvas contexts, and custom command-recording mocks all qualify.
 
 ### As SVG over an image: `annotationsSvg`
 
@@ -191,24 +155,14 @@ overlay.innerHTML = svg; // over an <img> of the page, same box
 
 > **Runnable example: Postext · proofreading marks over a page image** — Lay highlight, replacement, strike, insertion, underline and note marks over a page image as SVG, and find the mark under a click. ([source](https://github.com/drnachio/postext/tree/main/docs/examples/marks-svg))
 
-`annotationsSvg(shapes, page, options)` takes the shapes, the page's size
-(`{ width, height }`, a `VDTPage` will do) and `AnnotationsSvgOptions`, whose
-one field is `pageIndex`: only the shapes of that page. The SVG has the
-page's size and a `viewBox` in page px, so it scales with the image under it,
-and no background. Coordinates are rounded to two decimals; ids, colours and
-texts are escaped. Each mark is a `<g data-annotation="c2" data-kind="replace">`,
-which CSS can style and events can find:
+`annotationsSvg(shapes, page, options)` takes the laid-out shapes, the page dimensions (`{ width, height }`—a `VDTPage` works directly), and `AnnotationsSvgOptions` (whose single field, `pageIndex`, selects that page's shapes). The output is a transparent `<svg>` with matching dimensions and a page-pixel `viewBox`, so it scales cleanly in lockstep with an underlying `<img>`. Coordinates round to two decimal places, and all IDs, colours, and strings are XML-escaped. Each mark wraps in `<g data-annotation="c2" data-kind="replace">`, ready for CSS styling or DOM queries:
 
 ```css
 .page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
 ```
 
-Text in the SVG is set with `font-size`, `font-family` and `font-weight`
-attributes: the page that shows it needs `fontFamily` available, as for any
-text. This is the way to mark up pages a system already has as images: the
-command line's `postext images`, a page cache, a server that renders a page
-for an e-mail or a report (see [Server and pipelines](Integration-Server-and-Pipelines#page-images-with-marks)).
+SVG text elements carry `font-size`, `font-family`, and `font-weight` attributes, so ensure your chosen `fontFamily` is loaded in the host document. SVG overlays are ideal whenever pages are already rendered as static images—for instance, from `postext images`, a page cache, or a server generating review proofs for e-mail or reports (see [Server and pipelines](Integration-Server-and-Pipelines#page-images-with-marks)).
 
 ## Which mark is under a point: `annotationAt`
 
@@ -218,85 +172,57 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: the one on top first
 ```
 
-`x` and `y` are page px on the sheet of page `pageIndex` (the viewer's
-`clientToPage` gives them). Each mark is found by its hit areas:
+Pass `x` and `y` in page-pixel coordinates on `pageIndex` (the viewer's `clientToPage` converts pointer events for you). Hit testing checks generous target regions tailored to each mark kind:
 
 | Kind | Hit areas |
 | --- | --- |
-| `highlight`, `note` | The pieces of the range; a note's flag too (not its leader). |
-| `underline`, `strike`, `replace` | The pieces of the range, and the line widened to at least 3 px on each side; a replacement's label too. |
-| `insert` | The wedge, and the label when there is text. |
-| `box` | The whole area inside each outline. |
+| `highlight`, `note` | Every fragment of the range, plus a note's margin flag (excluding its dashed leader). |
+| `underline`, `strike`, `replace` | Every fragment of the range, the rule expanded to at least 3 px on each side, and any replacement label. |
+| `insert` | The caret wedge plus its label, if text is present. |
+| `box` | The full interior enclosed by each outline. |
 
-A point over two marks gives both, top first. A mark shows once however many
-of its areas the point is in. A point on another page's shapes gives nothing:
-the call reads only the shapes whose `pageIndex` is the one given.
+When multiple marks overlap under the pointer, `annotationAt` returns all matching IDs from topmost to bottommost, deduplicated so each mark appears at most once even if several of its hit areas overlap the point. Only shapes matching `pageIndex` are tested.
 
-The SVG's own elements can take events too (`event.target.closest('[data-annotation]')`),
-but they are as thin as they are drawn: a strike is a line one or two px
-wide. `annotationAt` finds a strike anywhere on its words and is the better
-answer for a pointer.
+Although SVG elements can also capture DOM events via `event.target.closest('[data-annotation]')`, raw stroke geometry is unforgivingly thin—a strikethrough may be only 1–2 px tall. Using `annotationAt` matches clicks anywhere across the struck words and gives a much smoother interactive feel.
 
 ## Painting order
 
-Marks are painted in the order the annotations are given: a mark given later
-is painted over one given earlier, and `annotationAt` answers it first. Within
-a mark, its primitives are painted in order; a note's flag and leader belong
-to the note's shape, so they are painted at the note's place in the order.
+Marks render strictly in the order you pass them: later annotations paint above earlier ones and rank first in `annotationAt`. Inside each mark, primitives paint in sequence; a note's flag and leader belong to its own shape and paint at that note's slot in the list.
 
-- Give highlights and notes (fills) first and strikes, replacements and insertions (lines and labels) last, so that a fill never covers a struck word or a label.
-- Give the record a person is working on last, so it is on top and is the first id `annotationAt` answers.
-- The viewer paints, over the page, the selection first, then the marks, then the host's [layers](Integration-Page-Viewer#host-layers).
+- Pass translucent fills (`highlight`, `note`) before opaque rules and labels (`strike`, `replace`, `insert`) so highlights never wash out struck words or labels.
+- Place the currently focused or active record last so it sits cleanly on top and wins pointer hit tests.
+- In the built-in viewer, layers stack in a fixed order over the page: text selection first, annotation marks second, and your custom [host layers](Integration-Page-Viewer#host-layers) on top.
 
 ## Right-to-left and vertical pages
 
-Nothing changes in the call: each mark is laid out in its piece's own frame
-(the quad [`rangeRects`](Integration-Text-on-the-Page#where-a-range-lies-rangerects)
-gives), so the same annotations give the right marks on every page.
+No special flags are needed for bidirectional or vertical books. Every mark is computed in the local frame of its fragment—the quad returned by [`rangeRects`](Integration-Text-on-the-Page#where-a-range-lies-rangerects)—so the exact same API call adapts automatically across writing modes:
 
 | Kind | Right to left | Vertical (`vertical-rl`) |
 | --- | --- | --- |
-| `highlight`, `box`, `note` tint | The pieces, as the line breaks the range; a mixed-direction line gives a piece per run. | The pieces down the columns. |
-| `underline` | Under the baseline. | A sideline on the right of the column. |
-| `strike` | Through the middle of the letters. | Down the middle of the column. |
-| `replace`, `insert` text | Over the line, reading the right way round, never upside down. | Upright, one character under another, down the column on its right side. |
-| `note` flag | The nearer side margin; `noteSide: 'start'` is the right one. | The head or the foot margin, whichever is nearer; `'start'` is the head. A label is not cut there. |
+| `highlight`, `box`, `note` tint | Fragments following line breaks; mixed-direction lines yield one fragment per directional run. | Fragments running vertically down each column. |
+| `underline` | Rule beneath the baseline. | Sideline on the right of the column. |
+| `strike` | Rule through the middle of the letters. | Rule down the centre of the column. |
+| `replace`, `insert` text | Printed above the line, reading right-side up—never inverted. | Set upright, character beneath character, running down the right side of the column. |
+| `note` flag | Placed in the nearer side margin; `noteSide: 'start'` targets the right margin. | Placed in the nearer head or foot margin; `'start'` targets the head margin, and labels are never truncated there. |
 
-In a composed frame turned by an angle, the marks are turned with it. The
-[same marks on right-to-left and vertical pages](https://postext.dev/en/cookbook/marks-on-rtl-and-vertical-pages.md)
-recipe lays one list of marks over an Arabic page and a vertical Japanese
-page.
+If a composed frame is rotated, marks inside it rotate along with the text. See [The same marks on right-to-left and vertical pages](https://postext.dev/en/cookbook/marks-on-rtl-and-vertical-pages.md) for a working example applying one annotation list to both an Arabic page and a vertical Japanese page.
 
 ## Keeping shapes up to date
 
-Shapes belong to one layout and one list of annotations. Lay the annotations
-out again when:
+Laid-out shapes are tied to a specific `VDTDocument` and annotation list. Re-run `layoutAnnotations` whenever any of the following changes:
 
-- **The document is laid out again**: a new text, other settings, a font that loaded after the first layout, another page size. A new `VDTDocument` means new shapes, even when the page you look at did not change.
-- **The list changes**: a mark added, removed, recoloured or relabelled. Lay out the whole list, not the new mark alone: the flags of a margin stack together and the labels of a page push each other apart, so one new note may move the others.
-- **The options change**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, `measure`.
-- **The marks' font loads** after a layout that measured its labels in a fallback face.
+- **The document re-composes:** edited text, changed settings, newly loaded fonts, or a new page size. A fresh `VDTDocument` always requires fresh shapes, even if the currently visible page appears unchanged.
+- **The annotation list changes:** adding, removing, recolouring, or relabelling any item. Always re-layout the entire list rather than patching one mark in isolation—margin flags stack together and interlinear labels push neighbours aside, so a single change can shift adjacent marks.
+- **Layout options change:** updating `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, or `measure`.
+- **The mark font finishes loading:** if the initial pass measured labels using a fallback typeface.
 
-They do not change with zoom, scroll or the scale a page is painted at: they
-are in page px, and `scale` is given when painting.
+You do *not* need to re-layout on zoom, scroll, or device-pixel-ratio changes: shapes live in page pixels, and `scale` is applied only at paint time.
 
-After a new revision of the text, the order is: resolve the anchors against
-the new Markdown (see [Anchors and edits](Integration-Anchors-and-Edits)), lay
-the document out, then lay the marks out from the resolved ranges. A mark
-laid out from an old range on a new layout lands on the wrong words. The
-[viewer](Integration-Page-Viewer) lays the marks out again on
-`setDocument` and `setAnnotations`; it needs the ranges already resolved.
+When a new revision of the Markdown arrives, follow a strict three-step sequence: resolve your [anchors](Integration-Anchors-and-Edits) against the updated Markdown, re-compose the document, and then call `layoutAnnotations` with the resolved ranges. Laying out old ranges against a new composition shifts marks onto the wrong words. The [viewer](Integration-Page-Viewer) handles re-layout automatically on `setDocument` and `setAnnotations`, assuming the ranges you pass are already resolved.
 
 ### Costs
 
-`layoutAnnotations` asks `rangeRects` for each mark (`caretRect` for an
-insertion), so its cost grows with the number of marks and with the size of
-the document (see [Costs](Integration-Text-on-the-Page#costs)). Then it
-compares each label with the earlier labels of its page, and places the flags
-of each margin. Painting costs a few canvas calls per primitive. For a long
-list on a long chapter, keep the shapes until one of the changes above
-happens, and lay out the marks of the pages in view when the list runs into
-hundreds.
+`layoutAnnotations` calls `rangeRects` once per mark (or `caretRect` for insertions), so runtime scales with both the number of marks and the document size (see [Costs](Integration-Text-on-the-Page#costs)). It then runs a lightweight pass to resolve label overlaps per page and stack margin flags. Painting itself takes only a few canvas calls per primitive. For heavily annotated long chapters, cache the returned shapes until one of the triggers above fires—and if you are handling hundreds of marks, pass `pages` to lay out only the pages currently in view.
 
 ## In the Cookbook
 

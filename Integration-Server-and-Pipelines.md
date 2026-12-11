@@ -1,37 +1,52 @@
 # Integration: server and pipelines
 
-> Postext outside the browser: laying out chapters in Node with @napi-rs/canvas, page images with the host marks painted on them or laid over as annotationsSvg, a PDF of comments, PDF, EPUB, Word and InDesign exports from the packages, the postext command line with --json and its Python and Rust wrappers, postext check and info in a pipeline, bundles with their pagination records, and joining parts
+> Running Postext outside the browser: laying out chapters in Node, measured from the font files with HarfBuzz, rendering annotated page images and SVG overlays, building comment PDFs, exporting PDF, EPUB, Word, and InDesign files, automating builds with the CLI (--json, Python, Rust), gating CI with postext check, and joining split book bundles.
 
-*Generated from [`docs/integration-server-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-server-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/integration-server), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-server-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-server-en.mdx) (updated 2026-12-10). Read it on [postext.dev](https://postext.dev/en/docs/integration-server), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This page is for developers who make book files on a server instead of in a web page. It shows how to lay out a chapter on the server and save pictures of its pages, with the corrections and notes of the content system drawn on them. It shows how to make the PDF, the e-book, the Word file and the InDesign file from the same book. It explains the postext program, which does the same from a terminal or a script, and how a build can stop when the book has a problem.
+This guide shows developers how to run Postext on servers and in CI pipelines rather than in a browser. It walks through laying out chapters in Node with Skia, exporting annotated page images and review PDFs, and producing print-ready PDF, EPUB, Word, and InDesign files from the same layout. You will also learn how to automate checks and exports with the postext command-line tool and its Python and Rust wrappers. Finally, it shows how to fail builds automatically when a book has layout or quality issues and how to merge split book bundles.
 
-**The engine runs in Node as it runs in a browser. A content pipeline lays out chapters, paints page images with its own marks, writes the print and e-book files, and stops a build when `postext check` finds a problem.**
+**Postext runs on a server just as it runs in a browser. Your publishing pipeline can lay out chapters, paint annotated proof images, generate print and e-book deliverables, and fail a build automatically whenever `postext check` catches an issue.**
 
-There are two ways to run Postext outside a browser:
+You can run Postext outside the browser in two ways:
 
-- **The libraries in Node.** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` and `postext-idml` run in Node (and in Bun and Deno) once the engine has a canvas to measure text with. A script of the host reads its own records, lays the chapters out and writes whatever it needs: page images with marks, a PDF, a report.
-- **The `postext` command line.** One executable per system, with the engine, the writers, the page painter and the default fonts inside. It reads a `.postext` bundle, a book folder or loose Markdown, writes PDF, HTML, EPUB, page images, Word and IDML, checks a book, and answers in JSON. The Python and Rust packages drive the same executable.
+- **The JavaScript packages in Node (or Bun and Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word`, and `postext-idml` all run headless once you call `measureWithFontFiles()`, which measures text from the font files with HarfBuzz. Your own backend scripts can pull content directly from a database, lay out chapters, and emit annotated page images, PDFs, or custom QA reports.
+- **The `postext` CLI.** A standalone executable for each platform that bundles the layout engine, every exporter, the page painter, and default fonts. It accepts a `.postext` bundle, a book directory, or loose Markdown files, outputs PDF, HTML, EPUB, page images, Word, and IDML, validates books, and prints structured JSON reports. The official Python and Rust packages wrap this same executable.
 
-| The pipeline needs | Use |
+| Pipeline goal | Recommended approach |
 | --- | --- |
-| Page images with the host's marks, a proof report, a PDF of comments | Node: [Page images with marks](#page-images-with-marks) |
-| The book's PDF, EPUB, Word or IDML file, from a bundle or a folder | The command line (`postext build`), or the packages in Node when the host keeps the book in records of its own |
-| A build that fails when the book has a problem | `postext check --strict --json` |
-| A Python or Rust service | `pip install postext`, `cargo add postext`: the command line from code |
-| Chapters made apart, joined into one book | `postext join`, or `joinBundleFiles` from `postext/bundle` |
+| Proof page images with host annotations, QA reports, or a PDF of review comments | Node: [Page images with marks](#page-images-with-marks) |
+| Print PDF, EPUB, Word, or IDML from a bundle or folder | CLI (`postext build`), or the Node packages when your content lives in a database |
+| Fail CI whenever a book has layout, contrast, or preflight issues | `postext check --strict --json` |
+| Call Postext from a Python or Rust service | `pip install postext` or `cargo add postext` (typed wrappers around the CLI) |
+| Merge chapters authored or edited separately into one book | `postext join`, or `joinBundleFiles` from `postext/bundle` |
 
-Both ways lay a book out as the [Sandbox](https://postext.dev/en/sandbox.md) and the [page viewer](Integration-Page-Viewer) do, so a range of the Markdown stored by the host points at the same words in every output. Laying a book out in the browser is described in [Loading books](Integration-Loading-Books).
+Both paths use the exact same layout engine as the [Sandbox](https://postext.dev/en/sandbox.md) and the [page viewer](Integration-Page-Viewer), so Markdown character offsets stored by your application map to the same words across every output. For browser-side loading and worker setup, see [Loading books](Integration-Loading-Books).
 
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-The engine measures text on an `OffscreenCanvas`. Node has none, so give it one before the first build. `@napi-rs/canvas` is Skia, the painter the command line uses (version 1.0.13 in postext 1.112.0):
+Postext measures text from the font files with HarfBuzz, the same measurement the browser, the layout worker and the CLI use, so a chapter breaks into the same lines on every machine. Node has no canvas, so call `measureWithFontFiles()` from `postext/shaping` once before your first build: it loads HarfBuzz's WebAssembly binary, which ships beside the module, and stands in a canvas that only measures. Then hand it the fonts. `loadBundleFonts(bundle)` gives it a bundle's faces; for other files, call `noteMeasuredFace(family, weight, style, bytes)` with TrueType or OpenType bytes (decompress `.woff2` first with `decompressWoff2`, also from `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+A family with no file is set at half an em per character, and `measureWithFontFiles` warns once for each such family (pass `onUnmeasuredFont` to collect them). [Figure styles](Configuration-Fonts-Colors-and-Viewers#figure-styles) name feature families such as `EB Garamond@onum`; they are measured from their base family's files with the features applied, and `loadBundleFonts` notes the ones the bundle's configuration uses.
+
+**Painting pages.** Page images still need a canvas. Install `@napi-rs/canvas`, the Skia renderer the Postext CLI paints with, and polyfill `OffscreenCanvas` before you call `measureWithFontFiles()`. It then measures through that canvas's context instead of standing in its own, and the line breaks stay the same:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -46,40 +61,37 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-The engine makes its measuring context the first time it measures, so these lines only have to run before the first `buildDocument`, not before the imports.
+Skia paints only the faces registered with `GlobalFonts.register(bytes, family)` or `GlobalFonts.registerFromPath(path, family)`. Register every family the pages set. These details change the glyphs Skia paints, not the line breaks:
 
-**Fonts.** Skia measures with the faces registered with it. Register every face the book sets text in, under the family name the configuration uses, with `GlobalFonts.register(bytes, family)` or `GlobalFonts.registerFromPath(path, family)`:
+- Skia accepts TrueType (`.ttf`) and OpenType (`.otf`). Decompress `.woff2` fonts first with `decompressWoff2`.
+- By default, `@napi-rs/canvas` also scans the fonts installed on the host unless `DISABLE_SYSTEM_FONTS_LOAD` is set before it is imported. The Postext CLI sets this flag; do the same in your own scripts (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), so that a font missing from your bundle shows as an obvious fallback rather than whatever one server happens to have installed.
+- Skia reads weight and italic from the font file's own tables, whereas browsers trust the `@font-face` descriptor. A file whose internal flags contradict its intended style registers under the wrong slot. The CLI patches these headers; in your own script, supply clean font files.
+- Skia does not apply OpenType features when it paints canvas text. For a feature family such as `EB Garamond@onum`, make a face with the features built in using `freezeFontFeatures(bytes, features)` and register it under that exact feature-family name.
 
-- Skia reads TrueType and OpenType. Decode a WOFF2 face first with `decompressWoff2` from `postext-pdf`.
-- `@napi-rs/canvas` also loads the fonts installed on the machine, unless the environment variable `DISABLE_SYSTEM_FONTS_LOAD` is set when it is imported. The command line sets it, so that a book breaks the same way on every machine. Set it too (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), and a family the script forgot shows up as a fallback instead of as a font that happens to be installed on one server.
-- Skia takes a face's weight and slant from the file itself, where a browser takes them from the `@font-face` rule. A file whose flags disagree with the face it stands for registers as another face. The command line writes a corrected copy of such a file; a script gives the right file.
-- Skia reads a weight in a font shorthand only when it is a whole hundred. A configuration that sets a weight such as 450 or 550 is measured wrongly in a plain Node script; the command line rewrites those weights before Skia sees them.
-- A [figure style](Configuration-Fonts-Colors-and-Viewers#figure-styles) sets its text in a feature family (`EB Garamond@onum`). Skia sets no OpenType features: register a copy of the face made with `freezeFontFeatures(bytes, features)` under the feature family's name.
+**Registering images.** The canvas renderer draws each figure from the decoded image registered under its `fileId`. Decode assets with `loadImage` from `@napi-rs/canvas` and pass them to `registerResourceImage(fileId, image, { vector })`. Unregistered images render as placeholders and emit `missingImage` through `onWarning`. For single-ink print books, `diagramInkHex(config)` (from `postext/bundle`) returns the configured ink hex color—or `null` when single-ink mode is off—so you can tint SVG markup with `applySingleInkToSvg(svgText, ink)` before decoding, matching the CLI. Because Skia's SVG renderer differs slightly from a browser's (and the CLI applies workarounds for some edge cases), spot-check SVG-heavy books against `postext image` before relying on a custom Node script.
 
-**Pictures.** The canvas renderer paints a picture from the image registered for its `fileId`. Decode each file with `loadImage` of `@napi-rs/canvas` and register it with `registerResourceImage(fileId, image, { vector })`. A picture with nothing registered is painted as a placeholder and reported as `missingImage` to `onWarning`. For a book printed in one ink, `diagramInkHex(config)` (in `postext/bundle`) returns the ink, or `null` when the configuration does not ask for it; recolour each SVG's markup with `applySingleInkToSvg(svgText, ink)` before decoding it, as the command line does. Skia's SVG renderer is not a browser's, and the command line works around some of its differences: for a book with many SVG figures, compare a page with `postext image` before relying on a script.
+**Browser-only helpers.** `renderPage` creates a `<canvas>` via `document.createElement`; in Node, allocate a Skia canvas and pass it to `renderPageToCanvas` instead. In Node, `loadBundleFonts` only hands a bundle's faces to the measurer, and `registerBundleImages` targets browser APIs: register bundle fonts and images with Skia yourself, as shown above. `prepareFonts` is a no-op outside a browser and immediately reports all faces as loaded. And because a backend server does not need to keep a UI thread responsive, call `buildDocument` directly rather than spinning up a layout worker.
 
-**What needs a browser.** `renderPage` makes its canvas with `document.createElement`; in Node, pass a Skia canvas to `renderPageToCanvas`. `loadBundleFonts` and `registerBundleImages` load into the page's font set and decode with the browser's image decoders; in Node, register the bundle's `fonts` and pictures with Skia as above. `prepareFonts` does nothing where there is no font set, and reports every face as loaded. The layout worker is for a page that must stay responsive: a server calls `buildDocument` directly.
-
-**A chapter or the whole book.** `buildDocument({ markdown, resources }, config)` lays one chapter out on its own: its pages are numbered from 1 and its counters start at zero. `buildBundle(bundle)` lays the chapters out in order, each continuing the one before (page numbers, heading and figure counters, page parity), and returns one document per chapter. Use the second when the images must show the folios the printed book has. The command line's `--chapters` lays chapters out on their own, as `buildDocument` does.
+**Single chapter vs. full book.** `buildDocument({ markdown, resources }, config)` lays out a single chapter in isolation, numbering pages from 1 and resetting all counters to zero. `buildBundle(bundle)` lays out every chapter in sequence—carrying forward page numbers, section and figure counters, and recto/verso parity—and returns one document per chapter. Use `buildBundle` whenever rendered proofs need the book's final folios. On the CLI, `--chapters` lays out chapters independently just like `buildDocument`.
 
 ## Page images with marks
 
-A proof report, a review e-mail and a PDF of comments all start the same way: the chapter's pages as images, and the host's marks on them. The marks are the host's records. Postext lays them out over the lines and paints them; it does not know who made them or what became of them (see [Annotation marks](Integration-Annotation-Marks)).
+Proof reports, review emails, and annotated review PDFs all begin with the same building block: chapter pages painted as images with your host's annotations layered on top. Annotations remain your application's own data; Postext simply positions and paints them over the laid-out lines without tracking who authored them or their review state (see [Annotation marks](Integration-Annotation-Marks)).
 
-This script reads a `.postext` bundle and a JSON file of the host's marks, each stored with a [text anchor](Integration-Anchors-and-Edits), and writes one PNG per page of the first chapter with the marks painted on it:
+The script below opens a `.postext` bundle and a JSON file of stored marks—each saved with a [text anchor](Integration-Anchors-and-Edits)—and renders one annotated PNG per page for the first chapter:
 
 ```js
 // marked-pages.mjs
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. A canvas for the engine, before the first build.
+// 1. Polyfill OffscreenCanvas for painting, then measure from the font files.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -88,36 +100,38 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. The book, its faces and its pictures.
+// 2. Open the bundle: its fonts go to the measurer and to Skia, its images to Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
   GlobalFonts.register(Buffer.from(sfnt), face.family);
 }
-GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // the marks' own text
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // Font for annotation labels
 for (const r of bundle.resources) {
   const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
   const bytes = fileId ? bundle.files.get(fileId) : undefined;
   if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
 }
 
-// 3. One chapter, laid out on its own.
+// 3. Lay out the first chapter independently.
 const chapter = bundle.chapters[0];
 const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
 
-// 4. The host's marks, found again in today's text.
+// 4. Resolve stored anchors against the current chapter text.
 const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
 const marks = [];
 for (const m of stored) {
   const found = resolveAnchor(chapter.markdown, m.anchor);
-  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous or orphaned: list it apart
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // Report ambiguous or orphaned marks separately
   marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
 }
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
 
-// 5. A PNG per page at 150 dpi, the marks painted over the page.
+// 5. Render each page at 150 dpi with annotations painted on top.
 const scale = 150 / (doc.config.page.dpi || 300);
 await mkdir(outDir, { recursive: true });
 for (const page of doc.pages) {
@@ -128,14 +142,16 @@ for (const page of doc.pages) {
 }
 ```
 
-- `renderPageToCanvas` sizes the canvas to the page times `scale`. `scale` is bitmap pixels per page pixel, and a page pixel is one dot at the configuration's `page.dpi` (300 by default), so `150 / dpi` gives a 150 dpi image.
-- `paintAnnotations` paints on a context whose origin is the page's top-left corner, in page px times `scale`, and leaves the context as it found it. Paint the page first, then the marks.
-- The marks' labels (a replacement, an insertion, a note's flag) are set in `fontFamily`, `system-ui, sans-serif` by default. With the system fonts off, register that family too, or the labels have no glyphs.
-- The script lays the chapter out the way the host's editors saw it. A mark's range counts in the chapter's Markdown file, front matter included, so pass the file as it is stored.
+A few details to keep in mind:
+
+- `renderPageToCanvas` automatically resizes the target canvas to the page dimensions multiplied by `scale`. Because page coordinates are expressed in dots at `page.dpi` (default `300`), `150 / dpi` yields a crisp 150 dpi PNG.
+- `paintAnnotations` draws relative to the page's top-left origin scaled by `scale`, and restores the canvas state when done. Always paint the page first and the marks second.
+- Annotation callout labels (replacements, insertions, and note flags) render in `fontFamily`, which defaults to `system-ui, sans-serif`. When `DISABLE_SYSTEM_FONTS_LOAD=1` is active, register that family explicitly so labels have glyphs to draw.
+- Pass the exact stored chapter Markdown—including front matter—so mark offsets match what editors saw in the browser.
 
 ### Marks as SVG over images
 
-When the pages already exist as images (from `postext images`, a page cache, the step above without the marks), `annotationsSvg` writes the marks of one page as an SVG to lay over its image. The SVG has the page's size in page px and a `viewBox`, so it scales with the image under it:
+If you already have clean page PNGs—from `postext images`, a render cache, or a previous step—`annotationsSvg` generates a matching SVG overlay for each page. Its `viewBox` matches the page's native pixel dimensions so it scales smoothly over the underlying image:
 
 ```js
 import { annotationsSvg } from 'postext/annotate';
@@ -148,14 +164,14 @@ for (const page of doc.pages) {
     <div class="marks" style="position:absolute;inset:0">${svg}</div>
   </figure>`;
 }
-// The host's own style sheet: .marks svg { width: 100%; height: 100%; }
+// In your stylesheet: .marks svg { width: 100%; height: 100%; }
 ```
 
-Each mark is a `<g data-annotation="…" data-kind="…">`, so the report can link a list of comments to its marks, and CSS can style them. The text of a replacement or a note is escaped in the SVG. The images must come from the same layout as the shapes: a chapter laid out on its own (`buildDocument`, `postext images --chapters`) or inside its book (`buildBundle`, `postext images` on the whole book). Many mail clients do not show inline SVG; for an e-mail, send the PNG with the marks painted in, as in the script. The Cookbook recipe [Marks as SVG over page images, for a report](https://postext.dev/en/cookbook/marks-as-svg-over-pages.md) builds such a report.
+Every annotation renders inside `<g data-annotation="…" data-kind="…">`, making it easy to wire interactive links between a comment sidebar and the page or style marks with CSS. Replacement and note text is escaped automatically. Make sure the base page images come from the **same** layout mode as `shapes`—either standalone chapters (`buildDocument` / `postext images --chapters`) or full-book pagination (`buildBundle` / `postext images`). Because many email clients strip inline SVG, stick to flattened PNGs (as in the previous section) for review emails. See the Cookbook recipe [Marks as SVG over page images, for a report](https://postext.dev/en/cookbook/marks-as-svg-over-pages.md) for a complete HTML report example.
 
 ### A PDF of comments
 
-`postext-pdf` writes the book and draws no annotation marks. A PDF of comments is the marked page images, one to a PDF page, put together with the PDF library the host already uses. With `pdf-lib`:
+`postext-pdf` produces the clean publication PDF and intentionally omits editorial annotations. To assemble a review PDF with marks baked in, place the annotated page PNGs onto PDF pages using your preferred PDF library—for example, `pdf-lib`:
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -165,29 +181,29 @@ const pdf = await PDFDocument.create();
 const dpi = doc.config.page.dpi || 300;
 for (const page of doc.pages) {
   const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
-  const width = (page.width * 72) / dpi; // page px to PDF points
+  const width = (page.width * 72) / dpi; // Convert page px to PDF points
   const height = (page.height * 72) / dpi;
   pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
 }
 await writeFile('comments.pdf', await pdf.save());
 ```
 
-The pages are pictures, so the PDF has no text to search or select. For a list of the comments with their words, write it after the pages from the host's records, or print the HTML report above with a headless browser.
+Because each page is embedded as a bitmap, text in this PDF is not selectable or searchable. If reviewers also need a searchable comment index, append a summary of your host's comment records at the end—or print the HTML + SVG report above through a headless browser.
 
 ## Exports
 
-Every writer takes the laid-out documents, one per chapter, so the files of a book are made from one layout.
+Every Postext exporter consumes the same array of laid-out chapter documents, guaranteeing that every deliverable for a book comes from a single layout pass.
 
-| Output | In Node | Command line |
+| Output format | Node API | CLI command |
 | --- | --- | --- |
-| PDF | `renderToPdf(docs, { fontProvider, resourceBytes })` of `postext-pdf` | `postext pdf` |
-| EPUB 3 | `renderToEpub(docs, { layout, metadata, fonts, resourceBytes })` of `postext-epub` | `postext epub` |
-| Word | `semanticDocx`, `facsimileDocx` of `postext/word` | `postext docx` |
-| InDesign (IDML) | `idmlDocument({ docs, resourceBytes })` of `postext-idml` | `postext idml` |
-| HTML pages | `renderToHtml` of `postext` | `postext html` |
-| Page images | `renderPageToCanvas` on a Skia canvas | `postext image`, `postext images` |
+| PDF | `renderToPdf(docs, { fontProvider, resourceBytes })` from `postext-pdf` | `postext pdf` |
+| EPUB 3 | `renderToEpub(docs, { layout, metadata, fonts, resourceBytes })` from `postext-epub` | `postext epub` |
+| Word (.docx) | `semanticDocx`, `facsimileDocx` from `postext/word` | `postext docx` |
+| InDesign (IDML) | `idmlDocument({ docs, resourceBytes })` from `postext-idml` | `postext idml` |
+| HTML pages | `renderToHtml` from `postext` | `postext html` |
+| Page images | `renderPageToCanvas` onto a Skia canvas | `postext image`, `postext images` |
 
-A PDF and an EPUB of a bundle, in Node, after the canvas and the fonts of the [Node](#node) section:
+Once you have configured the canvas polyfill and fonts from [Node](#node), exporting both a print PDF and a reflowable EPUB from a bundle takes just a few lines:
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -196,12 +212,12 @@ import { decompressWoff2, renderToPdf } from 'postext-pdf';
 import { renderToEpub } from 'postext-epub';
 
 const bundle = await openBundle(await readFile('book.postext'));
-const docs = buildBundle(bundle); // one document per chapter, numbered as a book
+const docs = buildBundle(bundle); // One document per chapter, paginated across the whole book
 
 const pdf = await renderToPdf(docs, {
   fontProvider: bundleFontProvider(bundle, {
     decodeWoff2: decompressWoff2,
-    // A family the bundle does not carry: the host's own files.
+    // Supply host-side fonts for any family not embedded in the bundle.
     fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
   }),
   resourceBytes: bundleResourceBytes(bundle),
@@ -221,28 +237,28 @@ const epub = await renderToEpub(docs, {
 await writeFile('book.epub', epub);
 ```
 
-- `fontFileOf` stands for the host's own lookup of a font file. The configuration's defaults name families the bundle may not carry (Open Sans for some headings and labels); without a `fallback` for them, `renderToPdf` stops with `failed to load font(s)` and names the faces.
-- Give the PDF writer font bytes as a `Uint8Array` of their own. A Node `Buffer` straight from `readFile` made the font subsetter fail with `Index out of range` when this page was checked; `new Uint8Array(buffer)` copies it.
-- The options of each writer are in [PDF output](Programmatic-Usage-PDF), [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub), [Word documents](Programmatic-Usage#word-documents-postextword) and [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
+- `fontFileOf` represents your application's lookup for local font files. Default styles reference families that a bundle may omit (such as Open Sans for labels or certain headings); without a `fallback`, `renderToPdf` throws `failed to load font(s)` and lists the missing faces.
+- Always hand `renderToPdf` a standalone `Uint8Array` rather than a raw Node `Buffer` from `readFile`. Passing a pooled `Buffer` directly can trigger `Index out of range` in the font subsetter; wrapping with `new Uint8Array(buffer)` copies the bytes cleanly.
+- For complete exporter options, see [PDF output](Programmatic-Usage-PDF), [EPUB books](Programmatic-Usage-HTML-Folio-and-EPUB#epub-books-postext-epub), [Word documents](Programmatic-Usage#word-documents-postextword), and [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
 
-**A bundle from the host's records.** A host that keeps one Markdown per chapter, a configuration and its pictures in a database writes a `.postext` with `createBundle({ name, locale, chapters, config, resources, files, mtime })` (see [Creating a bundle](Programmatic-Usage-Bundles#creating-a-bundle)). With a fixed `mtime`, such as `new Date(1980, 0, 1)`, the same input gives the same bytes, so a pipeline can hash the file and skip a build when nothing changed. `postext pack` gives the same guarantee for a folder or loose Markdown. `createBundle` and `openBundle` need no DOM.
+**Packing a bundle from database records.** If your application stores chapters, configuration, and assets in a database, assemble a `.postext` archive directly with `createBundle({ name, locale, chapters, config, resources, files, mtime })` (see [Creating a bundle](Programmatic-Usage-Bundles#creating-a-bundle)). Passing a fixed `mtime`—such as `new Date(1980, 0, 1)`—makes the output byte-for-byte deterministic, so your pipeline can hash the bundle and skip redundant builds (`postext pack` provides the same guarantee for directories and loose Markdown). Neither `createBundle` nor `openBundle` requires a DOM.
 
 ## The command line
 
-The command line is the shortest way from a book to its files when the book is a bundle, a folder or a few Markdown files. Install it from [Homebrew, Scoop or the GitHub Release](Command-Line#get-it), or run it with `npx postext-cli`. Its version is postext's: `postext-cli` 1.112.0 has engine 1.112.0 inside.
+When your source already lives on disk as a `.postext` bundle, a book directory, or loose Markdown files, the CLI is the fastest route to finished outputs. Install it via [Homebrew, Scoop, or GitHub Releases](Command-Line#get-it), or invoke it directly with `npx postext-cli`. Its version mirrors `postext`—for instance, `postext-cli` 1.112.0 ships with engine 1.112.0 inside.
 
 ```sh
-# A whole book, several outputs from one layout
+# Build multiple deliverables from a single layout pass
 postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
 
-# Loose Markdown from the host's export: chapters in the order given
+# Build from loose Markdown files in the exact order provided
 postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Field notes" -o notes.pdf
 
-# One setting changed for this run
+# Override a single setting for one run
 postext pdf book.postext --set page.dpi=150 -o screen.pdf
 ```
 
-Every command takes `--json`. It prints one JSON object on the standard output when the command ends, and every message goes to the standard error:
+Every CLI subcommand accepts `--json`. When enabled, it writes a single JSON report to stdout upon completion and sends all human-readable logs to stderr:
 
 ```json
 {
@@ -261,17 +277,17 @@ Every command takes `--json`. It prints one JSON object on the standard output w
 }
 ```
 
-| Field | Holds |
+| Field | Contents |
 | --- | --- |
-| `ok`, `exitCode` | Whether the command ended with code 0, and the code. |
-| `outputs` | One `{ kind, path, bytes, pages }` per file written. |
-| `warnings` | One `{ kind, severity, message, at, page, data }` per problem. `severity` is `error`, `warning` or `info`; `at` is the chapter file and line (`chapters/02-night.md:14`); `page` is the page as printed. |
-| `timings` | Milliseconds per step. |
-| `error` | The message, when the command failed. |
-| `check`, `contrast`, `preflight`, `reflow` | `check` only: the counts and whether the book passed, and the results of each check. |
-| `chapters`, `resources`, `fonts` | `info` only: the chapters (title, file, words, and pages with `--pages`), the resources by kind, and each font family with where it came from. |
+| `ok`, `exitCode` | Boolean success flag (`exitCode === 0`) and numeric process exit code. |
+| `outputs` | Array of `{ kind, path, bytes, pages }` entries for each generated file. |
+| `warnings` | Array of `{ kind, severity, message, at, page, data }` diagnostics. `severity` is `error`, `warning`, or `info`; `at` gives the source file and line (`chapters/02-night.md:14`); `page` is the printed folio. |
+| `timings` | Per-stage execution times in milliseconds. |
+| `error` | Top-level error message when a command fails. |
+| `check`, `contrast`, `preflight`, `reflow` | Present on `check`: summary counts, pass/fail flag, and detailed check results. |
+| `chapters`, `resources`, `fonts` | Present on `info`: chapter metadata (title, file, word count, plus page counts with `--pages`), resource counts by kind, and every font family with its resolved source. |
 
-The exit codes are `0` done, `1` failed, `2` wrong usage (an unknown option, a missing input) and `3` when `check` found errors, or warnings with `--strict`. The report is printed whatever the code. The command never waits for input. From Node:
+Exit codes are predictable and non-interactive (the CLI never prompts on stdin): `0` for success, `1` for runtime failure, `2` for invalid arguments or missing inputs, and `3` when `check` reports errors—or any warning under `--strict`. Even on non-zero exits, `--json` prints the full report. Calling it from Node is straightforward:
 
 ```js
 import { execFile } from 'node:child_process';
@@ -279,21 +295,21 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Runs a postext command and returns its JSON report, whatever its exit code. */
+/** Run a postext CLI command and always parse its JSON report regardless of exit code. */
 async function postext(...args) {
   try {
     const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
     return JSON.parse(stdout);
   } catch (error) {
     if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
-    throw error; // the executable did not run
+    throw error; // Executable failed to launch
   }
 }
 
 const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
 ```
 
-**Python and Rust.** `pip install postext` and `cargo add postext` download the executable of the same version on first use and run it with `--json`. Each command is a function (Python) or a builder (Rust), and the report comes back as an object:
+**Python and Rust.** `pip install postext` and `cargo add postext` automatically download the matching CLI binary on first run and communicate over `--json`. Commands map cleanly to Python functions and Rust builders that return typed report objects:
 
 ```python
 import postext
@@ -320,20 +336,20 @@ fn main() -> postext::Result<()> {
 }
 ```
 
-`POSTEXT_BIN` names an executable already on the machine, and nothing is downloaded. Every option is listed in [Command line › Python](Command-Line#python) and [Command line › Rust](Command-Line#rust).
+Set `POSTEXT_BIN` to point at a preinstalled executable and skip automatic downloads. See [Command line › Python](Command-Line#python) and [Command line › Rust](Command-Line#rust) for the complete APIs.
 
-**Fonts on a build machine.** A family the book does not carry is looked up in the folders of `--font-dir`, then in the executable (EB Garamond and Open Sans), then in the download cache, then on Google Fonts or Fontsource. The command line never uses the fonts installed on the machine. For builds that come out the same every time, ship the faces in the bundle or in a folder given with `--font-dir`, and pass `--offline`. To keep downloads between builds, cache the folder `--cache-dir` names (`~/.cache/postext` by default). A family found nowhere is set in EB Garamond under its own name and reported as `missingFont` (see [Command line › Fonts](Command-Line#fonts)).
+**Font resolution on build servers.** When a book references a font family not embedded in the bundle, the CLI searches in a fixed order: directories passed to `--font-dir`, fonts bundled inside the executable (EB Garamond and Open Sans), the local download cache, and finally Google Fonts or Fontsource. It **never** reads OS-installed system fonts. For reproducible CI builds, bundle your fonts or pass `--font-dir` alongside `--offline`; if you allow downloads, persist `--cache-dir` (default `~/.cache/postext`) between runs. Any family still unresolved falls back to EB Garamond under the requested name and emits a `missingFont` warning (see [Command line › Fonts](Command-Line#fonts)).
 
 ## Checks in a pipeline
 
-`postext check` lays the book out and reports what the Sandbox's Checks panel shows: Markdown that does not close, unknown resources, directives and styles, boxes the layout had to force, missing fonts (`missingFont`, `fontFallback`), characters a face has no glyph for (`glyphFallback`), settings the engine had to replace, text that is hard to read against its background (`contrast.*`), and, for a book set up for print or with `--preflight`, the print preflight (`preflight.*`). Each problem names the chapter file, the line and the page.
+`postext check` lays out the entire book and runs the same quality suite shown in the Sandbox's Checks panel: unclosed Markdown blocks, unknown resources, directives, or styles, boxes forced to overflow or shrink, missing fonts (`missingFont`, `fontFallback`), missing glyphs (`glyphFallback`), normalized settings, low-contrast text (`contrast.*`), and—when configured for print or run with `--preflight`—full print preflight diagnostics (`preflight.*`). Every diagnostic points to the exact chapter file, line number, and printed page.
 
 ```sh
-postext check book.postext --strict --json > check.json   # exit code 3 on any warning
-postext info book.postext --pages --json > info.json      # chapters, words, pages, resources, fonts
+postext check book.postext --strict --json > check.json   # Exits with code 3 on any warning
+postext info book.postext --pages --json > info.json      # Chapters, words, pages, resources, and fonts
 ```
 
-A step that fails the build on a problem, then exports, in GitHub Actions:
+Here is a GitHub Actions snippet that gates publication on a clean check before building deliverables:
 
 ```yaml
 - name: Check the book
@@ -349,23 +365,23 @@ A step that fails the build on a problem, then exports, in GitHub Actions:
       check.json
 ```
 
-The first step ends with code 3 when the check fails, and the job stops there. The JSON stays for the host to read: a pull request comment, a list in the content system with a link to each chapter and line. Without `--strict` only errors fail the step, and warnings are listed. A warning the book accepts on purpose (a pair of colours, a text in the design) is accepted in the book's configuration, as `contrast.allow` and `checks.contentInConfig.allow` do, not left out of the pipeline.
+If `postext check` finds any warning or error, it exits with code `3` and halts the job before export. Meanwhile, `check.json` is still uploaded so downstream automation can post pull-request comments or surface deep links back to the exact chapter and line in your CMS. Dropping `--strict` lets warnings pass while still failing on errors. When a warning is intentional—such as a deliberate brand color pair or prose stored in config—allowlist it in the book's configuration (`contrast.allow`, `checks.contentInConfig.allow`) instead of disabling checks in CI.
 
-Other checks a pipeline can make with the same tools:
+With the same CLI commands, you can add three extra automated guardrails:
 
-- **Page counts.** `info --pages --json` gives each chapter's pages. A pipeline that stores the counts can flag a correction that moved the book by a page.
-- **Visual changes.** `postext images book.postext --pages 1-10 --dpi 72 -o pages/` before and after a change, compared with any image diff tool. A page is named as printed (`12`, `iv`) or by position (`#1`).
-- **A chapter at a time.** `--chapters 3` lays out one chapter, numbered from its own first page: fast for a check of the chapter just corrected, not for the book's folios.
+- **Pagination drift detection.** Run `info --pages --json` and compare per-chapter page counts against your baseline to catch copyedits that accidentally push a chapter onto an extra page.
+- **Visual regression diffs.** Export low-resolution proofs with `postext images book.postext --pages 1-10 --dpi 72 -o pages/` before and after a change and run them through your image diff tool. You can select pages by printed folio (`12`, `iv`) or 1-based physical position (`#1`).
+- **Fast single-chapter checks.** Pass `--chapters 3` to check only the chapter that changed, numbered from its own first page—ideal for rapid feedback during editing, though not for verifying full-book folios.
 
 ### Bundles, pagination and parts
 
-A bundle exported by the Sandbox carries the book's pagination as `layouts.json` (`layouts.<locale>.json` for each edition of a book in several languages): each chapter's page count and numbering, stamped with the engine version, the configuration and the resources it was laid out with. The Sandbox opens such a book already paginated and lays out again only what the stamps no longer vouch for. `openBundle` ignores the file. The command line reads it as the page counts each chapter started from, which `--threads auto` needs: it lays a book out on several threads only when it has those records, 8 chapters or more and 4,000,000 characters or more. On a runner of four cores a book of 2.6 million characters in 2,030 pages laid out a tenth slower on several threads, and one of 7.4 million characters in 2,700 pages a quarter faster (#1611). The pages are the same on any number of threads. A pipeline that rewrites a bundle keeps `layouts.json` in it; `postext join` keeps a bundle's other editions, covers and stored layouts as they were.
+Bundles exported from the Sandbox include cached pagination metadata in `layouts.json` (or `layouts.<locale>.json` per language in multilingual books): each chapter's page count and starting folio, stamped with the engine version, configuration hash, and resource manifest used to build it. When reopened in the Sandbox, only chapters whose stamps are stale need to be re-laid out. `openBundle` ignores these files, while the CLI uses them as starting page counts for `--threads auto`—which activates parallel chapter layout only when stored layout records exist **and** the book has at least 8 chapters and 4,000,000 characters. That threshold exists because thread startup has overhead: on a 4-core CI runner, a 2.6-million-character, 2,030-page book ran 10% slower in parallel, whereas a 7.4-million-character, 2,700-page book finished 25% faster (#1611). Page output is identical regardless of thread count. Any pipeline that rewrites a bundle should preserve `layouts.json`; `postext join` automatically keeps other language editions, covers, and stored layout records intact.
 
-A book made in parts (chapters converted or corrected apart, each exported as its own `.postext`) joins back with `postext join`:
+When teams convert, edit, or proof chapters separately—each packaged as its own `.postext` archive—merge them back into the master book with `postext join`:
 
 ```sh
-postext join book.postext part.postext --dry-run --json   # the plan, nothing written
-postext join book.postext part.postext                    # each chapter replaces or joins at its number
+postext join book.postext part.postext --dry-run --json   # Preview the merge plan without writing
+postext join book.postext part.postext                    # Replace or insert each chapter at its number
 ```
 
-Each chapter of the part keeps the number the layout gives it and replaces the book's chapter with that number, or is added at its place. Resources whose ids clash are renamed in the chapters that come along (`--rename OLD=NEW` picks the name), and only the font families the book lacks are added. A choice that does not fit stops the command and writes nothing. In Node, `inspectBundleJoin`, `joinBundleFiles` and `planPartJoin` of `postext/bundle` give the same plan and result for a host that keeps books in records of its own (see [Joining a part of a book](Programmatic-Usage-Bundles#joining-a-part-of-a-book)).
+Each incoming chapter keeps its layout-derived number, replacing the existing chapter with that number or slotting into place if it is new. You can pass multiple files after the book—including standalone Markdown chapters such as `07-dusk.md`—each numbered independently, with unnumbered chapters placed according to their filename (since postext 1.116). Conflicting resource IDs are renamed cleanly inside the incoming chapters (override names with `--rename OLD=NEW`), and only font families missing from the target book are added. If any merge choice is invalid or inconsistent, the command stops without modifying files. For hosts that manage book records directly in Node, `inspectBundleJoin`, `joinBundleFiles`, and `planPartJoin` in `postext/bundle` expose the same planning and merge engine programmatically (see [Joining a part of a book](Programmatic-Usage-Bundles#joining-a-part-of-a-book)).

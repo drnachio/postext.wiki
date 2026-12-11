@@ -1,21 +1,21 @@
 # Packages
 
-Postext is published as nine npm packages that share one layout, plus a Python package on PyPI. `postext` lays the document out; the others read the result. The monorepo also holds the Sandbox component and the website (see [[Project Structure|Project-Structure]]).
+Postext is published as **ten npm packages** (all libraries also on JSR under `@postext/*`), plus a Python package on PyPI and a Rust crate on crates.io — all released in lockstep at **`1.119.2`**. `postext` lays the document out; the companion packages render, export, edit, or package the result (see [[Project Structure|Project-Structure]]).
 
 | Package | Version | JSR | What it does |
 |---|---|---|---|
-| [`postext`](https://www.npmjs.com/package/postext) | 1.114 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, plus canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, and a React component. |
-| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.114 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF, with form fields, spot colours and a print check of a finished file. |
-| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 0.100 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3, fixed layout or reflowable. |
-| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 0.52 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
-| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 0.103 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js. |
-| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.114 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
-| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 0.39 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or a zipped InDesign package as a Postext book. |
-| [`postext-viewer`](https://www.npmjs.com/package/postext-viewer) | 0.12 | [`@postext/viewer`](https://jsr.io/@postext/viewer) | An embeddable page viewer for content systems: pages in a scroll or facing, zoom, selection as Markdown ranges, annotation marks and host layers, writing on the page and a page editor, with React components. |
-| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.114 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew and in Scoop). |
-| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.114 | — | The command line as a Python library: `pip install postext`. |
-| [`postext`](https://crates.io/crates/postext) (crates.io) | 1.114 | — | The command line as a Rust crate: `cargo add postext`. |
-| `postext-sandbox` | — | — | The Sandbox editor as a React component (used by postext.dev, not published). |
+| [`postext`](https://www.npmjs.com/package/postext) | 1.119.2 | [`@postext/postext`](https://jsr.io/@postext/postext) | The layout engine, HarfBuzz font-file measurement (`measureWithFontFiles`), canvas and HTML renderers, the layout worker, `.postext` bundles and designs, Word import and export, geometry/annotations, and a React component. |
+| [`postext-pdf`](https://www.npmjs.com/package/postext-pdf) | 1.119.2 | [`@postext/pdf`](https://jsr.io/@postext/pdf) | Print-ready and accessible PDF (PDF/UA-1, PDF/X), with form fields, spot colours, covers, clickable links on images/design elements, and print preflight. |
+| [`postext-epub`](https://www.npmjs.com/package/postext-epub) | 1.119.2 | [`@postext/epub`](https://jsr.io/@postext/epub) | EPUB 3.3, fixed layout or reflowable, with interactive exercises, lighter-picture optimisation, and KDP delivery-fee report. |
+| [`postext-scorm`](https://www.npmjs.com/package/postext-scorm) | 1.119.2 | [`@postext/scorm`](https://jsr.io/@postext/scorm) | SCORM 1.2 and 2004 packages for learning platforms, with exercises that report to the LMS. |
+| [`postext-folio`](https://www.npmjs.com/package/postext-folio) | 1.119.2 | [`@postext/folio`](https://jsr.io/@postext/folio) | A 3D book viewer on three.js with bound print covers and clickable links. |
+| [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc) | 1.119.2 | [`@postext/citeproc`](https://jsr.io/@postext/citeproc) | Citations and bibliographies in CSL styles. |
+| [`postext-idml`](https://www.npmjs.com/package/postext-idml) | 1.119.2 | [`@postext/idml`](https://jsr.io/@postext/idml) | InDesign Markup (IDML) in both directions: a laid-out book as an IDML package, and an IDML document or zipped InDesign package as a Postext book. |
+| [`postext-viewer`](https://www.npmjs.com/package/postext-viewer) | 1.119.2 | [`@postext/viewer`](https://jsr.io/@postext/viewer) | An embeddable page viewer for content systems: pages in a scroll or facing, zoom, selection as Markdown ranges, annotation marks and host layers, writing on the page, and a page editor, with React components. |
+| [`postext-sandbox`](https://www.npmjs.com/package/postext-sandbox) | 1.119.2 | [`@postext/sandbox`](https://jsr.io/@postext/sandbox) | The full interactive Sandbox editor as a standalone React component (`<PostextSandbox />`), in 12 languages. |
+| [`postext-cli`](https://www.npmjs.com/package/postext-cli) | 1.119.2 | — | The `postext` command line, as one self-contained executable per system (also on each GitHub Release, in Homebrew, and in Scoop). |
+| [`postext`](https://pypi.org/project/postext/) (PyPI) | 1.119.2 | — | The command line as a Python library: `pip install postext`. |
+| [`postext`](https://crates.io/crates/postext) (crates.io) | 1.119.2 | — | The command line as a Rust crate: `cargo add postext`. |
 | `@postext/typescript-config` | — | — | Shared TypeScript settings (internal). |
 
 All the JavaScript packages are ESM only and written in strict TypeScript. Each can also be imported from esm.sh (`https://esm.sh/postext`, `https://esm.sh/postext-pdf`, …). The libraries are on [JSR](https://jsr.io/@postext) too, with the same code and version numbers; there the import names are the JSR names (`@postext/postext/worker` for `postext/worker`), and the ICC profiles (`postext/icc/*`) are only on npm. See [Installing](Programmatic-Usage#installing).
@@ -123,14 +123,18 @@ The `postext` command: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `idml`,
 
 `pip install postext` (Python 3.9 or later) makes the command line a Python library: `postext.pdf(…)`, `html`, `epub`, `image`, `images`, `docx`, `import_docx`, `pack`, `unpack`, `info`, `check` and `build` run the command with `--json` and return its report as dataclasses, and `pdf_bytes` takes and returns bytes. The wheel is pure Python with no dependencies; on first use it downloads the executable of its own version from the GitHub Release, checks it against `SHA256SUMS` and keeps it in a cache. `POSTEXT_BIN` points it at an executable you already have (Homebrew, Scoop, a local build). Source: [`packages/postext-python`](https://github.com/drnachio/postext/tree/develop/packages/postext-python). Guide: [Python](Command-Line#python).
 
+## `postext` for Rust
+
+`cargo add postext` ([`packages/postext-rust`](https://github.com/drnachio/postext/tree/develop/packages/postext-rust)) exposes the same CLI commands as typed builders whose `.run()` returns the structured `--json` report and whose `.bytes()` returns the generated output. Like the Python package, it downloads the matching release binary on first use, verifies `SHA256SUMS`, shares the binary cache, and honours `POSTEXT_BIN`. Guide: [Rust](Command-Line#rust).
+
 ## `postext-sandbox`
 
-The editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a React component (`<PostextSandbox />`): library of books, markdown editor, Design panel with its Designs page, Resources panel, Canvas / PDF / Folio / HTML / EPUB previews, the Word, InDesign and SCORM exports, checks and storage in IndexedDB. See [[Sandbox]], [Standalone usage](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
+Published on npm as `postext-sandbox` and on JSR as `@postext/sandbox`, shipping the full editor at [postext.dev/en/sandbox](https://postext.dev/en/sandbox) as a standalone React component (`<PostextSandbox />`): library of books, Markdown editor (with GFM notes and *Normalise to Postext*), Design panel with its Designs page, Resources panel, Canvas / PDF / Folio / HTML / EPUB previews, Word, InDesign and SCORM exports, multi-file chapter import, checks, scoped CSS stylesheet, and 12-language UI. See [[Sandbox]], [Standalone usage](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
 
 ---
 
 ## Versions and releases
 
-- `postext`, `postext-pdf`, `postext-citeproc`, `postext-cli`, the Python package and the Rust crate share a version number (the command line carries the engine it was built with, and the Python package and the crate download the executable of their own version); `postext-epub`, `postext-scorm`, `postext-folio` and `postext-idml` have their own. A companion package needs the `postext` it was released with, or a later one of the same major, so upgrade them together.
+- **Unified lockstep versioning:** every package (`postext`, `postext-pdf`, `postext-epub`, `postext-scorm`, `postext-folio`, `postext-citeproc`, `postext-idml`, `postext-viewer`, `postext-sandbox`, `postext-cli`, `postext` on PyPI, and `postext` on crates.io) shares one version number and upgrades together.
 - Releases are automatic. Merging `develop` into `main` runs the Release workflow, which bumps every package (patch by default, `minor` or `major` from the PR label), builds and tests them, publishes them to npm, JSR, PyPI and crates.io, builds the command-line executables (tested on Linux, Alpine, macOS and Windows and attached to the GitHub Release), updates the Homebrew tap and the Scoop bucket and regenerates the showcase layouts. See [Development Setup](Development-Setup#releases).
 - `.postext` bundles and stored configurations carry a `configVersion`; `migrateConfig` keeps books written by older releases laying out as they did.

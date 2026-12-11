@@ -1,25 +1,23 @@
 # Integration: anchors and edits
 
-> textAnchor and resolveAnchor keep a comment on its words while the Markdown is rewritten (exact, moved, ambiguous, orphaned); applyEdits and mapOffset write corrections into the Markdown and carry the other anchors along; the types TextAnchor, AnchorResolution, TextEdit, OffsetMap and EditResult, a storage schema for the host, and the policy for revisions the host did not make and for chapters of a book
+> Keep comments and highlights attached to their text across revisions with textAnchor, resolveAnchor, applyEdits, and mapOffset, plus database schema patterns and multi-chapter policies.
 
-*Generated from [`docs/integration-anchors-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-anchors-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/integration-anchors), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-anchors-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-anchors-en.mdx) (updated 2026-12-10). Read it on [postext.dev](https://postext.dev/en/docs/integration-anchors), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This page is for developers. A comment points at some words, but the author keeps changing the text, so the words move. The page shows how to save a comment with the words it covers and a few words on each side. Later the system finds those words again, or says plainly that it cannot. It also shows how to write corrections into the text so the other comments stay in place, and how to lay out the tables that keep all this in a database.
+This guide is for developers integrating comments, highlights, and edits into their own apps. Because an author keeps revising the manuscript, raw character positions quickly drift out of date. You will learn how to store each comment as a text anchor—saving the highlighted words along with surrounding context—so Postext can reliably find them again or report when they become ambiguous or orphaned. The page also covers applying accepted edits while shifting every other anchor automatically, plus a clean database schema for multi-chapter books.
 
-**Store an anchor, not an offset: the words of a comment and some context, found again in the next revision of the text.**
+**Store an anchor, not a bare offset: save the commented words along with their surrounding context so Postext can locate them again in future revisions.**
 
-An offset is only good for the text it was taken from. If the author adds a
-sentence at the top of the chapter, every comment below points 80 characters
-too early. A content system has to carry its comments through each revision,
-and `postext/annotate` gives it the calls to do so.
+A character offset is only valid for the exact snapshot of text it came from. The moment an author inserts an 80-character sentence at the top of a chapter, every offset below it drifts out of place. Any editorial or annotation system needs its comments to survive revisions—and `postext/annotate` gives you the exact primitives to do that.
 
-They are pure string work: no layout, no page and no DOM. A browser, a
-worker and a server run the same search on the same text and find the same
-place, so the host can resolve anchors where it stores them. Offsets are
-UTF-16 indices into the chapter's Markdown file, front matter counted, as
-[`rangeRects`](Integration-Text-on-the-Page) and the viewer's selection count them.
+These functions operate purely on strings: no layout engine, no page model, and no DOM required. A browser, a Web Worker, and a backend server run the exact same matching logic and reach the exact same result, so your host application can resolve anchors right where it stores them. All offsets are UTF-16 code-unit indices into the chapter's Markdown string—including front matter—matching [`rangeRects`](Integration-Text-on-the-Page) and the viewer's selection API.
+
+> **Figure: How anchors survive page layout changes**
+> Anchors point to logical text in the document and project onto the current page coordinates even when margins or typography change.
+>
+> *Store bookmarks and selections by semantic anchor: they stay valid even if page numbers shift.*
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -36,16 +34,9 @@ const anchor = textAnchor(markdown, range);
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-The anchor keeps the range, the text it covered, and up to 32 characters on
-each side (`DEFAULT_ANCHOR_CONTEXT`; `{ context: 64 }` for more, `0` for
-none). It is plain JSON: store it in the comment's row as it is. A reversed
-range is put the right way round, and offsets past the end of the file are
-cut to it. A context never splits a surrogate pair, so emoji and the
-characters outside the Basic Multilingual Plane survive a round trip through
-a database.
+`textAnchor` captures the range, the exact substring it covers, and up to 32 characters of context on each side (`DEFAULT_ANCHOR_CONTEXT`; pass `{ context: 64 }` for wider context, or `0` for none). The returned object is plain JSON, ready to store directly alongside your comment record. Reversed ranges are normalized automatically, and offsets past the end of the file are clamped. Context slices never split UTF-16 surrogate pairs, so emoji and characters outside the Basic Multilingual Plane survive database round trips intact.
 
-An insertion point is an anchor with `start === end` and empty `text`: it is
-found by its context alone.
+An insertion point is simply an anchor where `start === end` and `text` is empty; it is relocated purely by its surrounding `before` and `after` context.
 
 ## Finding it again: `resolveAnchor`
 
@@ -54,109 +45,93 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start, found.end: the same offsets, with the same text */ break;
-  case 'moved':     /* found.start, found.end: the one place it fits */ break;
-  case 'ambiguous': /* found.candidates: several places, ask a person */ break;
-  case 'orphaned':  /* its text is gone */ break;
+  case 'exact':     /* found.start, found.end: same offsets and same text */ break;
+  case 'moved':     /* found.start, found.end: the single place it matches */ break;
+  case 'ambiguous': /* found.candidates: multiple matches, ask a person */ break;
+  case 'orphaned':  /* the anchored text is gone */ break;
 }
 ```
 
-The search goes from strict to loose and stops at the first step that finds
-the text:
+`resolveAnchor` searches from strictest to loosest and stops at the first tier that finds a match:
 
-1. In place: the text and its whole context are still at the stored offsets. `exact`.
-2. The text with its whole context, anywhere in the file.
-3. The same with shorter context, halved each time while it is at least `minContext` characters a side (default 4): with 32 characters, 16, 8 and 4.
-4. The text alone (not for an insertion point).
+1. **In place**: both the exact text and its full context still sit at the stored offsets (`exact`).
+2. **Full context anywhere**: the text with its complete `before` and `after` context appears somewhere else in the file.
+3. **Shrinking context**: the same search with progressively halved context on each side, stopping once the length drops below `minContext` (default `4`—so a 32-character context checks 16, 8, and 4).
+4. **Text alone**: the anchored substring by itself (skipped for empty insertion points).
 
-At steps 2 to 4, one place gives `exact` when it is at the stored offsets
-and `moved` when it is elsewhere. So `exact` means the same offsets and the
-same text; the context round them may have changed (a word changed a few
-characters after the range). Two or more places give `ambiguous` with the
-candidates, and the search stops there. `resolveAnchor` never guesses
-between two places that fit equally well: a comment on "the queen" in a
-chapter where "the queen" appears six times stays ambiguous until the
-context tells them apart. When no step finds the text, the answer is
-`orphaned`.
+In steps 2 through 4, a single unique match returns `exact` if it still lands on the stored offsets, or `moved` if it shifted elsewhere. Notice what that means: `exact` guarantees the same offsets and the same text, even if a nearby word a few characters outside the range was edited.
 
-`moved` does not say which step found the place. An anchor found by its text
-alone, with none of its context, is `moved` like one found with all of it. A
-host that wants only close matches compares the text round the new range
-with `anchor.before` and `anchor.after` itself, and asks a person to look
-when too little of it is still there. A higher `minContext` stops the
-shorter-context steps sooner; the text-alone step is still tried for every anchor that has text.
+When two or more locations match equally well, `resolveAnchor` returns `ambiguous` with all `candidates` and stops immediately. It never guesses between equally plausible spots: a comment on `"the queen"` in a chapter where `"the queen"` appears six times stays ambiguous until surrounding context distinguishes them. If none of the steps match, it returns `orphaned`.
 
-What to do with each answer is the host's choice. Common ones:
+Keep in mind that `moved` does not tell you *which* step succeeded—a match found with full context and one found by text alone both report `moved`. If your app requires high-confidence matches, compare the text around the returned range against `anchor.before` and `anchor.after` yourself and prompt a human reviewer whenever too little context remains. Raising `minContext` cuts the shrinking-context loop short sooner, though the text-alone fallback still runs for any anchor with non-empty text.
 
-| Status | A typical host |
+How to react to each status is up to your application. Here is the most common pattern:
+
+| Status | Typical host behavior |
 | --- | --- |
-| `exact` | Shows the comment, and stores `textAnchor(newMarkdown, found)` when the context changed. |
-| `moved` | Shows it at the new range and stores the new anchor (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Lists it as "needs a place" with the candidates highlighted, and keeps the old anchor until a person picks one. |
-| `orphaned` | Keeps it in the thread, marked as detached from the text, with the words it was made on (`anchor.text`). |
+| `exact` | Display the comment, and refresh the stored anchor with `textAnchor(newMarkdown, found)` if surrounding context changed. |
+| `moved` | Display the comment at the new range and save the updated anchor (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | Flag the comment as needing placement, highlight the candidate ranges, and keep the previous anchor until a person picks the right one. |
+| `orphaned` | Keep the comment visible in the sidebar or thread, marked as detached, quoting the original words from `anchor.text`. |
 
-The [anchors through a revision](https://postext.dev/en/cookbook/anchors-through-a-revision.md)
-recipe shows the four answers on two drafts of one chapter.
+See the [anchors through a revision](https://postext.dev/en/cookbook/anchors-through-a-revision.md) recipe for a live example of all four statuses across two drafts of a chapter.
 
 ## Writing changes: `applyEdits`
 
-When the host accepts corrections and writes them into the Markdown, the
-anchors of the other comments move with the text, and no search is needed:
+When your application itself applies accepted corrections to the Markdown, you already know every edit's exact coordinates. `applyEdits` writes those changes and shifts every other anchor deterministically—no string search needed:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 const edits = [
   { start: 87, end: 92, text: 'young bees' },  // replace "brood"
-  { start: 140, end: 140, text: ' gently' },   // insert
+  { start: 140, end: 140, text: ' gently' },   // insert text
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }: storedAnchors[i] with its offsets, text and context
-// as they are in `next`; touched when an edit changed its own text
+// anchors[i] = { anchor, touched }: storedAnchors[i] updated with its offsets, text, and
+// context in `next`; touched is true when an edit modified the anchor's own text
 ```
 
-- Edits are given in offsets of the text before any of them; their order does not matter. Two insertions at one point go in in the order given.
-- Overlapping edits throw a `RangeError`, and so does an edit outside the file. Two corrections that overlap need a person to choose, or must be applied one after the other (the second one's offsets carried through the first with `mapOffset`).
-- An anchor before or after every edit keeps its words and moves by the length the edits added or removed.
-- An anchor whose own text an edit changes is `touched`: it then covers the whole changed stretch, and its `text` is what is there now. The host decides whether the comment still applies.
-- An insertion exactly at an anchor's edge stays outside it. An insertion point stays before text inserted at it.
-- The carried anchors keep the context length they had (the longer of their two sides), remade on the new text.
-- `anchors` may be left out; the answer then holds an empty list.
+- **Order-independent offsets**: specify every edit against the *original* Markdown before any change runs; order does not matter. Two insertions at the exact same offset are inserted in the order you pass them.
+- **No silent overlap**: overlapping edits—and out-of-bounds offsets—throw a `RangeError`. When two proposed corrections collide, let a person resolve the conflict, or apply them sequentially by carrying the second edit's offsets through the first result with `mapOffset`.
+- **Untouched anchors shift cleanly**: any anchor strictly before or after an edit keeps its exact words and shifts by the net characters added or removed.
+- **Touched anchors are flagged**: if an edit modifies text inside an anchor, that anchor is marked `touched: true`, expands to cover the modified span, and updates its `text` to the new content. Your host decides whether the original comment still applies.
+- **Boundary rules**: an insertion right at an anchor's start or end edge stays outside the anchor. An insertion point (`start === end`) stays before text inserted at that exact offset.
+- **Preserved context**: carried anchors rebuild their `before` and `after` strings from the new Markdown, keeping their previous context length (the longer of the two sides).
+- **Optional anchors**: you can omit the `anchors` argument; the result simply returns an empty array.
 
-`map` turns any other offset of the old text into the new one:
+The returned `map` translates any standalone offset from the old text into the new one:
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // where offset 200 is now
-mapOffset(map, 140, 'before'); // at an insertion point: before the inserted text
+mapOffset(map, 200);           // where offset 200 lands after the edits
+mapOffset(map, 140, 'before'); // at an insertion point: stay before the inserted text
 ```
 
-- At an insertion point, `'after'` (the default) puts the offset past the inserted text and `'before'` before it.
-- An offset inside a replaced stretch, its first character included, goes to the replacement's end (`'after'`) or its start (`'before'`). An offset at the end of a replaced stretch goes to the end of the replacement.
+- At an insertion point, `'after'` (the default) pushes the offset past the inserted text, while `'before'` keeps it ahead of the insertion.
+- An offset inside a replaced stretch (including its first character) moves to the replacement's end (`'after'`) or start (`'before'`). An offset sitting right at the end of a replaced stretch always moves to the end of the replacement.
 
-Use it for the viewer's selection, a reader's place, a caret drawn by the
-host, or offsets kept outside anchors. A `map` is good only for the text it
-was made from: carry an offset through one map per revision, in order.
+Use `mapOffset` to carry a viewer selection, reading bookmark, custom caret, or any offset stored outside an anchor. Remember that each `OffsetMap` only bridges one revision to the next—to advance across several host revisions, pass the offset through each map in sequence.
 
 ## Types
 
-All of them are exported from `postext/annotate`.
+All types and constants are exported from `postext/annotate`.
 
 | Name | What it is |
 | --- | --- |
-| `AnchorRange` | `{ start, end }`: a range of a Markdown file, `end` excluded. |
-| `TextAnchor` | `AnchorRange` and `text` (the Markdown in the range when the anchor was made), `before` and `after` (up to `context` characters on each side). |
-| `TextAnchorOptions` | `context?`: characters kept on each side. Default `DEFAULT_ANCHOR_CONTEXT`. |
-| `DEFAULT_ANCHOR_CONTEXT` | The number `32`. |
-| `AnchorResolution` | `{ status: 'exact', start, end }`, `{ status: 'moved', start, end }`, `{ status: 'ambiguous', candidates: AnchorRange[] }` or `{ status: 'orphaned' }`. A switch on `status` narrows it in TypeScript. |
-| `ResolveAnchorOptions` | `minContext?`: the shortest context, per side, tried before the text alone. Default 4. |
-| `TextEdit` | `AnchorRange` and `text`: replace `[start, end)` with `text`. An insertion when `start === end`, a deletion when `text` is empty. |
-| `OffsetMap` | `{ steps }`: the edits applied, in order of the text, each `{ start, oldLength, newLength }`. Plain JSON: a host can store it beside the revision it leads to. |
+| `AnchorRange` | `{ start, end }`: half-open range in a Markdown file (`end` is exclusive). |
+| `TextAnchor` | Extends `AnchorRange` with `text` (the Markdown substring captured when the anchor was created) plus `before` and `after` (up to `context` characters on each side). |
+| `TextAnchorOptions` | `context?`: characters captured on each side. Defaults to `DEFAULT_ANCHOR_CONTEXT`. |
+| `DEFAULT_ANCHOR_CONTEXT` | The constant `32`. |
+| `AnchorResolution` | Discriminated union of `{ status: 'exact', start, end }`, `{ status: 'moved', start, end }`, `{ status: 'ambiguous', candidates: AnchorRange[] }`, and `{ status: 'orphaned' }`. Switching on `status` narrows the type in TypeScript. |
+| `ResolveAnchorOptions` | `minContext?`: shortest per-side context length tried before falling back to text alone. Default `4`. |
+| `TextEdit` | Extends `AnchorRange` with `text`: replaces `[start, end)` with `text`. Represents an insertion when `start === end` and a deletion when `text` is empty. |
+| `OffsetMap` | `{ steps }`: applied edits sorted in document order, each `{ start, oldLength, newLength }`. Plain JSON, so you can persist it alongside the revision it produced. |
 | `OffsetBias` | `'before' \| 'after'`. |
 | `CarriedAnchor` | `{ anchor: TextAnchor, touched: boolean }`. |
-| `EditResult` | `{ markdown, map: OffsetMap, anchors: CarriedAnchor[] }`, the anchors in the order given. |
+| `EditResult` | `{ markdown, map: OffsetMap, anchors: CarriedAnchor[] }`, with carried anchors returned in the exact order provided. |
 
-The signatures:
+Function signatures:
 
 ```ts
 textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
@@ -167,40 +142,37 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## Costs
 
-- `textAnchor` copies the range and its context: the anchor is the text's length plus up to twice the context.
-- `resolveAnchor` checks the stored place first, which costs a few short comparisons. When the text moved, each later step is one `indexOf` pass over the file: with the default 32 characters, at most five passes (32, 16, 8 and 4 characters of context, then the text alone). It counts at most 64 places, so `candidates` holds at most 64 ranges.
-- `applyEdits` builds the new text in one pass and carries each anchor through the edits.
-- `mapOffset` walks the edits of the map up to the offset.
+- `textAnchor` slices the selected span and its context—memory size is the selected text plus up to twice the context length.
+- `resolveAnchor` checks the stored offsets first (a few short string comparisons). If the text shifted, each fallback tier runs a single `indexOf` scan across the file: with the default 32-character context, that is at most five passes (32, 16, 8, and 4 characters of context, then text alone). Scanning caps at 64 matches, so `candidates` never exceeds 64 entries.
+- `applyEdits` builds the new Markdown string in a single linear pass and shifts all supplied anchors along the way.
+- `mapOffset` walks the map's edit steps up to the target offset.
 
 ## Storing anchors
 
-The host keeps its own records (a comment, a correction, a reader's note) and
-stores the anchor next to each one, with the revision of the chapter it was
-made on. A schema for a relational database, with the chapter's text kept by
-revision:
+Your application owns the editorial records—comments, suggested edits, reader notes—and stores each anchor alongside its record, tagged with the chapter revision it belongs to. Here is a practical relational schema that versions each chapter's Markdown:
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- the revision it was made from
-  markdown    text not null,                         -- exactly as passed to Postext
-  edit_map    jsonb,                                 -- OffsetMap from parent_id, when the host made it
-  made_by     text not null,                         -- 'host' (applyEdits) or 'outside' (an import, a merge)
+  parent_id   uuid references chapter_revision(id),  -- revision this one was derived from
+  markdown    text not null,                         -- exact Markdown passed to Postext
+  edit_map    jsonb,                                 -- OffsetMap from parent_id (when created by the host)
+  made_by     text not null,                         -- 'host' (applyEdits) or 'outside' (import, merge)
   created_at  timestamptz not null default now()
 );
 
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- its place in the book, for ownChapter
+  position    int not null,                          -- chapter order in the book, for ownChapter
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- the host's own record
+  comment_id  uuid primary key references comment(id), -- host's own record
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- the anchor is valid on this one
+  revision_id uuid not null references chapter_revision(id), -- revision this anchor is valid on
   anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
   candidates  jsonb                -- AnchorRange[] while ambiguous
@@ -208,35 +180,33 @@ create table comment_anchor (
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-The same fields fit a document store: one document per record with
-`chapterId`, `revisionId`, `anchor`, `state` and `candidates`.
+The exact same fields translate naturally to a document database: store one document per record with `chapterId`, `revisionId`, `anchor`, `state`, and `candidates`.
 
-- Store the Markdown exactly as it was laid out and anchored. A host that changes line endings (CRLF to LF), trims the file or drops its front matter between the two moves every offset.
-- `revision_id` says which text the stored offsets count in. An anchor whose `revision_id` is the chapter's current one is drawn as it is, with no search.
-- Keep `anchor.text`: when an anchor is detached, it is all that is left of the words the comment was made on.
-- Offsets are UTF-16 units. A server in a language that counts code points (Python) or bytes (Rust, Go) does not slice the stored Markdown with them; it resolves anchors with Postext (Node, Bun, Deno), or converts.
+Four habits prevent subtle offset bugs:
 
-What the host does with each state:
+- **Store the exact Markdown string**: persist the exact text passed to layout and anchoring. Normalizing line endings (CRLF to LF), trimming whitespace, or stripping front matter between storage and layout shifts every offset.
+- **Pin every anchor to a `revision_id`**: this tells you which text snapshot its offsets count in. Any anchor whose `revision_id` matches the chapter's current revision can be rendered immediately with zero search.
+- **Always keep `anchor.text`**: if an anchor eventually detaches, those saved words are the only record of what the commenter originally highlighted.
+- **Respect UTF-16 indexing**: offsets count UTF-16 code units. A backend written in a language that indexes by Unicode code points (Python) or UTF-8 bytes (Rust, Go) must not slice Markdown directly with these numbers—either resolve anchors through Postext (Node, Bun, Deno) or convert offsets explicitly.
 
-| State | Set when | Then |
+How your host updates each state:
+
+| State | Set when | What the host does |
 | --- | --- | --- |
-| `placed` | `exact` or `moved`, or an anchor `applyEdits` carried untouched | Store `textAnchor(markdown, found)` and the current revision. Draw it. |
-| `touched` | `applyEdits` answered `touched: true` | Store the carried anchor and the new revision. Draw it, and show the record as "the text changed under it" until a person keeps or closes it. |
-| `ambiguous` | `ambiguous` | Keep the old anchor and its old revision; store `candidates`. When a person picks one, store `textAnchor(markdown, picked)` and the current revision. |
-| `detached` | `orphaned` | Keep the old anchor and its old revision. Show the record beside the text with `anchor.text`. A person may place it again with a new selection. |
+| `placed` | `resolveAnchor` returns `exact` or `moved`, or `applyEdits` carries an anchor untouched | Store `textAnchor(markdown, found)` with the current revision, and render the mark. |
+| `touched` | `applyEdits` returns `touched: true` | Store the carried anchor and new revision. Render the mark and flag the record ("text changed under this comment") until someone confirms or resolves it. |
+| `ambiguous` | `resolveAnchor` returns `ambiguous` | Keep the previous anchor and its original revision; save `candidates`. Once a person chooses one, store `textAnchor(markdown, picked)` on the current revision. |
+| `detached` | `resolveAnchor` returns `orphaned` | Keep the previous anchor and its original revision. Show the comment alongside the page with `anchor.text`, and let a person re-attach it to a new selection. |
 
-Keeping the old anchor for `ambiguous` and `detached` records matters: a
-later revision may bring the words back (an undo, a reverted merge), and the
-stored context still finds them there.
+Preserving the original anchor on `ambiguous` and `detached` records pays off: if a later revision restores the deleted passage (via an undo or reverted merge), the original words and context can re-attach it automatically.
 
-A correction the host accepts, written with its other anchors in one
-transaction:
+Here is how a host writes an accepted correction and updates all active anchors in a single database transaction:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 async function acceptCorrection(chapterId, correction) {
-  const chapter = await db.chapters.get(chapterId);              // the host's own API
+  const chapter = await db.chapters.get(chapterId);              // host's own API
   const current = await db.revisions.get(chapter.currentId);
   const rows = await db.anchors.list({ chapterId, revisionId: current.id });
 
@@ -259,30 +229,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // lay it out again, then lay the marks out again
+  return markdown; // re-run layout, then re-render annotation marks
 }
 ```
 
-Only the anchors on the current revision go through `applyEdits`. Anchors
-left on older revisions (ambiguous or detached ones) keep their old text and
-are resolved again when they are next shown.
+Notice that only anchors on the current revision pass through `applyEdits`. Anchors parked on older revisions (`ambiguous` or `detached`) keep their original snapshot and get re-resolved the next time the chapter is opened.
 
-The [applying accepted edits](https://postext.dev/en/cookbook/applying-accepted-edits.md) recipe
-writes corrections this way.
+The [applying accepted edits](https://postext.dev/en/cookbook/applying-accepted-edits.md) recipe demonstrates this full flow in action.
 
 ## Revisions the host did not make
 
-`applyEdits` is for changes the host writes. When the Markdown changed
-elsewhere (an author's editor, a Git merge, an import, a translation tool),
-there is no edit list: call `resolveAnchor` on every stored anchor against
-the new text.
+`applyEdits` works when your app controls the write. Whenever Markdown changes externally—in an author's local editor, a Git merge, a CMS import, or a translation tool—you have no edit list. Instead, run `resolveAnchor` across stored anchors against the incoming text:
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // already on this text
+    if (row.revisionId === revisionId) return row;            // already anchored on this revision
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -297,28 +261,26 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-A policy for these revisions:
+A few practical guidelines for external revisions:
 
-- **When to resolve.** On every new revision for a chapter with few anchors; on opening the chapter for one with many, which leaves rows of old revisions untouched until someone looks. Either way, a row says which revision its offsets count in.
-- **From which text.** Resolve against the current text directly, from the anchor's stored words and context. An anchor several revisions behind is resolved in one step; it does not need the revisions in between.
-- **Mixed histories.** When some revisions were the host's (with an `edit_map`) and some were not, an offset kept outside an anchor (a reader's place) can go through the maps of the host's revisions in order with `mapOffset`; at the first revision made outside, it becomes a search and needs an anchor. A host that may meet outside revisions stores anchors, not bare offsets, for everything it must find again.
-- **A revision that changes a lot** (a chapter rewritten, translated or reordered) leaves many anchors `orphaned` or `ambiguous`. Show those as a list for a person to place again; do not move them to the nearest candidate in code.
-- **Never drop a detached record.** The comment is the host's; the anchor only says where it is drawn.
+- **Eager vs. lazy re-anchoring.** If a chapter has a modest number of comments, resolve them on every new revision. For chapters with hundreds of anchors, resolve lazily when someone opens the chapter—because every row tracks its `revision_id`, untouched older rows stay valid until needed.
+- **Jump straight to the latest text.** Always resolve directly against the current revision using the anchor's stored words and context. An anchor that is five revisions behind resolves in one pass; you never need to replay intermediate versions.
+- **Mixed revision histories.** If some revisions came from the host (carrying an `edit_map`) and others came from outside, a bare offset (like a reader's bookmark) can step through host maps with `mapOffset`—but the moment it hits an external revision, it needs an anchor search. Any application that expects external edits should store anchors, not bare offsets, for everything worth preserving.
+- **Heavy rewrites.** When a chapter is extensively rewritten, translated, or reorganized, expect many anchors to come back `orphaned` or `ambiguous`. Surface them in a review queue for a human to re-place—never auto-snap them to the nearest candidate in code.
+- **Never delete detached records.** Your application owns the comment; the anchor merely records where to paint it.
 
 ## Across chapters
 
-Anchors count in one chapter's Markdown. A host that keeps comments for a
-whole book stores the chapter next to each anchor and resolves it against
-that chapter's file.
+Every anchor indexes into a single chapter's Markdown file. For multi-chapter books, store the chapter identifier alongside each anchor and always resolve against that chapter's file.
 
-- **Name chapters by id, not by position.** The geometry calls and the viewer take `chapter` and `ownChapter` as positions in the book (see [Text on the page](Integration-Text-on-the-Page#chapters-and-books)). Store the host's chapter id with the anchor and turn it into a position when the book is laid out, so that a chapter moved within the book keeps its comments.
-- **Carried text.** When the viewer shows a chapter that carries text from another one, the `chapter` of `caretAt` and of the selection says which file the offsets are in. An anchor made there is stored with that chapter's id, not with the chapter on screen.
-- **Text moved to another chapter.** Postext searches one file at a time: a paragraph cut from chapter 3 and pasted into chapter 5 leaves its anchors `orphaned` in chapter 3. A host that wants to find them can call `resolveAnchor` on the other chapters of the book and, when exactly one gives `exact` or `moved`, offer the move to a person.
-- **Chapters split or joined.** Treat each new file as a revision of its own: resolve the anchors of the old chapters against each new one, and keep the rows that none of them place as detached.
+- **Key chapters by stable ID, not array index.** Geometry helpers and the viewer refer to `chapter` and `ownChapter` by numeric position in the book (see [Text on the page](Integration-Text-on-the-Page#chapters-and-books)). Persist your host's stable chapter ID with each anchor and map it to a position at layout time—that way, reordering chapters never scrambles comments.
+- **Carried text across chapters.** When a rendered chapter pulls in text carried over from another file, the `chapter` property returned by `caretAt` and viewer selections identifies the actual source file for those offsets. Store the anchor under *that* chapter's ID, not the chapter currently displayed.
+- **Passages moved between chapters.** Because Postext resolves one file at a time, cutting a paragraph from Chapter 3 and pasting it into Chapter 5 orphans its anchors in Chapter 3. If you want cross-chapter recovery, run `resolveAnchor` across the book's other chapters; when exactly one chapter returns `exact` or `moved`, offer to move the comment there for the user to confirm.
+- **Splitting or merging chapters.** Treat each resulting file as a fresh revision: resolve anchors from the old chapters against every new file, and keep any unmatched records as `detached`.
 
 ## In the Cookbook
 
 - [Anchors through a revision: moved, ambiguous, orphaned](https://postext.dev/en/cookbook/anchors-through-a-revision.md)
 - [Applying accepted edits and carrying the other notes](https://postext.dev/en/cookbook/applying-accepted-edits.md)
-- [Two carets on one page](https://postext.dev/en/cookbook/two-carets-on-one-page.md): a caret carried through every change with `mapOffset`.
+- [Two carets on one page](https://postext.dev/en/cookbook/two-carets-on-one-page.md): carrying a live caret across every change with `mapOffset`.
 - [Edits of the page into your own model](https://postext.dev/en/cookbook/edits-into-your-own-model.md)

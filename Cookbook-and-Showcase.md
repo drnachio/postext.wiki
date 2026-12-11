@@ -6,7 +6,15 @@ Two collections of finished work set with Postext: the Cookbook, short recipes w
 
 ## Cookbook
 
-[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds 229 recipes. Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a print-ready PDF — and teaches one to three features.
+[postext.dev/en/cookbook](https://postext.dev/en/cookbook) (*Recetario* in Spanish) holds **232 recipes** (all captured on `postext 1.119.2` with HarfBuzz font-file measurement). Each one is a real publication — a magazine opener, a textbook page with margin notes, a poem sequence, a data table, a list of figures and tables, a comic spread, a print cover with foil and emboss, or a print-ready PDF — and teaches one to three features.
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="https://postext.dev/en/cookbook/magazine-feature-opener"><img src="https://postext.dev/cookbook/magazine-feature-opener/en/card.webp" alt="Magazine feature opener" width="100%" /></a><br /><sub>Magazine opener</sub></td>
+    <td width="33%" align="center"><a href="https://postext.dev/en/cookbook/lists-of-figures-and-tables"><img src="https://postext.dev/cookbook/lists-of-figures-and-tables/en/card.webp" alt="Lists of figures and tables" width="100%" /></a><br /><sub>Lists of figures &amp; tables</sub></td>
+    <td width="33%" align="center"><a href="https://postext.dev/en/cookbook/cover-foil-varnish-emboss"><img src="https://postext.dev/cookbook/cover-foil-varnish-emboss/en/card.webp" alt="Cover foil, varnish, and emboss" width="100%" /></a><br /><sub>Print cover finishes</sub></td>
+  </tr>
+</table>
 
 A recipe page shows:
 
@@ -60,7 +68,7 @@ The Sandbox library opens with these books. Each is a `.postext` bundle in [`app
 | *ألف ليلة وليلة · One Thousand and One Nights* | ar | The Bulaq text, bound on the right, with a double-ruled frame and Sani ol-Molk's watercolours. |
 | *Pepper&Carrot*, episode 8 (David Revoy) | en, es, ca, fr, it, pt-BR, de, el, ru, ja, zh-Hans, ar | A comic: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left. |
 
-The Sandbox also carries **the Postext guide**, a book about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Greek, Russian, Chinese and Japanese (set vertically) and Arabic (right to left). It covers every feature and each edition is squared page by page.
+The Sandbox also carries **the Postext guide** — a single unified 12-language `.postext` bundle about Postext set with Postext, in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Greek, Russian, Chinese and Japanese (set vertically), and Arabic (right to left). It covers every feature and each edition is checked page by page.
 
 ### How they are built
 

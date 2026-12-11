@@ -2,15 +2,22 @@
 
 **A programmable typesetter for the web.**
 
-Postext is a browser-native layout engine that brings the rules of print typesetting to the web. It takes enriched markdown with figures, tables, notes and citations, and sets it as a book or a magazine: columns that end level, no orphans or widows, hyphenation, floats, footnotes, running heads, a table of contents and an index. The same layout comes out as **canvas**, **HTML**, **PDF**, **EPUB 3**, **Word**, **InDesign** (IDML), a **SCORM** package for a learning platform or a **3D book**.
+Postext is a programmable layout engine that brings five centuries of print typesetting rules to modern software. It takes enriched Markdown — or standard GitHub-Flavoured Markdown — with declared figures, tables, notes, and citations, and sets it as a book, textbook, or magazine: columns that end level, no orphans or widows, Knuth–Plass justification, hyphenation in 21 languages, floats, footnotes, running heads, tables of contents, lists of figures and tables, and back-of-book indexes. The same layout comes out as **Canvas**, **HTML**, **PDF (PDF/UA & PDF/X)**, **EPUB 3**, **Word (`.docx`)**, **InDesign (`.idml`)**, a **SCORM** package for a learning platform, or a **3D Folio book**.
 
-It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free text measurement.
+Built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) and **HarfBuzz** font-file measurement (`measureWithFontFiles`), so layout runs pixel-identically in the browser, in a Web Worker, from the CLI, and on Node servers — with no DOM and no canvas required.
 
+<p align="center">
+  <a href="https://postext.dev/en/sandbox">
+    <img src="https://postext.dev/docs-shots/en/sandbox-layout.webp" alt="Postext Sandbox showing enriched Markdown on the left and a live double-page illustrated textbook spread on the right" width="100%" />
+  </a>
+</p>
+
+- **Current release:** **`1.119.2`** (every package released in lockstep)
 - **Repository:** [drnachio/postext](https://github.com/drnachio/postext)
-- **Website, docs, Sandbox and Cookbook:** [postext.dev](https://postext.dev), in English, Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic
-- **npm:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-scorm`](https://www.npmjs.com/package/postext-scorm), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc), [`postext-idml`](https://www.npmjs.com/package/postext-idml), [`postext-cli`](https://www.npmjs.com/package/postext-cli); the libraries are also on [JSR](https://jsr.io/@postext) as `@postext/*`
-- **Command line:** one self-contained executable per system, on every [release](https://github.com/drnachio/postext/releases/latest), in Homebrew (`brew install drnachio/postext/postext`) and in Scoop (see [[Command Line|Command-Line]])
-- **Python:** [`pip install postext`](https://pypi.org/project/postext/), the command line as a Python library
+- **Website, docs, Sandbox & Cookbook:** [postext.dev](https://postext.dev), in 12 languages (English, Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese, and Arabic), built to WCAG 2.2 AAA with 804 localized SVG illustrations and 232 Cookbook recipes
+- **npm & JSR:** [`postext`](https://www.npmjs.com/package/postext), [`postext-pdf`](https://www.npmjs.com/package/postext-pdf), [`postext-epub`](https://www.npmjs.com/package/postext-epub), [`postext-scorm`](https://www.npmjs.com/package/postext-scorm), [`postext-folio`](https://www.npmjs.com/package/postext-folio), [`postext-citeproc`](https://www.npmjs.com/package/postext-citeproc), [`postext-idml`](https://www.npmjs.com/package/postext-idml), [`postext-viewer`](https://www.npmjs.com/package/postext-viewer), [`postext-sandbox`](https://www.npmjs.com/package/postext-sandbox), and [`postext-cli`](https://www.npmjs.com/package/postext-cli); the libraries are also on [JSR](https://jsr.io/@postext) as `@postext/*`
+- **Command line:** one self-contained executable per system on every [release](https://github.com/drnachio/postext/releases/latest), in Homebrew (`brew install drnachio/postext/postext`) and Scoop (see [[Command Line|Command-Line]])
+- **Python & Rust:** [`pip install postext`](https://pypi.org/project/postext/) and [`cargo add postext`](https://crates.io/crates/postext)
 - **Community:** [Discord](https://discord.gg/CSzm6hr8YD), [Discussions](https://github.com/drnachio/postext/discussions)
 - **License:** MIT
 

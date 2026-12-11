@@ -16,7 +16,8 @@ The surface of `postext` is checked by `packages/postext/src/__tests__/exports.t
 | `continuationAfter(content, config?, before?)` | The continuation the next chapter starts from: counters, the open part, footnote numbers. Page number and parity come from the previous layout. |
 | `BuildCancelledError` | Thrown when a build is cancelled. |
 | `createMeasurementCache()`, `clearMeasurementCache()` | Reuse measurements between builds. |
-| `contentOutline`, `computeOutline`, `outlineFromDoc`, `tocOutline`, `indexOutline` | The book outline that feeds `:::toc` and `:::index`. |
+| `measureWithFontFiles(faces, fn)` | Measure text directly from font files using HarfBuzz — enables canvas-free server-side layout in Node and pixel-identical measurement across browser, worker, and CLI. |
+| `contentOutline`, `computeOutline`, `outlineFromDoc`, `tocOutline`, `indexOutline` | The book outline that feeds `:::toc` (including `:::toc{of="figure"}` resource lists) and `:::index`. |
 | `collectContentWarnings(markdown, config?, resources?)`, `collectConfigWarnings(config)`, `formatWarning(w)` | Layout and configuration warnings. |
 
 ### Rendering
@@ -110,7 +111,7 @@ See [[Exercises]] and [Integrating the HTML viewer](Programmatic-Usage-HTML-Foli
 
 ## `postext/bundle`
 
-Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `buildBundle(bundle)`, the adapters above, `readBundle`, `planBundle`, `openBundleZip`, `zipBundle`, design files (`createDesignBundle({ name, design, files, locale })`, `openDesignBundle(bytes, { locale, maxBytes, fromBook })`), and the migrations `migrateConfig(config)` and `CONFIG_VERSION`. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files) and [Design bundles](Programmatic-Usage-Bundles#design-bundles).
+Everything about `.postext` files: `openBundle(bytes)`, `createBundle(book)`, `buildBundle(bundle)`, the adapters above, `readBundle`, `planBundle`, `openBundleZip`, `zipBundle`, multi-file/Markdown chapter joining (`inspectBundleJoin`, `joinBundleFiles`, `planPartJoin`, `gatherParts`), design files (`createDesignBundle({ name, design, files, locale })`, `openDesignBundle(bytes, { locale, maxBytes, fromBook })`), and the migrations `migrateConfig(config)` and `CONFIG_VERSION`. See [Bundles](Programmatic-Usage-Bundles#bundles-postext-files) and [Design bundles](Programmatic-Usage-Bundles#design-bundles).
 
 ## `postext/word`
 
@@ -209,6 +210,15 @@ See [InDesign packages](Programmatic-Usage#indesign-packages-postext-idml).
 | `postext-viewer/markdown` → `applyEdit(markdown, edit)`, `escapeText`, `escapeLine` | Writes an edit into Markdown: the new text, the selection after it and a map from the old offsets to the new. |
 | `postext-viewer/editor` → `createPageEditor(element, options)` | A page editor over one Markdown text: the viewer, a layout worker, undo and redo. |
 | `postext-viewer/editor/react` → `PageEditor` | The same as a React component. |
+
+## `postext-sandbox`
+
+| Export | Description |
+|---|---|
+| `PostextSandbox` | Standalone React component rendering the full Postext Sandbox editor (books, chapters, Design panel, Resources, Canvas/PDF/Folio/HTML/EPUB/SCORM previews, Word/InDesign import & export, Checks, 12-language UI). |
+| `postext-sandbox/styles.css` | Scoped stylesheet for embedding `<PostextSandbox />` in any host app. |
+
+See [Embedding the Sandbox](Sandbox-Agents-Embedding-and-Presets#standalone-usage).
 
 ## `postext-citeproc`
 

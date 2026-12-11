@@ -14,11 +14,13 @@ postext/
 │   ├── postext-folio/        # 3D book viewer (npm: postext-folio)
 │   ├── postext-citeproc/     # CSL citations (npm: postext-citeproc)
 │   ├── postext-idml/         # InDesign (IDML) export and import (npm: postext-idml)
+│   ├── postext-viewer/       # Embeddable page viewer & page editor (npm: postext-viewer)
+│   ├── postext-sandbox/      # Standalone Sandbox React component (npm: postext-sandbox)
 │   ├── postext-cli/          # Command line, self-contained executables (npm: postext-cli)
 │   ├── postext-python/       # Python wrapper over the command line (PyPI: postext)
-│   ├── postext-sandbox/      # Sandbox editor as a React component
+│   ├── postext-rust/         # Rust crate over the command line (crates.io: postext)
 │   └── typescript-config/    # Shared strict TSConfig presets
-├── docs/                     # MDX docs, <topic>-<locale>.mdx in ten locales
+├── docs/                     # MDX docs, <topic>-<locale>.mdx in twelve locales
 │   └── examples/             # Runnable examples embedded in the docs as CodePens
 ├── cookbook/                 # Cookbook recipes, one folder each, plus registries and the pen kit
 ├── plugins/postext/          # Agent skill postext-port (Claude Code plugin and skills.sh)
@@ -36,7 +38,7 @@ postext/
 
 | App | Purpose |
 |---|---|
-| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site at [postext.dev](https://postext.dev), in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic (`next-intl`). Hosts the docs (rendered from `docs/`), the Sandbox, the Cookbook (rendered from `cookbook/`), the glossary, the accessibility statement, Markdown versions of every page (`/<locale>/<page>.md`, `llms.txt`, `llms-full.txt`) and the showcase bundles (`public/presets`). Scripts: `scripts/cookbook` (the `pnpm cookbook` tool) and `scripts/wiki` (this wiki's generator). |
+| [`apps/web`](https://github.com/drnachio/postext/tree/develop/apps/web) | Next.js 16 + Tailwind CSS 4 site at [postext.dev](https://postext.dev), in twelve languages: English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Greek, Russian, Simplified Chinese, Japanese and Arabic (`next-intl`). Hosts the docs (68 chapters rendered from `docs/`, with 804 localized SVG illustrations), the Sandbox, the Cookbook (232 recipes rendered from `cookbook/`), the glossary, the accessibility statement, Markdown versions of every page (`/<locale>/<page>.md`, `llms.txt`, `llms-full.txt`), IndexNow (`scripts/seo/indexnow.ts`), CJK font slicing (`scripts/fonts/cjk.ts`), and the showcase bundles (`public/presets`). Scripts: `scripts/cookbook` (the `pnpm cookbook` tool) and `scripts/wiki` (this wiki's generator). |
 
 ## Packages
 
@@ -49,9 +51,11 @@ postext/
 | [`packages/postext-folio`](https://github.com/drnachio/postext/tree/develop/packages/postext-folio) | `postext-folio` | 3D book viewer. |
 | [`packages/postext-citeproc`](https://github.com/drnachio/postext/tree/develop/packages/postext-citeproc) | `postext-citeproc` | Citation engine with bundled CSL styles and locales. |
 | [`packages/postext-idml`](https://github.com/drnachio/postext/tree/develop/packages/postext-idml) | `postext-idml` | IDML export from the page display list, the typed IDML reader and the importer; `corpus/` holds the generators of the documents made in InDesign that its tests read. |
+| [`packages/postext-viewer`](https://github.com/drnachio/postext/tree/develop/packages/postext-viewer) | `postext-viewer` | Embeddable page viewer and on-page Markdown editor (`<PostextViewer>`, `<PageEditor>`) for CMS & review hosts. |
+| [`packages/postext-sandbox`](https://github.com/drnachio/postext/tree/develop/packages/postext-sandbox) | `postext-sandbox` | Standalone Sandbox UI (`<PostextSandbox />`): library, editor, Design panel, previews, checks, storage. |
 | [`packages/postext-cli`](https://github.com/drnachio/postext/tree/develop/packages/postext-cli) | `postext-cli` | The `postext` command line, compiled with Bun into one executable per system. |
 | [`packages/postext-python`](https://github.com/drnachio/postext/tree/develop/packages/postext-python) | `postext` on PyPI | The command line as a Python library; pure Python, tested with pytest. |
-| [`packages/postext-sandbox`](https://github.com/drnachio/postext/tree/develop/packages/postext-sandbox) | *(not published)* | The Sandbox UI: library, editor, panels, previews, storage. |
+| [`packages/postext-rust`](https://github.com/drnachio/postext/tree/develop/packages/postext-rust) | `postext` on crates.io | The command line as a Rust crate with typed builders. |
 | `packages/typescript-config` | *(internal)* | Shared TypeScript configuration. |
 
 See [[Packages]] for entry points and [[API Reference|API-Reference]] for exports.

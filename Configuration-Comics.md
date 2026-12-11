@@ -2,11 +2,13 @@
 
 Part of the [Configuration](Configuration) reference.
 
-*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-10-19). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/configuration-comics-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/configuration-comics-en.mdx) (updated 2026-12-10). Read it on [postext.dev](https://postext.dev/en/docs/configuration-comics), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## Comics
 
-The `comics` property configures comic pages (`:::page`), strips (`:::strip`) and spreads: the frame and the gutters the panels are cut from, the panel styles, the lettering, the balloon styles and the cast. Only documents with comics read it; a document without them lays out exactly as before, and a document with comics and no `comics` section takes the defaults of its language. The markup and the way pages are lettered are explained in [Comics](Comics).
+The `comics` object controls everything specific to comic pages (`:::page`), strips (`:::strip`), and spreads: the page frame and panel gutters, panel borders and fills, book-wide lettering conventions, balloon styles, and the cast of characters.
+
+Only documents that actually contain comic blocks read this section. Regular prose books ignore it completely, and a comic document with no `comics` block automatically inherits sensible defaults for its document language. To learn the markup for writing pages, panels, and dialogue, see the [Comics](Comics) guide.
 
 ```ts
 const config: PostextConfig = {
@@ -24,117 +26,117 @@ const config: PostextConfig = {
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `readingDirection` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | The order of the panels in a tier. `'auto'` reads right to left in a right-to-left document, in a vertical one and in Japanese and Traditional Chinese, and in the direction of `artDirection` otherwise (Simplified Chinese and Korean included). A page's `direction` attribute overrides it. With `page.binding: 'auto'`, a book whose comics read right to left is bound on the right. |
-| `artDirection` | `'ltr' \| 'rtl'` | `'ltr'` | The reading direction the art was drawn for: `'rtl'` for manga. |
-| `mirrorArt` | `boolean` | `false` | Flip the pictures of a page that reads in the opposite direction to `artDirection`. A panel keeps its picture as drawn with `mirror=false`. |
-| `frame.margins` | `PageMargins` | the page margins | Margins of their own for comic pages (`top`, `bottom`, `left`, `right`, `mirror`). The panels are cut from the box these margins leave; when unset, from the page's text area. |
-| `gutter.horizontal` | `Dimension` | `4mm` | The room between tiers. A page's `gutter` attribute overrides it. |
-| `gutter.vertical` | `Dimension` | `2mm` | The room between panels side by side in a tier. |
-| `panel` | `PanelStyleConfig` | see below | The default panel style. |
-| `panelStyles` | `NamedPanelStyleConfig[]` | `[]` | Named panel styles, picked with `:::page{style=…}` or `::panel{style=…}`. Each has an `id`, an optional `name` (editor UIs only) and the fields of a panel style; unset fields follow `panel`. |
-| `lettering` | `LetteringConfig` | see below | The face, size and house rules of every balloon of the book. |
-| `balloonStyles` | `BalloonStyleConfig[]` | the nine built-in styles | Balloon styles by kind. The built-in ones are always there; an entry with one of their ids changes it, an entry with a new id adds a style laid over `speech`. |
-| `cast` | `ComicCastMember[]` | `[]` | The characters (see [Cast](#cast)). |
-| `runningHeads` | `boolean` | `false` | Print the running heads and folios on comic pages. When off, a comic page holds only panels, and its number still counts. |
-| `viewerLeaf` | `ComicViewerLeafConfig` | unset | For hosts whose pages are not leaves: lays comic pages out on a print leaf (`width`, `height`, `margins`) scaled to `fitWidth` px (and at most `fitHeight` px tall) at the top of the page. The Sandbox's HTML viewer sets it; it is never saved with a document. |
+| `readingDirection` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | The order in which panels read across each tier. `'auto'` reads right-to-left in RTL documents, vertical documents, Japanese, and Traditional Chinese, and otherwise follows `artDirection` (including Simplified Chinese and Korean). A page's own `direction` attribute overrides this setting. When `page.binding` is `'auto'`, a book with right-to-left comics is automatically bound on the right. |
+| `artDirection` | `'ltr' \| 'rtl'` | `'ltr'` | The reading direction the artwork was drawn for—use `'rtl'` for manga. |
+| `mirrorArt` | `boolean` | `false` | Flips panel artwork horizontally on pages whose reading direction opposes `artDirection`. Set `mirror=false` on an individual panel to keep its artwork unflipped. |
+| `frame.margins` | `PageMargins` | the page margins | Dedicated margins for comic pages (`top`, `bottom`, `left`, `right`, `mirror`). Panels are cut from the frame inside these margins; when omitted, they use the page's normal text area. |
+| `gutter.horizontal` | `Dimension` | `4mm` | Space between horizontal tiers (rows of panels). Overridden by a page's `gutter` attribute. |
+| `gutter.vertical` | `Dimension` | `2mm` | Space between side-by-side panels within the same tier. |
+| `panel` | `PanelStyleConfig` | see below | Default style applied to every panel. |
+| `panelStyles` | `NamedPanelStyleConfig[]` | `[]` | Named panel styles applied via `:::page{style=…}` or `::panel{style=…}`. Each entry requires an `id`, accepts an optional `name` (for editor UIs only), and supports every panel style field; omitted fields inherit from `panel`. |
+| `lettering` | `LetteringConfig` | see below | Book-wide typeface, size, and typographic rules shared by all balloons. |
+| `balloonStyles` | `BalloonStyleConfig[]` | the nine built-in styles | Balloon style definitions by ID. The nine built-in styles are always available: reusing a built-in `id` customizes that style, while a new `id` defines a custom style inheriting from `speech`. |
+| `cast` | `ComicCastMember[]` | `[]` | Character definitions for the book (see [Cast](#cast)). |
+| `runningHeads` | `boolean` | `false` | Prints running heads and folios on comic pages. When `false`, comic pages show only panels, though their page numbers still advance. |
+| `viewerLeaf` | `ComicViewerLeafConfig` | unset | For host environments whose pages are not print leaves: lays comic pages onto a virtual print leaf (`width`, `height`, `margins`) scaled to `fitWidth` px (and at most `fitHeight` px tall) at the top of the page. Set automatically by the Sandbox HTML viewer and never saved with a document. |
 
 ### Panel styles
 
-`comics.panel` and each entry of `comics.panelStyles`:
+`comics.panel` sets the baseline appearance for every panel in the book, while each entry in `comics.panelStyles` defines a reusable variant—for flashbacks, night sequences, or borderless bleeds—inheriting any fields you leave unset.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `borderWidth` | `Dimension` | `1pt` | Border width; `0` draws none. The border is stroked on the panel's outline. |
-| `borderColor` | `ColorValue` | black | Border colour (palette-linkable). |
-| `borderRadius` | `Dimension` | `0` | Corner radius of a rectangular panel, clamped to half its shorter side. A panel cut by a slanted line keeps sharp corners. |
-| `borderStyle` | `'solid' \| 'rough' \| 'none'` | `'solid'` | A clean line, a hand-drawn line that wobbles a little (seeded from the panel, so the same on every build), or none. |
-| `background` | `ColorValue` | white | The fill under the picture: the colour of an empty panel and of the bands around a picture shown whole. |
-| `fit` | `'cover' \| 'contain'` | `'cover'` | `cover` crops the picture to fill the panel, never into its safe area; `contain` shows it whole. |
-| `bleed` | `boolean` | `false` | Panels in this style run past the frame to the trim and the bleed on every side that touches the frame. |
+| `borderWidth` | `Dimension` | `1pt` | Stroke thickness along the panel outline; set `0` to draw no border. |
+| `borderColor` | `ColorValue` | black | Panel border color (can link to a palette entry). |
+| `borderRadius` | `Dimension` | `0` | Corner radius for rectangular panels, clamped to half the shorter side. Panels sliced by slanted gutters always keep sharp corners. |
+| `borderStyle` | `'solid' \| 'rough' \| 'none'` | `'solid'` | Draws a crisp geometric border, a subtly hand-drawn wobbly line (seeded per panel so builds stay deterministic), or no border at all. |
+| `background` | `ColorValue` | white | Background fill behind the artwork—visible inside empty panels and in the letterbox bands around images fitted with `contain`. |
+| `fit` | `'cover' \| 'contain'` | `'cover'` | `cover` scales and crops the image to fill the panel without cutting into its safe area; `contain` shows the entire image uncropped. |
+| `bleed` | `boolean` | `false` | Extends panels in this style past the page frame to the trim edge and bleed zone on every side that meets the frame. |
 
 ### Lettering
 
-`comics.lettering` sets every balloon of the book. There is one size: a balloon style can scale it (`fontScale`), and text is never shrunk to fit a balloon.
+Consistent lettering scale is what makes a comic page read effortlessly. `comics.lettering` defines one baseline text size and house style for the entire book: individual balloon styles can scale it proportionally via `fontScale`, and Postext never shrinks text to cram it into a tight balloon.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `fontFamily` | `string` | by language | The lettering face. Unset: `Comic Neue`; `Zen Antique` in Japanese, `Noto Sans SC` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Playpen Sans Arabic` in Arabic, Persian and Urdu, `Comic Relief` in Greek and Cyrillic (`defaultComicFont(locale)`). |
-| `fontSize` | `Dimension` | `7.5pt` | The size of balloon text. Comics are usually lettered at 7 to 9 pt on the printed page. |
-| `lineHeight` | `number` | `1.15` | Distance between lines, a multiple of the size. Left at the default, vertical, Chinese and Japanese balloons take 1.5 and Arabic ones 1.45. |
-| `color` | `ColorValue` | black | Text colour. |
-| `bold`, `italic` | `boolean` | `false` | Set all the lettering bold or italic. Chinese, Japanese and Arabic lettering is never slanted. |
-| `letterSpacing` | `Dimension` | `0` | Extra room between letters; `em` is relative to the text size. Never applied to Arabic. It does not change the glyphs: ligatures stay. |
-| `writingMode` | `'auto' \| 'horizontal' \| 'vertical'` | `'auto'` | `'auto'` letters Japanese and Traditional Chinese, and any document set in vertical writing, in vertical columns, and everything else horizontally. A script line's `vertical` or `horizontal` flag sets that line otherwise (see [Comics › Lettering](Comics#lettering)). |
-| `textTransform` | `'none' \| 'uppercase'` | `'none'` | All capitals, the classic look of American and European lettering. Scripts without case are left as they are. |
-| `dropFinalStop` | `'auto' \| boolean` | `'auto'` | Leave out the full stop that ends a balloon (`。` in manga). `'auto'`: in Japanese and Chinese only. |
-| `doubleDash` | `boolean` | `false` | Letter an em dash as `--`, a habit of American lettering. |
-| `inset` | `Dimension` | `1.5mm` | Room kept between a balloon and its panel's border. A caption butted to the border ignores it. |
-| `joinSameSpeaker` | `'butt' \| 'connector' \| 'none'` | `'butt'` | Two balloons in a row from the same speaker: bodies merged into one outline, linked by a narrow neck, or kept apart. A script line asks for its own with `join` or `join=false`. |
-| `maxColumnChars` | `number` | `8` | Vertical lettering: the most characters in one column of a balloon. Sound effects break after five. |
-| `strictPlacement` | `boolean` | `true` | A balloon reshaped to fit its panel does not split a Chinese word to do so: each word that its preferred shape keeps whole and its new lines would cut costs more than a balloon read out of order, so the placement first moves the balloon or changes the order. Japanese lettering, broken by phrases, is not touched. `false` letters as postext 1.27 did; a document saved before 1.28 that holds a comic is read with `false`. |
+| `fontFamily` | `string` | by language | Base lettering typeface. When unset, Postext selects a language-appropriate default via `defaultComicFont(locale)`: `Comic Neue` for Latin scripts, `Zen Antique` for Japanese, `Noto Sans SC` for Simplified Chinese, `LXGW WenKai TC` for Traditional Chinese, `Playpen Sans Arabic` for Arabic, Persian, and Urdu, and `Comic Relief` for Greek and Cyrillic. |
+| `fontSize` | `Dimension` | `7.5pt` | Baseline size of balloon text. Printed comics are typically lettered between 7 and 9 pt. |
+| `lineHeight` | `number` | `1.15` | Line spacing as a multiple of `fontSize`. When left at the default, vertical, Chinese, and Japanese balloons automatically widen to 1.5, and Arabic balloons to 1.45. |
+| `color` | `ColorValue` | black | Default text color for all balloons. |
+| `bold`, `italic` | `boolean` | `false` | Renders all lettering in bold or italic. Chinese, Japanese, and Arabic lettering is never slanted. |
+| `letterSpacing` | `Dimension` | `0` | Extra tracking between letters; `em` values are relative to the balloon's font size. Never applied to Arabic, and never breaks existing ligatures. |
+| `writingMode` | `'auto' \| 'horizontal' \| 'vertical'` | `'auto'` | `'auto'` sets Japanese, Traditional Chinese, and vertical documents in vertical columns, and everything else horizontally. Individual script lines can override this with the `vertical` or `horizontal` flag (see [Comics › Lettering](Comics#lettering)). |
+| `textTransform` | `'none' \| 'uppercase'` | `'none'` | Sets dialogue in all caps—the classic look of American and European comics. Unicameral scripts without case are unaffected. |
+| `dropFinalStop` | `'auto' \| boolean` | `'auto'` | Omits a trailing period at the end of a balloon (such as `。` in manga). `'auto'` enables this for Japanese and Chinese only. |
+| `doubleDash` | `boolean` | `false` | Renders em dashes as `--`, following traditional American comic lettering practice. |
+| `inset` | `Dimension` | `1.5mm` | Clearance kept between a balloon and its panel border. Captions set flush against the border (`butt: true`) ignore this margin. |
+| `joinSameSpeaker` | `'butt' \| 'connector' \| 'none'` | `'butt'` | Controls how consecutive balloons from the same speaker connect: merged directly into one outline (`'butt'`), linked by a narrow bridge (`'connector'`), or kept separate (`'none'`). A script line can override this with `join` or `join=false`. |
+| `maxColumnChars` | `number` | `8` | Maximum number of characters per column in vertical lettering. Sound effects wrap after five characters. |
+| `strictPlacement` | `boolean` | `true` | Prevents reshaped balloons from splitting Chinese words to squeeze into a panel. Any split that breaks a word kept intact in the balloon's preferred shape carries a higher penalty than reading order, so layout moves the balloon or reorders candidates first. Japanese lettering (broken by phrases) is unaffected. Set `false` to restore Postext 1.27 behavior; documents containing comics saved prior to 1.28 default to `false`. |
 
 ### Balloon styles
 
-Each entry of `comics.balloonStyles` is laid over the built-in style of the same id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), or over `speech` for a new id. The defaults below are those of `speech`; the [Comics page](Comics#balloon-styles) lists what each built-in style changes. Lengths in `em` are relative to the balloon's text size.
+Each entry in `comics.balloonStyles` overlays one of the nine built-in styles (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) when you reuse its `id`, or extends `speech` when you introduce a new `id`. The defaults below belong to `speech`; see the [Comics page](Comics#balloon-styles) for how each built-in style varies from it. All `em` lengths scale relative to the balloon's own text size.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | required | The word a script line names the style with: `ben{whisper}: …` or `style=whisper`. |
-| `name` | `string` | `id` | Human-readable name, for editor UIs only. |
-| `shape` | `'oval' \| 'rounded' \| 'rectangle' \| 'cloud' \| 'burst' \| 'wavy' \| 'electric' \| 'none'` | `'oval'` | The outline around the text. `'none'` sets the text straight on the picture. |
-| `fill` | `ColorValue` | white | Balloon fill. |
-| `stroke` | `ColorValue` | black | Outline colour. |
-| `strokeWidth` | `Dimension` | `0.6pt` | Outline width. |
-| `dash` | `boolean` | `false` | A dashed outline (a whisper). |
-| `double` | `boolean` | `false` | A double outline. |
-| `wobble` | `number` | `0` | Hand-drawn wobble of the outline, 0 to 1, seeded from the balloon so it never changes between builds. |
-| `roundness` | `number` | `2.2` | The superellipse exponent of an oval: 2 is an ellipse, higher values are squarer. |
-| `burstPoints` | `number` | `14` | The spikes of a burst; `0` counts them from the perimeter. |
-| `burstDepth` | `number` | `0.22` | The depth of a burst's spikes, a fraction of the body's radius. |
-| `padding` | `Dimension` | `0.55em` | The air between the text and the outline. |
-| `aspect` | `number` | `1.6` | The ratio of width to height that line breaking aims for in the text block (horizontal lettering). |
-| `tail` | `'curved' \| 'wedge' \| 'bubbles' \| 'zigzag' \| 'none'` | `'curved'` | The tail. |
-| `tailWidth` | `Dimension` | `0.9em` | The width of the tail where it leaves the outline. |
-| `tailReach` | `number` | `0.55` | How far the tail reaches toward its speaker, a fraction of the gap from the outline to the mouth. |
-| `target` | `'mouth' \| 'head'` | `'mouth'` | What the tail points at: the anchor's mouth, or its head (thought balloons). |
-| `position` | `'auto' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'bottom'` | `'auto'` | Where the balloon goes when its line does not pin a position: placed by the lettering, or at a corner or edge of the panel. |
-| `butt` | `boolean` | `false` | Set a corner or edge balloon flush against the panel border (captions). |
-| `fontFamily` | `string` | the lettering face | The face of this style. `sfx` defaults to the sound-effect face of the language: `Bangers`, `Dela Gothic One` in Japanese, Greek and Cyrillic, `ZCOOL KuaiLe` in Simplified Chinese, `LXGW WenKai TC` in Traditional Chinese, `Lalezar` in Arabic (`defaultComicSfxFont(locale)`). |
-| `fontScale` | `number` | `1` | The text size, a multiple of the lettering size. |
-| `bold`, `italic` | `boolean` | the lettering's | Bold or italic text. |
-| `color` | `ColorValue` | the lettering's | Text colour. |
-| `textTransform` | `'none' \| 'uppercase'` | the lettering's | All capitals for this style. |
-| `letterSpacing` | `Dimension` | the lettering's | Extra room between letters. |
-| `align` | `'center' \| 'start'` | `'center'` | Line alignment inside the balloon. |
-| `halo` | `Dimension` | none | The width of an outline drawn around the letters, so the text reads over the picture (sound effects). |
-| `haloColor` | `ColorValue` | white | The colour of the halo. |
-| `rotate` | `number` | `0` | Rotation in degrees, clockwise. A line's `rotate` attribute wins. |
-| `skew` | `number` | `0` | Lean of the letters in degrees, applied before `rotate`: positive forward like italic, negative back. Text written on an object seen in perspective (a sign, a book cover) follows its top edge with `rotate` and its sides with `skew`. A line's `skew` attribute wins. |
+| `id` | `string` | required | Identifier referenced in script lines, such as `ben{whisper}: …` or `style=whisper`. |
+| `name` | `string` | `id` | Human-readable label shown in editor interfaces only. |
+| `shape` | `'oval' \| 'rounded' \| 'rectangle' \| 'cloud' \| 'burst' \| 'wavy' \| 'electric' \| 'none'` | `'oval'` | Outline drawn around the text. `'none'` places lettering directly over the artwork. |
+| `fill` | `ColorValue` | white | Interior fill color of the balloon. |
+| `stroke` | `ColorValue` | black | Stroke color of the balloon outline. |
+| `strokeWidth` | `Dimension` | `0.6pt` | Thickness of the balloon outline. |
+| `dash` | `boolean` | `false` | Draws a dashed outline, commonly used for whispers. |
+| `double` | `boolean` | `false` | Draws a double-lined outline. |
+| `wobble` | `number` | `0` | Hand-drawn irregularity along the outline, from 0 to 1. Seeded from the balloon so builds remain identical. |
+| `roundness` | `number` | `2.2` | Superellipse exponent for oval balloons: 2 produces a true ellipse, while higher values square off the sides. |
+| `burstPoints` | `number` | `14` | Number of spikes on a burst balloon; `0` derives the spike count automatically from the perimeter. |
+| `burstDepth` | `number` | `0.22` | Depth of a burst's spikes, expressed as a fraction of the balloon body's radius. |
+| `padding` | `Dimension` | `0.55em` | Breathing room between the text block and the balloon outline. |
+| `aspect` | `number` | `1.6` | Target width-to-height ratio that the line breaker aims for in horizontal lettering. |
+| `tail` | `'curved' \| 'wedge' \| 'bubbles' \| 'zigzag' \| 'none'` | `'curved'` | Pointer style connecting the balloon to its speaker. |
+| `tailWidth` | `Dimension` | `0.9em` | Width of the tail where it joins the balloon outline. |
+| `tailReach` | `number` | `0.55` | How far the tail extends toward the speaker, as a fraction of the distance from the outline to the target anchor. |
+| `target` | `'mouth' \| 'head'` | `'mouth'` | Which speaker anchor the tail aims at: `'mouth'` for spoken dialogue or `'head'` for thought balloons. |
+| `position` | `'auto' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end' \| 'top' \| 'bottom'` | `'auto'` | Default placement when a script line does not pin coordinates: positioned automatically by the letterer, or anchored to a specific panel corner or edge. |
+| `butt` | `boolean` | `false` | Sets a corner- or edge-anchored balloon flush against the panel border—standard for narrative captions. |
+| `fontFamily` | `string` | the lettering face | Typeface for this style. The built-in `sfx` style automatically selects a language-appropriate display face via `defaultComicSfxFont(locale)`: `Bangers` for Latin scripts, `Dela Gothic One` for Japanese, Greek, and Cyrillic, `ZCOOL KuaiLe` for Simplified Chinese, `LXGW WenKai TC` for Traditional Chinese, and `Lalezar` for Arabic. |
+| `fontScale` | `number` | `1` | Size multiplier relative to `comics.lettering.fontSize`. |
+| `bold`, `italic` | `boolean` | the lettering's | Overrides bold or italic styling for this balloon type. |
+| `color` | `ColorValue` | the lettering's | Text color for this style. |
+| `textTransform` | `'none' \| 'uppercase'` | the lettering's | Sets all capitals for this style. |
+| `letterSpacing` | `Dimension` | the lettering's | Extra tracking between letters for this style. |
+| `align` | `'center' \| 'start'` | `'center'` | Horizontal alignment of lines inside the balloon. |
+| `halo` | `Dimension` | none | Thickness of a protective outline stroked behind the letters so sound effects and unboxed text stay legible over detailed art. |
+| `haloColor` | `ColorValue` | white | Color of the text halo. |
+| `rotate` | `number` | `0` | Clockwise rotation in degrees. Overridden by a script line's own `rotate` attribute. |
+| `skew` | `number` | `0` | Slant angle in degrees, applied before `rotate`: positive leans forward like italic, negative leans back. To match perspective on an angled sign or book cover, align the top edge with `rotate` and the vertical sides with `skew`. Overridden by a line's `skew` attribute. |
 
 ### Cast
 
-Each entry of `comics.cast` describes a character:
+Registering your characters in `comics.cast` connects each speaker key in your script to a display name—used in HTML output, reflowable EPUBs, and editor interfaces—and lets you give specific characters their own signature balloon style, color, fill, or typeface.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | required | The speaker key of the script and of the pictures' anchors. |
-| `name` | `string` | `id` | The name printed before the character's lines in the HTML output and the reflowable EPUB, and shown in editors. |
-| `balloonStyle` | `string` | `speech` | The style of the character's lines that do not name one. |
-| `color` | `ColorValue` | the style's | Text colour of the character's balloons. |
-| `fill` | `ColorValue` | the style's | Fill of the character's balloons. |
-| `fontFamily` | `string` | the style's | The face of the character's balloons. |
+| `id` | `string` | required | Speaker key used in comic scripts and artwork anchor definitions. |
+| `name` | `string` | `id` | Display name printed before the character's dialogue in HTML and reflowable EPUB exports, and shown in editors. |
+| `balloonStyle` | `string` | `speech` | Default balloon style for lines by this character that do not specify one explicitly. |
+| `color` | `ColorValue` | the style's | Default text color for this character's balloons. |
+| `fill` | `ColorValue` | the style's | Default background fill for this character's balloons. |
+| `fontFamily` | `string` | the style's | Default typeface for this character's balloons. |
 
-A line's own `color` and `font` win over the cast, and the cast over the balloon style. Every comic colour may be a palette entry, which follows the palette like any linked colour.
+Style overrides cascade from most specific to most general: a script line's own `color` and `font` override the cast entry, and the cast entry overrides the balloon style. Every comic color accepts a palette entry, so linked colors update automatically whenever you change the book's palette.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => every field filled; Zen Antique and Dela Gothic One as the faces
+// => every field populated; Zen Antique and Dela Gothic One selected as faces
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined when everything is a default
+// => undefined when every value matches the locale defaults
 
-const shout = pickBalloonStyle(resolved, 'shout'); // the built-in shout with the book's changes
-const night = pickPanelStyle(resolved, 'night');   // a named panel style, else the default panel
+const shout = pickBalloonStyle(resolved, 'shout'); // built-in shout merged with book overrides
+const night = pickPanelStyle(resolved, 'night');   // named panel style, falling back to default panel
 ```
 
 ---

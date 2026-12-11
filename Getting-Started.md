@@ -8,8 +8,8 @@ For the ideas behind the engine, read [[Introduction]]. For every setting, see [
 
 ## Prerequisites
 
-- A modern browser (Chrome, Safari or Firefox). Layout measures text with canvas font metrics, so it runs in the browser or in a Web Worker. The PDF and EPUB writers also run in Node.
-- Node.js 20 or later and any package manager, if you install from npm.
+- **Browser or server:** Postext measures text straight from the font files with HarfBuzz (`measureWithFontFiles`), so layout runs identically in Chrome, Safari, Firefox, Web Workers, the CLI, and Node servers with **no canvas required** (see [[Server and pipelines|Integration-Server-and-Pipelines]]).
+- **Node.js 20 or later** and any package manager, if you install from npm.
 
 ---
 
@@ -22,12 +22,14 @@ npm install postext
 The other packages are added when you need them:
 
 ```bash
-npm install postext-pdf         # PDF
-npm install postext-epub        # EPUB 3
+npm install postext-pdf         # PDF (PDF/UA & PDF/X)
+npm install postext-epub        # EPUB 3 (fixed & reflowable)
 npm install postext-folio three # 3D book viewer
 npm install postext-citeproc    # citations in CSL styles
 npm install postext-idml        # InDesign (IDML) export and import
 npm install postext-scorm       # SCORM packages for a learning platform
+npm install postext-viewer      # embeddable page viewer & on-page editor
+npm install postext-sandbox     # full interactive Sandbox React component
 ```
 
 Word import and export need no extra package: they are `postext/word`.
@@ -184,13 +186,14 @@ See [React](Programmatic-Usage#react).
 
 ---
 
-## Without code: the command line and Python
+## Without code: the command line, Python and Rust
 
 The `postext` command line sets a `.postext` bundle, a book folder or loose Markdown files with the same engine as the Sandbox:
 
 ```bash
 brew install drnachio/postext/postext        # macOS or Linux; Scoop on Windows, or npx postext-cli
 postext pdf book.postext -o book.pdf
+postext join book.postext 00-preface.md 05-chapter.md -o book.postext
 postext check book/ --json
 postext import-idml package.zip -o book.postext
 ```
@@ -204,7 +207,14 @@ report = postext.pdf("book.postext", out="book.pdf")
 print(report.output.pages, "pages")
 ```
 
-See [[Command Line|Command-Line]] and its [Python](Command-Line#python) section.
+From Rust, `cargo add postext` provides typed builders over the same executable:
+
+```rust
+let report = postext::pdf("book.postext").out("book.pdf").run()?;
+let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
+```
+
+See [[Command Line|Command-Line]] and its [Python](Command-Line#python) and [Rust](Command-Line#rust) sections.
 
 ---
 

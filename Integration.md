@@ -1,76 +1,50 @@
 # Integration: Postext inside a content system
 
-> The developer guide for building on Postext: content, editorial and review systems and reading apps that show laid-out pages. The model (Markdown as the truth, UTF-16 ranges, layout, pages, geometry, marks), every package and entry (postext, postext/geometry, postext/annotate, postext/worker, postext/bundle, postext-viewer and its entries), what stays in the host, reading paths by goal and the Cookbook's developer recipes
+> Developer guide for embedding Postext inside content systems, editorial tools, and reading apps: the Markdown-first model, every package entry point, host boundaries, reading paths, and Cookbook recipes
 
-*Generated from [`docs/integration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-en.mdx) (updated 2026-12-07). Read it on [postext.dev](https://postext.dev/en/docs/integration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
+*Generated from [`docs/integration-en.mdx`](https://github.com/drnachio/postext/blob/develop/docs/integration-en.mdx) (updated 2026-12-10). Read it on [postext.dev](https://postext.dev/en/docs/integration), where it is also available in Spanish, Catalan, Portuguese, French, German, Italian, Greek, Russian, Chinese, Japanese and Arabic. To change this page, edit the MDX and run `pnpm wiki` in `apps/web`.*
 
 ## In short
 
-This chapter is for developers who build tools on Postext. Some build a system where authors write and editors correct a book. Others build an app where people read a book and make notes. This page explains how the parts fit together and which part does what. It also says what Postext leaves to the tool, such as who may change a text. It ends with the pages to read for each kind of work.
+This chapter is for developers building applications on top of Postext. Whether you are creating an editorial workspace where teams write and proofread books or a reading app where people highlight passages and take notes, the same packages power both. This overview explains how the packages fit together, how Markdown offsets tie every rendered page back to its source, and which workflow responsibilities stay in your application. Use the reading paths at the end to jump straight to the guide that fits your project.
 
-**A content system shows the book's real pages, lets people point at its words, and draws its own marks on them. Postext does the page work; the system keeps the workflow.**
+**Embed real typeset pages in your application, map user interactions back to source text, and render your own marks on top. Postext handles typesetting and page geometry; your application owns the workflow.**
 
-This chapter is for developers who build on Postext. After it, a host can
-lay out the books it keeps, show their pages, turn what people do on a page
-into ranges of the text, draw marks, keep them through revisions, and let
-people write on the pages, without reading Postext's source code.
+This chapter gives developers everything needed to integrate Postext into a host application: laying out stored books, rendering pages, translating clicks and selections into Markdown ranges, drawing annotations that survive revisions, and enabling on-page editing—without having to read Postext's source code.
+
+> **Figure: Architecture for integrating Postext into your application**
+> Your app passes content and configuration to buildDocument() and reuses the resulting VDT tree across viewers, editors, or server-side PDF.
+>
+> *One TypeScript core powers interactive readers, visual editors, and batch PDF generation.*
 
 ## Two kinds of host
 
-**Content, editorial and review systems.** A team writes and corrects books
-in a content management system. It wants to see the pages as they will
-print, select a sentence on page 37, attach a comment to it, strike a word
-and write the correction between the lines, and find that comment again
-after the author has rewritten the paragraph. A translation or review tool
-asks the same questions. Each step needs to know where a piece of text lies
-on a laid-out page, which is what Postext computes.
+**Content, editorial, and review systems.** Publishing teams draft, proofread, and translate books inside a CMS or editorial workspace. They want to inspect real print pages, select a sentence on page 37 to attach a comment, strike a word and write a correction between the lines, and still find that comment after the author rewrites the paragraph. Translation and QA tools depend on the same foundation: knowing precisely where each span of source text lands on a laid-out page.
 
-**Reading apps and viewers.** A reading app, an e-reader, a study platform
-or a library's online reader shows the finished book. Its readers highlight
-passages, write notes in the margin and find them again in the next
-edition. Some apps draw the pages themselves, on a canvas of their own, in
-3D, or as images. The calls are the same: nothing in the integration API
-knows who is looking at the pages.
+**Reading apps and viewers.** E-readers, study platforms, and digital libraries present finished publications to readers who highlight passages, jot margin notes, and expect those notes to carry over into the next edition. Some apps adopt Postext's built-in viewer; others paint pages onto a custom canvas, render them in 3D, or display pre-rendered images. The integration calls are identical—nothing in the API assumes who is looking at the pages.
 
-Both kinds of host use the same packages. The pages of this chapter speak of
-"the host" for either.
+Both kinds of application build on the same packages. Throughout this chapter, **"the host"** refers to whichever one you are building.
 
 ## The model
 
-**The Markdown is the truth.** A book is one Markdown file per chapter, a
-configuration (its design), resources (figures and tables) and fonts. The
-host keeps them. Everything Postext gives back, a page, a selection, a mark,
-an edit, is stated in terms of that Markdown.
+**Markdown is the source of truth.** A book consists of one Markdown file per chapter, a configuration object describing its design, resources (figures and tables), and fonts—all stored by the host. Every page, selection, mark, and edit that Postext returns is expressed in terms of that Markdown.
 
-**Ranges are offsets in a chapter's file.** A range is `{ start, end }`:
-UTF-16 code units in the chapter's Markdown string as it was laid out, the
-front matter included, end excluded. `markdown.slice(start, end)` is the
-text of the range. A range of one chapter means nothing in another, so a
-host stores the chapter beside every range it keeps.
+**Ranges are UTF-16 offsets inside a chapter file.** A range is `{ start, end }`, measured in UTF-16 code units against the chapter's Markdown string as laid out—front matter included, `end` exclusive—so `markdown.slice(start, end)` always returns the exact source text. Because offsets are local to one chapter, a host should always store the chapter identifier alongside every persisted range.
 
-The work goes in four steps, each with its own calls:
+Integration flows through four stages, each with its own entry points:
 
 | Step | From | To | Calls |
 | --- | --- | --- | --- |
-| Layout | Markdown and settings | A `VDTDocument`: every page, every line on it, and the offsets each line came from | `buildDocument`, `createLayoutWorker().build`, `buildBundle` |
-| Pages | The document | Pixels: a canvas per page, an image, a PDF | `createViewer`, `renderPageToCanvas`, `renderPage` |
-| Geometry | A range, or a point on a page | The rectangles the range covers, or the offset, word and block under the point | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt` |
-| Marks | Ranges with a kind (highlight, strike, note…) | Shapes in the text's own frame, painted or written as SVG | `setAnnotations`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg` |
+| Layout | Markdown and configuration | A `VDTDocument` containing every page, every line, and the source offsets each line came from | `buildDocument`, `createLayoutWorker().build`, `buildBundle` |
+| Pages | The document | Rendered output: a canvas per page, raster images, or PDF | `createViewer`, `renderPageToCanvas`, `renderPage` |
+| Geometry | A range, or a point on a page | The rectangles covering that range, or the offset, word, and block under that point | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt` |
+| Marks | Ranges paired with a mark kind (highlight, strike, note…) | Shapes aligned to the text's own coordinate frame, painted on canvas or exported as SVG | `setAnnotations`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg` |
 
-Two more calls keep the ranges right while the text changes. An **anchor**
-(`textAnchor`) is a range stored with its words and some context;
-`resolveAnchor` finds it in a later version of the text, or says that it
-cannot. An **edit** is a range and the text that replaces it: the viewer
-reports what a person types as edits, `applyEdit` writes one into the
-Markdown, and `applyEdits` writes the host's own changes and carries every
-other anchor along.
+Two further primitives keep ranges intact as text evolves. An **anchor** (`textAnchor`) pairs a range with its quoted text and surrounding context; `resolveAnchor` relocates it in a later draft, or reports when the passage can no longer be matched. An **edit** pairs a range with its replacement text: the viewer emits user typing as edits, `applyEdit` writes a single edit into Markdown, and `applyEdits` applies a batch of host changes while shifting every other anchor along with them.
 
 ## The packages
 
-`postext` and `postext-viewer` are released together. This chapter
-documents `postext` 1.112.0 and `postext-viewer` 0.10.0. Both are on npm and
-on JSR (`@postext/postext`, `@postext/viewer`); see
-[Install](Integration-Quick-Start#install).
+`postext` and `postext-viewer` are released together. This chapter documents `postext` 1.112.0 and `postext-viewer` 0.10.0. Both packages are published on npm and JSR (`@postext/postext`, `@postext/viewer`); see [Install](Integration-Quick-Start#install).
 
 ```sh
 npm install postext postext-viewer
@@ -78,83 +52,68 @@ npm install postext postext-viewer
 
 | Entry | For | Main names |
 | --- | --- | --- |
-| `postext` | Laying out a chapter or a book, painting pages, loading fonts and pictures, and the geometry calls a host needs | `buildDocument`, `buildDocumentWithFonts`, `prepareFonts`, `registerResourceImage`, `renderPageToCanvas`, `rangeRects`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, `sourceAt`, `continuationAfter`, `openBundle`, `buildBundle`, `createLayoutAhead` |
-| `postext/geometry` | The geometry calls and the pieces they are built from (line placement, frame matrices, caret moves), for a host that paints its own caret or selection | `rangeRects`, `caretRect`, `moveCaret`, `blockFrameMatrix` |
-| `postext/annotate` | Anchors, edits and marks: pure functions that run in a browser, a worker or Node | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext/worker` | The layout on a Web Worker, so the page stays free while a chapter is laid out | `createLayoutWorker`; its handle's `build`, `prepareFonts`, `registerFonts`, `warm`, `dispose` |
-| `postext/bundle` | `.postext` files and stored settings: the bundle calls of `postext`, plus the low-level codec and the rules versions | `openBundle`, `createBundle`, `buildBundle`, `layOutChapter`, `CONFIG_VERSION`, `migrateConfig` |
-| `postext-viewer` | The page viewer: pages in a scrolling column, selections and presses as Markdown ranges, marks, host layers, a caret and text input | `createViewer`, `DEFAULT_LABELS`, `viewerStyles` |
-| `postext-viewer/react` | The viewer as a React component | `<PostextViewer>` |
-| `postext-viewer/markdown` | An edit of the page written into Markdown, with Markdown's syntax escaped; pure, no browser needed | `applyEdit`, `escapeText`, `escapeLine` |
-| `postext-viewer/editor` | The page editor for a host that keeps Markdown: a viewer, a layout worker, `applyEdit` and an undo history in one call | `createPageEditor`, `createHistory`, `groupOf` |
-| `postext-viewer/editor/react` | The page editor as a React component, apart from `postext-viewer/react` so that a host of the viewer alone loads no layout worker | `<PageEditor>` |
-| `postext-viewer/styles.css` | The viewer's stylesheet as a file, for a page whose content security policy refuses the `<style>` element the viewer adds (npm only) | loaded with `injectStyles: false` |
+| `postext` | Laying out a chapter or full book, rendering pages, loading fonts and images, and core page geometry | `buildDocument`, `buildDocumentWithFonts`, `prepareFonts`, `registerResourceImage`, `renderPageToCanvas`, `rangeRects`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, `sourceAt`, `continuationAfter`, `openBundle`, `buildBundle`, `createLayoutAhead` |
+| `postext/geometry` | Page geometry helpers and lower-level primitives (line placement, frame matrices, caret movement) for hosts drawing their own carets or selections | `rangeRects`, `caretRect`, `moveCaret`, `blockFrameMatrix` |
+| `postext/annotate` | Anchors, edits, and visual marks—pure functions that run in browsers, workers, or Node | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext/worker` | Running layout inside a Web Worker so the main thread stays responsive | `createLayoutWorker`; its handle's `build`, `prepareFonts`, `registerFonts`, `warm`, `dispose` |
+| `postext/bundle` | Reading and writing `.postext` archives and stored configs, including the low-level codec and schema migrations | `openBundle`, `createBundle`, `buildBundle`, `layOutChapter`, `CONFIG_VERSION`, `migrateConfig` |
+| `postext-viewer` | Scrolling page viewer with selections and clicks mapped to Markdown ranges, marks, custom host layers, caret rendering, and text input | `createViewer`, `DEFAULT_LABELS`, `viewerStyles` |
+| `postext-viewer/react` | React component wrapper around the page viewer | `<PostextViewer>` |
+| `postext-viewer/markdown` | Pure helpers that apply page edits back into Markdown with proper syntax escaping—no browser required | `applyEdit`, `escapeText`, `escapeLine` |
+| `postext-viewer/editor` | All-in-one page editor for Markdown-backed hosts: viewer, layout worker, `applyEdit`, and undo history wired together | `createPageEditor`, `createHistory`, `groupOf` |
+| `postext-viewer/editor/react` | React component for the page editor, kept separate from `postext-viewer/react` so read-only viewers never bundle a layout worker | `<PageEditor>` |
+| `postext-viewer/styles.css` | Standalone viewer stylesheet for strict Content Security Policies that disallow injected `<style>` tags (npm only) | loaded with `injectStyles: false` |
 
-Everything runs in the browser. `postext`, `postext/geometry`,
-`postext/annotate`, `postext/bundle` and `postext-viewer/markdown` also run
-in Node, Bun and Deno, given an `OffscreenCanvas` such as `@napi-rs/canvas`
-for the layout, so a server can write page images with their marks or a PDF
-of comments (see [Server and pipelines](Integration-Server-and-Pipelines)).
+Every entry runs in the browser. `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle`, and `postext-viewer/markdown` also run on Node, Bun, and Deno, which measure text from the font files with `measureWithFontFiles` (from `postext/shaping`); paired with an `OffscreenCanvas` implementation such as `@napi-rs/canvas`, a server also renders annotated page images or proofread PDFs (see [Server and pipelines](Integration-Server-and-Pipelines)).
 
 ## What stays in the host
 
-Postext has no idea of people, roles, states or decisions. There is no
-"reviewer", no "pending change", no "approve" button in any of these
-packages, and there will not be. A content system already has its own model
-of who may do what. It stores its comments and suggestions in its own
-database. It decides whether a struck word is a suggestion, an order or a
-change already made.
+Postext deliberately knows nothing about people, roles, workflow states, or editorial decisions. There is no "reviewer" role, no "pending change" status, and no "approve" button in these packages—by design. Every content system already has its own permission model, stores comments and suggestions in its own database, and decides whether a struck word is a proposal, an instruction, or an accepted change.
 
-The host maps its records onto what Postext understands:
+The host simply translates its domain records into four Postext primitives:
 
-- a **range** of the Markdown (`{ start, end }`, UTF-16 offsets in the chapter's file, front matter counted);
-- an **anchor**, the range with the text it covered and some context on each side, to store beside the record;
-- an **annotation**, a range with a kind of mark (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`), an optional colour, label or text;
-- an **edit**, a range and the text that replaces it.
+- a **range** in the Markdown (`{ start, end }`, UTF-16 offsets in the chapter file, front matter included);
+- an **anchor**, capturing that range with its quoted text and surrounding context to store alongside your record;
+- an **annotation**, pairing a range with a mark kind (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) and an optional colour, label, or text;
+- an **edit**, pairing a range with its replacement text.
 
-Everything else (threads, authors, notifications, accepting a suggestion and
-writing it into the Markdown, saving, permissions) is the host's code.
-`applyEdits` writes the Markdown and moves the other anchors, but deciding to
-call it belongs to the host. The viewer refuses nothing on its own: a host
-that locks part of the text refuses the selections and edits it reports
-(`preventDefault()`).
+Everything else—threads, authors, notifications, accepting suggestions, saving changes, and permissions—lives in host code. `applyEdits` updates the Markdown and shifts surviving anchors, but deciding when to call it is up to your application. Likewise, the viewer enforces no read-only locks on its own: to protect a region of text, intercept the selection or edit event and call `preventDefault()`.
 
 ## Where to start
 
-Each path lists the pages in the order to read them.
+Pick the goal closest to yours and read the pages in order.
 
-**Show the pages of a book in a CMS, with selections and marks.**
-1. [Quick start](Integration-Quick-Start): one chapter in the viewer, a selection turned into a highlight and stored.
-2. [Loading books](Integration-Loading-Books): the host's storage to laid-out chapters, fonts and pictures, a worker, what to store.
-3. [The page viewer](Integration-Page-Viewer), then the [Viewer reference](Integration-Viewer-Reference) for every option, event and method.
-4. [Annotation marks](Integration-Annotation-Marks) for the kinds of mark and how they look.
+**Embed book pages in a CMS with selections and annotations.**
+1. [Quick start](Integration-Quick-Start): render a chapter in the viewer, turn a selection into a highlight, and persist it.
+2. [Loading books](Integration-Loading-Books): move from host storage to laid-out chapters, fonts, images, a layout worker, and storage design.
+3. [The page viewer](Integration-Page-Viewer), followed by the [Viewer reference](Integration-Viewer-Reference) for every option, event, and method.
+4. [Annotation marks](Integration-Annotation-Marks) for every mark kind and how each renders.
 
-**Keep comments in place while the text changes.**
-1. [Anchors and edits](Integration-Anchors-and-Edits), before designing the tables: store anchors, not bare offsets.
-2. [Loading books](Integration-Loading-Books#what-to-store) for the chapter texts the anchors count in.
+**Keep comments attached while the text changes.**
+1. [Anchors and edits](Integration-Anchors-and-Edits)—read this before designing your database schema so you store anchors rather than bare offsets.
+2. [Loading books](Integration-Loading-Books#what-to-store) for storing the exact chapter text those anchors count into.
 
-**Draw on pages the host already shows** (page images from the command line, the HTML renderer, a canvas of its own).
-1. [Text on the page](Integration-Text-on-the-Page): where a range lies, what is under a point.
-2. [Annotation marks](Integration-Annotation-Marks): marks on a canvas or as SVG over an image.
+**Overlay marks on pages your host already renders** (CLI page images, the HTML renderer, or your own canvas).
+1. [Text on the page](Integration-Text-on-the-Page): map ranges to page rectangles and hit-test points back to source text.
+2. [Annotation marks](Integration-Annotation-Marks): paint marks onto a canvas or export them as SVG over page images.
 
 **Build a reading app.**
 1. [Quick start](Integration-Quick-Start).
-2. [Reading apps and other viewers](Integration-Reading-Apps): a highlighter, a reader's notebook, and the same marks in a viewer the app draws itself.
+2. [Reading apps and other viewers](Integration-Reading-Apps): build a highlighter, a reader's notebook, and custom-rendered views using the same marks.
 
-**Let people write on the pages.**
-1. [Editing on the page](Integration-Editing-on-the-Page): the caret, the keys, the input surface, `edit` events and `applyEdit`; and a host whose model is not Markdown.
-2. [The page editor](Integration-Page-Editor): the whole loop in one call for a host that keeps Markdown, with undo, saving and the measured times of a key.
+**Let users edit directly on the page.**
+1. [Editing on the page](Integration-Editing-on-the-Page): caret movement, keyboard handling, the input surface, `edit` events, `applyEdit`, and integrating non-Markdown data models.
+2. [The page editor](Integration-Page-Editor): the full editing loop in a single call for Markdown-backed hosts, complete with undo, saving, and measured keystroke latency.
 
-**Run Postext on a server or in a content pipeline.**
-1. [Server and pipelines](Integration-Server-and-Pipelines): Node, page images with their marks, PDF, EPUB, Word and InDesign exports, the command line and checks.
+**Run Postext on a server or in a publishing pipeline.**
+1. [Server and pipelines](Integration-Server-and-Pipelines): Node integration, annotated page images, PDF, EPUB, Word, and InDesign exports, CLI workflows, and automated checks.
 
-**Go to production.**
-1. [Production](Integration-Production): performance and memory budgets, security, accessibility, languages, versions, testing and troubleshooting.
+**Prepare for production.**
+1. [Production](Integration-Production): performance and memory budgets, security, accessibility, multilingual support, versioning, testing, and troubleshooting.
 
 ## In the Cookbook
 
-The [Cookbook](https://postext.dev/en/cookbook.md) has a part for developers: small runnable
-examples of each step, each with its own CodePen.
+The developer section of the [Cookbook](https://postext.dev/en/cookbook.md) pairs each integration step with a small runnable example and its own CodePen.
 
 | Task | Recipes |
 | --- | --- |
