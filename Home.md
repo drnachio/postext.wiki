@@ -1,6 +1,14 @@
-# Postext Wiki
+<p align="center">
+  <a href="https://postext.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://postext.dev/brand/readme-banner-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="https://postext.dev/brand/readme-banner-light.png" />
+      <img src="https://postext.dev/brand/readme-banner-dark.png" alt="Postext — Open-source typesetting engine: a programmable typesetter for the web and for print" width="100%" />
+    </picture>
+  </a>
+</p>
 
-**A programmable typesetter for the web.**
+# Postext Wiki
 
 Postext is a programmable layout engine that brings five centuries of print typesetting rules to modern software. It takes enriched Markdown — or standard GitHub-Flavoured Markdown — with declared figures, tables, notes, and citations, and sets it as a book, textbook, or magazine: columns that end level, no orphans or widows, Knuth–Plass justification, hyphenation in 21 languages, floats, footnotes, running heads, tables of contents, lists of figures and tables, and back-of-book indexes. The same layout comes out as **Canvas**, **HTML**, **PDF (PDF/UA & PDF/X)**, **EPUB 3**, **Word (`.docx`)**, **InDesign (`.idml`)**, a **SCORM** package for a learning platform, or a **3D Folio book**.
 
